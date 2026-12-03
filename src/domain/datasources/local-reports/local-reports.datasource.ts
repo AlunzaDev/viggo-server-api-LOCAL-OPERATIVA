@@ -1,3 +1,4 @@
+import type { LocalInstallationRecord } from "../../entities/installation/local-installation.entity";
 export type LocalReportsSnapshotPayload = {
   proyectoId: string;
   from: number;
@@ -5,7 +6,7 @@ export type LocalReportsSnapshotPayload = {
 };
 
 export abstract class LocalReportsDatasource {
-  abstract getInstallation(): Promise<any>;
+  abstract getInstallation(): Promise<LocalInstallationRecord | null>;
   abstract getHealth(): Promise<unknown>;
-  abstract getSnapshotData(payload: LocalReportsSnapshotPayload): Promise<any>;
+  abstract getSnapshotData(payload: LocalReportsSnapshotPayload): Promise<Record<string, unknown>>;
 }

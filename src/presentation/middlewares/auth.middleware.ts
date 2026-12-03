@@ -9,7 +9,6 @@ import {
   isUsuarioRol,
   isWebOperativeApp,
   normalizeUserApps,
-  normalizeUserModules,
   normalizeUserParkings,
   type UserAppAccess,
   type UserModuleAccess,

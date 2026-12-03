@@ -37,3 +37,29 @@ const optionalString = (value: unknown) =>
 
 const optionalNumber = (value: unknown) =>
   typeof value === "number" && Number.isFinite(value) ? value : undefined;
+
+/** The stored installation as the datasources return it: dates in epoch ms, versions as numbers. */
+export type LocalInstallationRecord = {
+  key: string;
+  installationId: string;
+  proyectoId: string;
+  proyectoNombre: string;
+  proyectoIdentificador: string;
+  source: "env" | "manual" | "cloudApproval";
+  status: "pending" | "requested" | "approved" | "rejected" | "linked";
+  cloudRequestId: string;
+  encryptedSyncToken: string;
+  reviewNote: string;
+  assignedByUserId: string;
+  lastSyncError: string;
+  syncTokenIssuedAt?: number;
+  syncTokenRotatedAt?: number;
+  requestedAt?: number;
+  reviewedAt?: number;
+  assignedAt?: number;
+  lastSyncAt?: number;
+  lastConfigurationVersion?: number;
+  lastAccessVersion?: number;
+  lastSyncStatus?: "success" | "success_with_warnings" | "failed";
+  updatedAt: number;
+};

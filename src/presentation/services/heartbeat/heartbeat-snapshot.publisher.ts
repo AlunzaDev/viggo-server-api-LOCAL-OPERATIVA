@@ -104,7 +104,7 @@ export class HeartbeatSnapshotPublisher {
     if (!this.sender) return;
     state.sending = true;
     state.dueAt = null;
-    let ok = false;
+    let ok: boolean;
     try {
       ok = await this.sender(proyectoId);
     } catch {

@@ -3,7 +3,6 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { JwtPlugin } from "../../src/config/plugins/jwt.plugin";
 import { PostgresDatabase } from "../../src/data/postgres";
 import { buildMobileCommandRepository } from "../../src/presentation/dependencies/repositories.dependencies";
-import { buildPensionPassService } from "../../src/presentation/dependencies/pension.dependencies";
 import { MobileCommandService } from "../../src/presentation/services/mobile/mobile-command.service";
 import { SocketServerPlugin } from "../../src/presentation/sockets/socket-server";
 import { localClock } from "../../src/domain/entities/parking/time-zone";

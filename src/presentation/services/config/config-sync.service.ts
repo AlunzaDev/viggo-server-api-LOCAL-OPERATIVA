@@ -81,14 +81,12 @@ export class ConfigSyncService {
 
   async syncNow(actor: ConfigSyncActor = {}) {
     const startedAt = Date.now();
-    let installationId = "";
     let proyectoId = "";
-    let proyectoNombre = "";
 
     const installation = await this.localInstallationService.findDefault();
-    installationId = await InstallationIdentityService.getInstallationId();
+    const installationId = await InstallationIdentityService.getInstallationId();
     proyectoId = String(installation?.proyectoId ?? "").trim();
-    proyectoNombre = String(installation?.proyectoNombre ?? "").trim();
+    const proyectoNombre = String(installation?.proyectoNombre ?? "").trim();
 
     try {
       if (installation?.status !== "linked" || !proyectoId) {

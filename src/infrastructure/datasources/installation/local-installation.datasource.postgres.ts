@@ -5,6 +5,7 @@ import {
   type LinkLocalProjectPayload,
   type LocalInstallationSyncStatePayload,
 } from "../../../domain/datasources/installation/local-installation.datasource";
+import type { LocalInstallationRecord } from "../../../domain/entities/installation/local-installation.entity";
 import { ProyectoEntity } from "../../../domain/entities/parking/proyecto.entity";
 import { CustomError } from "../../../domain/errors/custom.error";
 import { PROYECTO_KEYS, proyectoInclude, toProyectoEntity, writeProyecto } from "../parking/parking.prisma-mapper";
@@ -20,9 +21,14 @@ const TEXT_FIELDS = [
 const VERSION_FIELDS = ["lastConfigurationVersion", "lastAccessVersion"] as const;
 
 /** Same plain shape the Mongo datasource returned (epoch ms, numbers), which callers read directly. */
-const toRecord = (row: InstallationRow) => ({
+const toRecord = (row: InstallationRow): LocalInstallationRecord => ({
   ...row,
-  ...Object.fromEntries(DATE_FIELDS.map((field) => [field, row[field]?.getTime() ?? undefined])),
+  syncTokenIssuedAt: row.syncTokenIssuedAt?.getTime() ?? undefined,
+  syncTokenRotatedAt: row.syncTokenRotatedAt?.getTime() ?? undefined,
+  requestedAt: row.requestedAt?.getTime() ?? undefined,
+  reviewedAt: row.reviewedAt?.getTime() ?? undefined,
+  assignedAt: row.assignedAt?.getTime() ?? undefined,
+  lastSyncAt: row.lastSyncAt?.getTime() ?? undefined,
   lastConfigurationVersion: row.lastConfigurationVersion === null ? undefined : Number(row.lastConfigurationVersion),
   lastAccessVersion: row.lastAccessVersion === null ? undefined : Number(row.lastAccessVersion),
   lastSyncStatus: row.lastSyncStatus ?? undefined,

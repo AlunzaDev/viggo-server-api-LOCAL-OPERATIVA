@@ -18,7 +18,7 @@ export class DeviceRuntimeAccessEventService {
     callback?: (response: OpenBarrierResponse) => void,
   ): Promise<void> {
     try {
-      if (!Boolean(socket.data.deviceApproved)) {
+      if (!socket.data.deviceApproved) {
         callback?.({
           ok: false,
           error: "Dispositivo no autorizado",

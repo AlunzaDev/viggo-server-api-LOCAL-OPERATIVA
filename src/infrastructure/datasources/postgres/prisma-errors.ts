@@ -9,7 +9,11 @@ export const isUuid = (value: unknown): value is string =>
   typeof value === "string" && UUID_PATTERN.test(value);
 
 const uniqueFields = (error: Prisma.PrismaClientKnownRequestError): string[] => {
-  const meta = (error.meta ?? {}) as Record<string, any>;
+  type ConstraintMeta = {
+    target?: unknown;
+    driverAdapterError?: { cause?: { table?: unknown; constraint?: { fields?: unknown; index?: unknown } } };
+  };
+  const meta = (error.meta ?? {}) as ConstraintMeta;
   const cause = meta.driverAdapterError?.cause ?? {};
   const target = meta.target ?? cause.constraint?.fields;
   if (Array.isArray(target)) return target.map(String);

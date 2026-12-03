@@ -1,7 +1,6 @@
 import {
   ModuloDeviceConnectionAuditStatus,
   ModuloDeviceRuntimeConnectionStatus,
-  ModuloEntity,
 } from "../../../domain/entities/parking/modulo.entity";
 
 export interface DeviceRegistrationPayload {

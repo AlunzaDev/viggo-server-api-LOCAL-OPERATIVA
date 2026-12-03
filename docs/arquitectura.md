@@ -26,6 +26,8 @@ routes → controller → service → repository → datasource → PostgreSQL
 
 Dirección de dependencias: `presentation → domain ← infrastructure`. El dominio no importa nada de las otras capas; `infrastructure` no importa de `presentation`.
 
+`no-restricted-imports` en `eslint.config.mjs` comprueba estas restricciones con `npm run lint`: `domain` no importa otras capas, `config`, `data`, `generated` ni paquetes técnicos (Express, Prisma, `pg`, Socket.IO, JWT, bcrypt); `infrastructure` no importa `application` ni `presentation`; `config` y `data` no importan `presentation`. La regla de `application` ya está escrita para cuando exista esa capa. Las pruebas pueden importar lo que necesiten.
+
 ## Un controller "bien"
 
 ```ts
@@ -60,5 +62,6 @@ Hoy la mayoría solo reenvía al datasource. Se conservan para que un servicio d
 5. Controller y routes en `presentation/routes/<módulo>`.
 6. `buildXController()` en `presentation/dependencies`.
 7. Pruebas de integración con PostgreSQL real (`tests/integration`) para las reglas del servicio y los permisos de las rutas.
+8. Ejecutar `npm run check` (tipos de la app y de las pruebas, y lint) y `npm test`.
 
 Excepción conocida: `server.ts` conecta la base al arrancar con `PostgresDatabase`.

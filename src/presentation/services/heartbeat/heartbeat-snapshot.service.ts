@@ -8,7 +8,6 @@ import { envs } from "../../../config";
 import { ModuloRepository } from "../../../domain/repositories/parking/modulo.repository";
 import { ProyectoRepository } from "../../../domain/repositories/parking/proyecto.repository";
 import { InstallationIdentityService } from "../installation/installation-identity.service";
-import { InstallationTokenCryptoService } from "../installation/installation-token-crypto.service";
 import { LocalInstallationService } from "../installation/local-installation.service";
 
 const buildCloudUrl = (path: string) =>
