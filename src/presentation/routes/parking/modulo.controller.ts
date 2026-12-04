@@ -3,8 +3,8 @@ import { ModuloListQueryDto } from "../../../domain/dtos/parking/modulo-list-que
 import type { ModuloEntity } from "../../../domain/entities/parking/modulo.entity";
 import { projectAccessFromRequest } from "../../middlewares";
 import { ErrorService } from "../../services/error.service";
-import type { DeviceBindingResolution, ModuloService } from "../../services/parking/modulo.service";
-import { buildPaginatedResponse, paginateArray, parsePaginationDateQuery } from "../../services/shared/pagination-query";
+import type { DeviceBindingResolution, ModuloService } from "../../../application/services/parking/modulo.service";
+import { buildPaginatedResponse, paginateArray, parsePaginationDateQuery } from "../../../application/services/shared/pagination-query";
 
 const serializeModulo = (modulo: ModuloEntity) => ({
   id: modulo.id,

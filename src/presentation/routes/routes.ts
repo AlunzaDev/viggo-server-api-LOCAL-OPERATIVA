@@ -17,8 +17,7 @@ import { SyncRoutes } from "./sync/sync.routes";
 import { LocalReportsRoutes } from "./local-reports/local-reports.routes";
 import { OperationalLogsRoutes } from "./operational-logs/operational-logs.routes";
 import { MonthlyFlushRoutes } from "./monthly-flush/monthly-flush.routes";
-import { LocalProjectScopeMiddleware } from "../middlewares";
-import { buildLocalInstallationService } from "../dependencies";
+import { buildLocalProjectScopeMiddleware } from "../dependencies/installation.dependencies";
 import { HealthRoutes } from "./health/health.routes";
 import { DeviceSetupRoutes } from "./device-setup/device-setup.routes";
 import { OccupancyRoutes } from "./parking/occupancy.routes";
@@ -42,9 +41,7 @@ export class AppRoutes {
     router.use("/api/usuarios", LocalUserRoutes.routes);
     router.use("/api/installation", InstallationRoutes.routes);
 
-    const requireLocalProject = new LocalProjectScopeMiddleware(
-      buildLocalInstallationService(),
-    ).requireLinkedProject;
+    const requireLocalProject = buildLocalProjectScopeMiddleware().requireLinkedProject;
 
     router.use("/api/device-setup", requireLocalProject, DeviceSetupRoutes.routes);
 

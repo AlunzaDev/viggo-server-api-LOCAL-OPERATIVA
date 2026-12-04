@@ -1,3 +1,6 @@
+import { tokenSigner } from "../../src/infrastructure/auth/token-signer";
+import { barrierGateway } from "../../src/presentation/dependencies/technical.dependencies";
+import { buildOperationalLogsService } from "../../src/presentation/dependencies/operational-logs.dependencies";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -16,7 +19,7 @@ import { TicketPostgresDatasource } from "../../src/infrastructure/datasources/p
 import { ModuloRepositoryImpl } from "../../src/infrastructure/repositories/parking/modulo.repository.impl";
 import { ProyectoRepositoryImpl } from "../../src/infrastructure/repositories/parking/proyecto.repository.impl";
 import { TicketRepositoryImpl } from "../../src/infrastructure/repositories/parking/ticket.repository.impl";
-import { TicketService } from "../../src/presentation/services/parking/ticket.service";
+import { TicketService } from "../../src/application/services/parking/ticket.service";
 import { buildParkingFeeService } from "../../src/presentation/dependencies/parking.dependencies";
 
 const db = () => PostgresDatabase.client;
@@ -25,6 +28,9 @@ const service = new TicketService(
   new ProyectoRepositoryImpl(new ProyectoPostgresDatasource()),
   new ModuloRepositoryImpl(new ModuloPostgresDatasource()),
   buildParkingFeeService(),
+  tokenSigner,
+  barrierGateway,
+  buildOperationalLogsService(),
 );
 
 const proyectoId = randomUUID();

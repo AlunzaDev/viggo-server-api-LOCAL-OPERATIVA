@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { CustomError } from "../../../domain/errors/custom.error";
 import { getAuthenticatedRequestUser } from "../../middlewares";
 import { ErrorService } from "../../services/error.service";
-import type { InstallationLinkService } from "../../services/installation/installation-link.service";
+import type { InstallationLinkService } from "../../../application/services/installation/installation-link.service";
 
 /** HTTP for this installation's link to the cloud; the flow lives in InstallationLinkService. */
 export class InstallationController {

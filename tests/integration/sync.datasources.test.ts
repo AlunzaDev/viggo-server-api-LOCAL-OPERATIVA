@@ -1,4 +1,5 @@
-import { InstallationTokenCryptoService } from "../../src/presentation/services/installation/installation-token-crypto.service";
+import { adminHttpClient } from "../../src/infrastructure/admin/admin-http-client";
+import { InstallationTokenCryptoService } from "../../src/infrastructure/installation/installation-token-crypto.service";
 import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { PostgresDatabase } from "../../src/data/postgres";
@@ -8,10 +9,10 @@ import { SyncPostgresDatasource } from "../../src/infrastructure/datasources/syn
 import { PostgresTransactionRunner } from "../../src/infrastructure/datasources/system/transaction-runner.postgres";
 import { ConfigSyncRepositoryImpl } from "../../src/infrastructure/repositories/config/config-sync.repository.impl";
 import { SyncRepositoryImpl } from "../../src/infrastructure/repositories/sync/sync.repository.impl";
-import { ConfigSyncService } from "../../src/presentation/services/config/config-sync.service";
-import { InstallationIdentityService } from "../../src/presentation/services/installation/installation-identity.service";
-import type { LocalInstallationService } from "../../src/presentation/services/installation/local-installation.service";
-import { SyncService } from "../../src/presentation/services/sync/sync.service";
+import { ConfigSyncService } from "../../src/application/services/config/config-sync.service";
+import { InstallationIdentityService } from "../../src/application/services/installation/installation-identity.service";
+import type { LocalInstallationService } from "../../src/application/services/installation/local-installation.service";
+import { SyncService } from "../../src/application/services/sync/sync.service";
 
 const sync = new SyncPostgresDatasource();
 const configSync = new ConfigSyncPostgresDatasource();
@@ -245,12 +246,13 @@ describe("sync datasources (Postgres)", () => {
         upsertRequest: async () => installation,
         updateSyncState: async () => installation,
       } as unknown as LocalInstallationService;
-      InstallationIdentityService.configure(installations);
+      InstallationIdentityService.configure(installations, adminHttpClient, InstallationTokenCryptoService);
       return new ConfigSyncService(
         installations,
         new SyncService(new SyncRepositoryImpl(sync)),
         new ConfigSyncRepositoryImpl(configSync),
         new PostgresTransactionRunner({ timeoutMs: 60_000 }),
+        adminHttpClient,
       );
     };
 

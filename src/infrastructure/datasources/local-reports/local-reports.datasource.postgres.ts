@@ -5,7 +5,7 @@ import {
   type LocalReportsSnapshotPayload,
 } from "../../../domain/datasources/local-reports/local-reports.datasource";
 import { toMovementEntity, toShiftEntity } from "../cash-register/cash-register.prisma-mapper";
-import { LocalInstallationPostgresDatasource } from "../installation/local-installation.datasource.postgres";
+import type { LocalInstallationDatasource } from "../../../domain/datasources/installation/local-installation.datasource";
 import { toTicketEntity } from "../parking/ticket.prisma-mapper";
 import { cashSessionInclude, toCashSessionEntity } from "../payments/payments.prisma-mapper";
 import { isUuid } from "../postgres/prisma-errors";
@@ -17,7 +17,7 @@ const sum = (value: Prisma.Decimal | null | undefined) => (value ? value.toNumbe
 const withLegacyId = <T extends { id: string }>(entity: T) => ({ ...entity, _id: entity.id });
 
 export class LocalReportsPostgresDatasource implements LocalReportsDatasource {
-  private readonly installations = new LocalInstallationPostgresDatasource();
+  constructor(private readonly installations: Pick<LocalInstallationDatasource, "findDefault">) {}
 
   private get db() {
     return PostgresDatabase.client;

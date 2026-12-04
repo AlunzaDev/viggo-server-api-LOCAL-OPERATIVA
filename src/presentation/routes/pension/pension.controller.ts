@@ -5,12 +5,12 @@ import {
   isSuperAdminRequest,
 } from "../../middlewares";
 import { ErrorService } from "../../services/error.service";
-import { PensionService } from "../../services/pension/pension.service";
+import { PensionService } from "../../../application/services/pension/pension.service";
 import {
   buildPaginatedResponse,
   paginateArray,
   parsePaginationDateQuery,
-} from "../../services/shared/pagination-query";
+} from "../../../application/services/shared/pagination-query";
 
 const normalizeText = (value: string) =>
   value

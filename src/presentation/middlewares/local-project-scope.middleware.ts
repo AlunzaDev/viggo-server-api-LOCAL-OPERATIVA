@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 
-import { LocalInstallationService } from "../services/installation/local-installation.service";
+import { LocalInstallationService } from "../../application/services/installation/local-installation.service";
 
 export type LocalProjectScopedRequest = Request & {
   localProjectId?: string;

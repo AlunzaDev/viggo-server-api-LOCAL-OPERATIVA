@@ -1,6 +1,6 @@
 import { buildModuloRepository, buildMonthlyFlushRepository, buildOperationalLogRepository, buildProyectoRepository } from "./repositories.dependencies";
 import { OperationalLogsController } from "../routes/operational-logs/operational-logs.controller";
-import { OperationalLogsService } from "../services/operational-logs/operational-logs.service";
+import { OperationalLogsService } from "../../application/services/operational-logs/operational-logs.service";
 
 let cachedOperationalLogsService: OperationalLogsService | null = null;
 

@@ -1,20 +1,10 @@
+import type { RuntimeAccessTrackingPayload } from "../../domain/ports/parking/device-gateway";
+export type { RuntimeAccessTrackingPayload, OpenBarrierCommandPayload, DeviceBindingUpdatedPayload } from "../../domain/ports/parking/device-gateway";
 export interface OpenBarrierResponse {
   ok?: boolean;
   error?: string;
   code?: string;
   deviceSecret?: string;
-}
-
-export interface RuntimeAccessTrackingPayload {
-  kind: "ticket";
-  ticketId: string;
-  moduleId: string;
-  mode?: "entrada" | "salida";
-}
-
-export interface OpenBarrierCommandPayload {
-  msg?: string;
-  accessTracking?: RuntimeAccessTrackingPayload;
 }
 
 export type DeviceRuntimeAccessEventName =
@@ -57,14 +47,6 @@ export interface DeviceConnectionSession {
   status: DeviceConnectionStatus;
   connectedAt: Date;
   lastSeenAt: Date;
-}
-
-export interface DeviceBindingUpdatedPayload {
-  moduleId: string;
-  fingerprint?: string;
-  status: "APPROVED" | "REJECTED" | "PENDING" | "RESET";
-  reason: string;
-  timestamp: string;
 }
 
 export interface DeviceRegistrationEventPayload {

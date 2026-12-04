@@ -1,3 +1,4 @@
+import { assertPensionPassage } from "../../../domain/policies/pension/pension-access-policy";
 import { PostgresDatabase } from "../../../data/postgres";
 import type { PensionMove as PensionMoveRow, PensionMoveTipo as PensionMoveTipoColumn, Prisma } from "../../../generated/prisma/client";
 import {
@@ -7,7 +8,6 @@ import {
 import type { TransactionContext } from "../../../domain/datasources/system/transaction";
 import { CustomError } from "../../../domain/errors/custom.error";
 import {
-  assertPensionPassage,
   PensionMoveEntity,
   type PensionMoveTipo,
 } from "../../../domain/entities/pension/pension-move.entity";

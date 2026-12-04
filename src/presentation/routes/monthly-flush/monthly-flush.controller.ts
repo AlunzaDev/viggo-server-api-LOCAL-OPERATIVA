@@ -1,8 +1,8 @@
 import { Request, Response } from "express";
-import { MonthlyFlushSchedulerService } from "../../services/monthly-flush/monthly-flush-scheduler.service";
+import { MonthlyFlushSchedulerService } from "../../../application/services/monthly-flush/monthly-flush-scheduler.service";
 import { getAuthenticatedRequestUser } from "../../middlewares";
 import { ErrorService } from "../../services/error.service";
-import { MonthlyFlushAdminService } from "../../services/monthly-flush/monthly-flush-admin.service";
+import { MonthlyFlushAdminService } from "../../../application/services/monthly-flush/monthly-flush-admin.service";
 
 export class MonthlyFlushController {
   constructor(

@@ -6,8 +6,8 @@ import { Server } from "./presentation/server";
 import { buildMobileCommandScheduler } from "./presentation/dependencies/mobile.dependencies";
 import { buildOutboxScheduler } from "./presentation/dependencies/outbox.dependencies";
 import { buildLocalRetentionScheduler } from "./presentation/dependencies/retention.dependencies";
-import { HeartbeatSnapshotPublisher } from "./presentation/services/heartbeat/heartbeat-snapshot.publisher";
-import { InstallationIdentityService } from "./presentation/services/installation/installation-identity.service";
+import { HeartbeatSnapshotPublisher } from "./application/services/heartbeat/heartbeat-snapshot.publisher";
+import { InstallationIdentityService } from "./application/services/installation/installation-identity.service";
 
 process.on("unhandledRejection", (reason) => {
     console.error("[UNHANDLED REJECTION]", reason);

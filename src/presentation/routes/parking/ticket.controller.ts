@@ -5,8 +5,8 @@ import { UpdateTicketDto } from "../../../domain/dtos/parking/update-ticket.dto"
 import type { TicketEntity } from "../../../domain/entities/parking/ticket.entity";
 import { projectAccessFromRequest } from "../../middlewares";
 import { ErrorService } from "../../services/error.service";
-import type { TicketService } from "../../services/parking/ticket.service";
-import { buildPaginatedResponse, paginateArray, parsePaginationDateQuery } from "../../services/shared/pagination-query";
+import type { TicketService } from "../../../application/services/parking/ticket.service";
+import { buildPaginatedResponse, paginateArray, parsePaginationDateQuery } from "../../../application/services/shared/pagination-query";
 
 const userIdOf = (req: Request) => (req as Request & { uid?: string }).uid;
 

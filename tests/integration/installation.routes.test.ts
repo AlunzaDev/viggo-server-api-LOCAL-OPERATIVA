@@ -7,8 +7,8 @@ import { envs } from "../../src/config";
 import { JwtPlugin } from "../../src/config/plugins/jwt.plugin";
 import { PostgresDatabase } from "../../src/data/postgres";
 import { InstallationRoutes } from "../../src/presentation/routes/installation/installation.routes";
-import { InstallationTokenCryptoService } from "../../src/presentation/services/installation/installation-token-crypto.service";
-import { InstallationIdentityService } from "../../src/presentation/services/installation/installation-identity.service";
+import { InstallationTokenCryptoService } from "../../src/infrastructure/installation/installation-token-crypto.service";
+import { InstallationIdentityService } from "../../src/application/services/installation/installation-identity.service";
 import { requireSyncAuth } from "../../src/presentation/middlewares/sync-auth.middleware";
 
 const db = () => PostgresDatabase.client;

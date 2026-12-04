@@ -1,6 +1,6 @@
 import { Server as SocketServer, Socket } from "socket.io";
 import { JwtPlugin } from "../../config/plugins/jwt.plugin";
-import { ModuloService } from "../services/parking/modulo.service";
+import { ModuloService } from "../../application/services/parking/modulo.service";
 import { TicketRepository } from "../../domain/repositories/parking/ticket.repository";
 import { DeviceRuntimeAccessEventService } from "./device-runtime-access-event.service";
 import { DeviceSessionRegistry } from "./device-session-registry";

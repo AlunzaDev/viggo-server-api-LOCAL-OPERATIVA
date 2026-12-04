@@ -1,8 +1,9 @@
+import { adminHttpClient } from "../../infrastructure/admin/admin-http-client";
 import { buildConfigSyncRepository, buildSyncRepository, buildSyncTransactionRunner } from "./repositories.dependencies";
 import { ConfigController } from "../routes/config/config.controller";
-import { ConfigSyncScheduler } from "../services/config/config-sync.scheduler";
-import { ConfigSyncService } from "../services/config/config-sync.service";
-import { SyncService } from "../services/sync/sync.service";
+import { ConfigSyncScheduler } from "../../application/services/config/config-sync.scheduler";
+import { ConfigSyncService } from "../../application/services/config/config-sync.service";
+import { SyncService } from "../../application/services/sync/sync.service";
 import { buildLocalInstallationService } from "./installation.dependencies";
 
 export const buildConfigSyncService = (): ConfigSyncService => {
@@ -16,6 +17,7 @@ export const buildConfigSyncService = (): ConfigSyncService => {
     syncService,
     buildConfigSyncRepository(),
     buildSyncTransactionRunner(),
+    adminHttpClient,
   );
 };
 

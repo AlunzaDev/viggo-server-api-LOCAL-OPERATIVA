@@ -5,7 +5,7 @@ import {
   isSuperAdminRequest,
 } from "../../middlewares";
 import { ErrorService } from "../../services/error.service";
-import { PensionPassService } from "../../services/pension/pension-pass.service";
+import { PensionPassService } from "../../../application/services/pension/pension-pass.service";
 
 export class PensionPassController {
   constructor(private readonly service: PensionPassService) {}

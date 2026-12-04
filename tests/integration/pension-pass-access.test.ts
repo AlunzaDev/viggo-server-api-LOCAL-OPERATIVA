@@ -1,9 +1,12 @@
+import { buildTicketService } from "../../src/presentation/dependencies/parking.dependencies";
+import { buildPensionPassService } from "../../src/presentation/dependencies/pension.dependencies";
+import { adminHttpClient } from "../../src/infrastructure/admin/admin-http-client";
 import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { JwtPlugin } from "../../src/config/plugins/jwt.plugin";
 import { PostgresDatabase } from "../../src/data/postgres";
 import { buildMobileCommandRepository } from "../../src/presentation/dependencies/repositories.dependencies";
-import { MobileCommandService } from "../../src/presentation/services/mobile/mobile-command.service";
+import { MobileCommandService } from "../../src/application/services/mobile/mobile-command.service";
 import { SocketServerPlugin } from "../../src/presentation/sockets/socket-server";
 import { localClock } from "../../src/domain/entities/parking/time-zone";
 
@@ -19,7 +22,7 @@ const otherUserId = randomUUID();
 let entradaToken = "";
 let salidaToken = "";
 
-const service = () => new MobileCommandService({} as never, buildMobileCommandRepository(), {} as never);
+const service = () => new MobileCommandService({} as never, buildMobileCommandRepository(), {} as never, buildTicketService(), buildPensionPassService(), adminHttpClient);
 /** Runs a cloud command as the scheduler does after a delivery (execute is the part under test). */
 const execute = (operationId: string, payload: Record<string, unknown>, user = userId) =>
   (service() as unknown as { execute(operation: unknown): Promise<{ pensionMove: { tipo: string } }> })

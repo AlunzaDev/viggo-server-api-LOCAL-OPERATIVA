@@ -8,7 +8,7 @@ import { ErrorService } from "../../services/error.service";
 import {
   CashRegisterActorContext,
   CashRegisterService,
-} from "../../services/cash-register/cash-register.service";
+} from "../../../application/services/cash-register/cash-register.service";
 
 type AuthenticatedRequest = Request & { uid?: string };
 

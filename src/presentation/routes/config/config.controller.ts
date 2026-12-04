@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { getAuthenticatedRequestUser, type SyncRequest } from "../../middlewares";
-import { ConfigSyncService } from "../../services/config/config-sync.service";
+import { ConfigSyncService } from "../../../application/services/config/config-sync.service";
 import { ErrorService } from "../../services/error.service";
 
 export class ConfigController {

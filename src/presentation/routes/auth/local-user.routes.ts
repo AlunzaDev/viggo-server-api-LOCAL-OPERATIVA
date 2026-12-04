@@ -1,15 +1,12 @@
-import { buildAuthRepository } from "../../dependencies/repositories.dependencies";
+import { buildLocalUserController } from "../../dependencies/auth.dependencies";
 import { Router } from "express";
 import { AUTH_ROLES } from "../../../domain/constants";
 import { AuthMiddleware } from "../../middlewares";
-import { LocalUserController } from "./local-user.controller";
 
 export class LocalUserRoutes {
   static get routes(): Router {
     const router = Router();
-    const controller = new LocalUserController(
-      buildAuthRepository(),
-    );
+    const controller = buildLocalUserController();
     router.use(
       AuthMiddleware.requireAuth,
       AuthMiddleware.requireRoles(AUTH_ROLES.ADMIN, AUTH_ROLES.SUPER),

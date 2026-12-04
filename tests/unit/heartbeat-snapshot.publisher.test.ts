@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HeartbeatSnapshotPublisher } from "../../src/presentation/services/heartbeat/heartbeat-snapshot.publisher";
+import { HeartbeatSnapshotPublisher } from "../../src/application/services/heartbeat/heartbeat-snapshot.publisher";
 
 // LOCAL-OPERATIVA#27: module states reach ADMIN when they change (batched) and once a minute.
 const setup = (result: () => boolean | Promise<boolean> = () => true) => {

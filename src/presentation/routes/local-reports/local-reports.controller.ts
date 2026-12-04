@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { ErrorService } from "../../services/error.service";
-import { InstallationIdentityService } from "../../services/installation/installation-identity.service";
-import { LocalReportsService } from "../../services/local-reports/local-reports.service";
+import { InstallationIdentityService } from "../../../application/services/installation/installation-identity.service";
+import { LocalReportsService } from "../../../application/services/local-reports/local-reports.service";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

@@ -1,4 +1,5 @@
-import { InstallationTokenCryptoService } from "../../src/presentation/services/installation/installation-token-crypto.service";
+import { adminHttpClient } from "../../src/infrastructure/admin/admin-http-client";
+import { InstallationTokenCryptoService } from "../../src/infrastructure/installation/installation-token-crypto.service";
 import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { PostgresDatabase } from "../../src/data/postgres";
@@ -7,8 +8,8 @@ import { TicketPostgresDatasource } from "../../src/infrastructure/datasources/p
 import { OutboxPostgresDatasource } from "../../src/infrastructure/datasources/system/outbox.datasource.postgres";
 import { prismaDb, PostgresTransactionRunner } from "../../src/infrastructure/datasources/system/transaction-runner.postgres";
 import { OutboxRepositoryImpl } from "../../src/infrastructure/repositories/system/outbox.repository.impl";
-import type { LocalInstallationService } from "../../src/presentation/services/installation/local-installation.service";
-import { OutboxPublisherService } from "../../src/presentation/services/outbox/outbox-publisher.service";
+import type { LocalInstallationService } from "../../src/application/services/installation/local-installation.service";
+import { OutboxPublisherService } from "../../src/application/services/outbox/outbox-publisher.service";
 
 const DAY = 24 * 60 * 60 * 1000;
 const db = () => PostgresDatabase.client;
@@ -28,7 +29,7 @@ const installations = {
     encryptedSyncToken: linked.linked ? InstallationTokenCryptoService.encrypt(INSTALLATION_TOKEN) : "",
   }),
 } as unknown as LocalInstallationService;
-const publisher = new OutboxPublisherService(outbox, installations, { batchSize: 10, baseDelayMs: 1_000, maxDelayMs: 60_000 });
+const publisher = new OutboxPublisherService(outbox, installations, adminHttpClient, InstallationTokenCryptoService, { batchSize: 10, baseDelayMs: 1_000, maxDelayMs: 60_000 });
 
 /** In-memory ADMINISTRATIVO inbox with the same dedupe rule (by eventId). */
 const cloud = {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localRetentionPlan } from "../../src/presentation/services/retention/local-retention.scheduler";
+import { localRetentionPlan } from "../../src/domain/policies/retention/local-retention-policy";
 
 describe("localRetentionPlan", () => {
   it("purges cash shifts and sessions before tickets: a payment session keeps its ticket", () => {

@@ -2,7 +2,7 @@ import { Server as SocketServer, Socket } from "socket.io";
 import { envs } from "../../config";
 import { CustomError } from "../../domain/errors/custom.error";
 import { buildOperationalLogsService } from "../dependencies/operational-logs.dependencies";
-import { ModuloService } from "../services/parking/modulo.service";
+import { ModuloService } from "../../application/services/parking/modulo.service";
 import { DeviceSessionRegistry } from "./device-session-registry";
 import {
   DEVICE_HEARTBEAT_TIMEOUT_MS,

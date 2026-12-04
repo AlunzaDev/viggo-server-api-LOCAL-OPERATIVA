@@ -1,6 +1,7 @@
 import { PostgresDatabase } from "../../../data/postgres";
 import { Prisma } from "../../../generated/prisma/client";
-import { LocalRetentionDatasource, type LocalRetentionTarget } from "../../../domain/datasources/system/local-retention.datasource";
+import { LocalRetentionDatasource } from "../../../domain/datasources/system/local-retention.datasource";
+import type { LocalRetentionTarget } from "../../../domain/policies/retention/local-retention-policy";
 
 /** The row has no outbox event still waiting to reach the cloud (sent ones may be purged already). */
 const confirmed = (aggregateType: string, idColumn: Prisma.Sql) => Prisma.sql`NOT EXISTS (

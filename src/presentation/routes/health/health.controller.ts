@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { HealthRepository } from "../../../domain/repositories/system/health.repository";
-import { LocalInstallationService } from "../../services/installation/local-installation.service";
+import { LocalInstallationService } from "../../../application/services/installation/local-installation.service";
 
 const deviceHeartbeatThresholdMs = 30_000;
 

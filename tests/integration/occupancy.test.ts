@@ -7,7 +7,7 @@ import { JwtPlugin } from "../../src/config/plugins/jwt.plugin";
 import { PostgresDatabase } from "../../src/data/postgres";
 import { buildOccupancyRepository, buildProyectoRepository } from "../../src/presentation/dependencies/repositories.dependencies";
 import { OccupancyRoutes } from "../../src/presentation/routes/parking/occupancy.routes";
-import { OccupancyService } from "../../src/presentation/services/parking/occupancy.service";
+import { OccupancyService } from "../../src/application/services/parking/occupancy.service";
 
 // /api/ocupacion: how full this installation's parking is (#22).
 const db = () => PostgresDatabase.client;

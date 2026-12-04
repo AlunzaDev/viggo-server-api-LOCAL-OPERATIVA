@@ -1,11 +1,8 @@
-import { buildLocalInstallationRepository, buildModuloRepository, buildProyectoRepository, buildTicketRepository } from "../dependencies/repositories.dependencies";
+import { buildDeviceSocketService } from "../dependencies/socket.dependencies";
 import { Server as HttpServer } from "http";
 import { Server as SocketServer, Socket } from "socket.io";
 import { JwtPlugin } from "../../config/plugins/jwt.plugin";
 import { envs } from "../../config/plugins/envs.plugin";
-import { ModuloService } from "../services/parking/modulo.service";
-import { LocalInstallationService } from "../services/installation/local-installation.service";
-import { DeviceSessionRegistry } from "./device-session-registry";
 import { DeviceSocketService } from "./device-socket.service";
 import {
   DEVICE_HEARTBEAT_INTERVAL_MS,
@@ -19,13 +16,10 @@ import {
 export class SocketServerPlugin {
   private static readonly allowedRooms = new Set(["Modulos"]);
   private static io?: SocketServer;
-  private static moduloService = createModuloService();
-  private static registry = new DeviceSessionRegistry();
-  private static deviceSocketService = new DeviceSocketService(
-    this.moduloService,
-    this.registry,
-    buildTicketRepository(),
-  );
+  private static deviceService?: DeviceSocketService;
+  private static get deviceSocketService(): DeviceSocketService {
+    return this.deviceService ??= buildDeviceSocketService();
+  }
   private static staleSessionMonitorStarted = false;
 
   static init(httpServer: HttpServer) {
@@ -41,6 +35,7 @@ export class SocketServerPlugin {
     });
 
     this.io = io;
+    void this.deviceSocketService;
     this.startStaleSessionMonitor();
 
     io.use(async (socket, next) => {
@@ -159,16 +154,4 @@ export class SocketServerPlugin {
       `Device heartbeat monitor started. Interval=${DEVICE_HEARTBEAT_INTERVAL_MS}ms timeout monitor active`,
     );
   }
-}
-
-// Built from the repository builders only (they import infrastructure, nothing else): this runs
-// in a static initializer, while the other dependency modules may still be loading.
-function createModuloService(): ModuloService {
-  return new ModuloService(
-    buildModuloRepository(),
-    buildProyectoRepository(),
-    new LocalInstallationService(
-      buildLocalInstallationRepository(),
-    ),
-  );
 }

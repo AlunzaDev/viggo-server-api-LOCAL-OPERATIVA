@@ -1,8 +1,9 @@
+import { localRetentionPlan } from "../../src/domain/policies/retention/local-retention-policy";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PostgresDatabase } from "../../src/data/postgres";
 import { buildLocalRetentionRepository } from "../../src/presentation/dependencies/retention.dependencies";
-import { LocalRetentionScheduler, localRetentionPlan } from "../../src/presentation/services/retention/local-retention.scheduler";
+import { LocalRetentionScheduler } from "../../src/application/services/retention/local-retention.scheduler";
 
 // LOCAL-OPERATIVA#26: the PC drops old operation the cloud already has; nothing else.
 const db = () => PostgresDatabase.client;

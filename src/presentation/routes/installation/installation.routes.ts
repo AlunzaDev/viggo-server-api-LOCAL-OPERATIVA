@@ -2,7 +2,7 @@ import { NextFunction, Request, Response, Router } from "express";
 import { buildConfigSyncService, buildInstallationController, buildLocalInstallationService } from "../../dependencies";
 import { AUTH_ROLES } from "../../../domain/constants";
 import { AuthMiddleware } from "../../middlewares";
-import { InstallationIdentityService } from "../../services/installation/installation-identity.service";
+import { InstallationIdentityService } from "../../../application/services/installation/installation-identity.service";
 
 export class InstallationRoutes {
   static get routes(): Router {

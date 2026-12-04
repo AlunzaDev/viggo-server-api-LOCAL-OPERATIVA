@@ -1,7 +1,8 @@
 import { PostgresDatabase } from "../../../data/postgres";
 import { Prisma, type ParkingRate as ParkingRateRow } from "../../../generated/prisma/client";
 import { ParkingRateDatasource } from "../../../domain/datasources/parking/parking-rate.datasource";
-import { validateParkingRate, type ParkingRate, type ParkingRateRules } from "../../../domain/entities/parking/parking-rate.entity";
+import type { ParkingRate, ParkingRateRules } from "../../../domain/entities/parking/parking-rate.entity";
+import { validateParkingRate } from "../../../domain/policies/parking/parking-fee-policy";
 import { CustomError } from "../../../domain/errors/custom.error";
 import { isUuid, withPrismaErrors } from "../postgres/prisma-errors";
 

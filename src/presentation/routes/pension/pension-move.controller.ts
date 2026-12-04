@@ -7,12 +7,12 @@ import {
   getAllowedProjectIdsFromRequest,
   isSuperAdminRequest,
 } from "../../middlewares";
-import { PensionMoveService } from "../../services/pension/pension-move.service";
+import { PensionMoveService } from "../../../application/services/pension/pension-move.service";
 import {
   buildPaginatedResponse,
   paginateArray,
   parsePaginationDateQuery,
-} from "../../services/shared/pagination-query";
+} from "../../../application/services/shared/pagination-query";
 
 const normalizeText = (value: string) =>
   value

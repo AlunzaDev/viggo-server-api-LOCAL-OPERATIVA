@@ -10,7 +10,7 @@ import { OperationalLogPostgresDatasource } from "../../src/infrastructure/datas
 import { PostgresTransactionRunner } from "../../src/infrastructure/datasources/system/transaction-runner.postgres";
 import { MonthlyFlushRepositoryImpl } from "../../src/infrastructure/repositories/system/monthly-flush.repository.impl";
 import { OperationalLogRepositoryImpl } from "../../src/infrastructure/repositories/system/operational-log.repository.impl";
-import { MonthlyFlushAdminService, STALE_RUNNING_FLUSH_MS } from "../../src/presentation/services/monthly-flush/monthly-flush-admin.service";
+import { MonthlyFlushAdminService, STALE_RUNNING_FLUSH_MS } from "../../src/application/services/monthly-flush/monthly-flush-admin.service";
 
 const db = () => PostgresDatabase.client;
 const moves = new PensionMovePostgresDatasource();
@@ -206,7 +206,7 @@ describe("pension passages, logs, flush and installation (Postgres)", () => {
       expect((await health.getDatabaseHealth()).status).toBe("ok");
       expect(await health.countDevices(new Date())).toMatchObject({ total: 0 });
 
-      const reports = new LocalReportsPostgresDatasource();
+      const reports = new LocalReportsPostgresDatasource(new LocalInstallationPostgresDatasource());
       const snapshot = await reports.getSnapshotData({ proyectoId, from: 0, to: Date.now() });
       expect(snapshot.summary.tickets).toEqual({ total: 0, paid: 0, unpaid: 0, amount: 0 });
       expect((await reports.getInstallation())?.proyectoId).toBe(proyectoId);

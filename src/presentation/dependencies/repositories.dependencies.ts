@@ -99,7 +99,8 @@ export const buildLocalInstallationRepository = () =>
 export const buildSyncRepository = () => new SyncRepositoryImpl(new SyncPostgresDatasource());
 export const buildConfigSyncRepository = () => new ConfigSyncRepositoryImpl(new ConfigSyncPostgresDatasource());
 export const buildMobileCommandRepository = () => new MobileCommandRepositoryImpl(new MobileCommandPostgresDatasource());
-export const buildLocalReportsRepository = () => new LocalReportsRepositoryImpl(new LocalReportsPostgresDatasource());
+export const buildLocalReportsRepository = () =>
+  new LocalReportsRepositoryImpl(new LocalReportsPostgresDatasource(new LocalInstallationPostgresDatasource()));
 
 export const buildHealthRepository = () => new HealthRepositoryImpl(new HealthPostgresDatasource());
 export const buildOperationalLogRepository = () => new OperationalLogRepositoryImpl(new OperationalLogPostgresDatasource());

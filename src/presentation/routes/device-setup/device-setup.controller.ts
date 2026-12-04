@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import type { DeviceSetupService } from "../../services/device-setup/device-setup.service";
+import type { DeviceSetupService } from "../../../application/services/device-setup/device-setup.service";
 import { ErrorService } from "../../services/error.service";
 
 export class DeviceSetupController {

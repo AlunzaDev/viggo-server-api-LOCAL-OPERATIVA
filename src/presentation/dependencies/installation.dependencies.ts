@@ -1,8 +1,11 @@
+import { InstallationTokenCryptoService } from "../../infrastructure/installation/installation-token-crypto.service";
+import { adminHttpClient } from "../../infrastructure/admin/admin-http-client";
 import { buildLocalInstallationRepository, buildOutboxRepository } from "./repositories.dependencies";
 import { InstallationController } from "../routes/installation/installation.controller";
-import { InstallationServiceFactory } from "../services/installation/installation-service.factory";
-import { LocalInstallationService } from "../services/installation/local-installation.service";
-import { InstallationLinkService } from "../services/installation/installation-link.service";
+import { LocalProjectScopeMiddleware } from "../middlewares/local-project-scope.middleware";
+import { InstallationServiceFactory } from "./installation-service.factory";
+import { LocalInstallationService } from "../../application/services/installation/local-installation.service";
+import { InstallationLinkService } from "../../application/services/installation/installation-link.service";
 
 export const buildLocalInstallationService = (): LocalInstallationService =>
   new LocalInstallationService(buildLocalInstallationRepository());
@@ -12,6 +15,11 @@ export const buildInstallationController = (onCloudLinked?: () => void): Install
   return new InstallationController(new InstallationLinkService(
     InstallationServiceFactory.create(buildLocalInstallationRepository()),
     buildOutboxRepository(),
+    adminHttpClient,
+    InstallationTokenCryptoService,
     onCloudLinked,
   ));
 };
+
+export const buildLocalProjectScopeMiddleware = (): LocalProjectScopeMiddleware =>
+  new LocalProjectScopeMiddleware(buildLocalInstallationService());

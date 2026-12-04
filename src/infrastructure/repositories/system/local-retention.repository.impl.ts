@@ -1,4 +1,5 @@
-import type { LocalRetentionDatasource, LocalRetentionTarget } from "../../../domain/datasources/system/local-retention.datasource";
+import type { LocalRetentionDatasource } from "../../../domain/datasources/system/local-retention.datasource";
+import type { LocalRetentionTarget } from "../../../domain/policies/retention/local-retention-policy";
 import { LocalRetentionRepository } from "../../../domain/repositories/system/local-retention.repository";
 
 export class LocalRetentionRepositoryImpl implements LocalRetentionRepository {

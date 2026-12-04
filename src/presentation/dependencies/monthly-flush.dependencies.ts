@@ -1,7 +1,7 @@
 import { buildMonthlyFlushRepository, buildOperationalLogRepository } from "./repositories.dependencies";
 import { MonthlyFlushController } from "../routes/monthly-flush/monthly-flush.controller";
-import { MonthlyFlushAdminService } from "../services/monthly-flush/monthly-flush-admin.service";
-import { MonthlyFlushSchedulerService } from "../services/monthly-flush/monthly-flush-scheduler.service";
+import { MonthlyFlushAdminService } from "../../application/services/monthly-flush/monthly-flush-admin.service";
+import { MonthlyFlushSchedulerService } from "../../application/services/monthly-flush/monthly-flush-scheduler.service";
 
 let cachedMonthlyFlushAdminService: MonthlyFlushAdminService | null = null;
 let cachedMonthlyFlushScheduler: MonthlyFlushSchedulerService | null = null;

@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { timingSafeEqual } from "node:crypto";
-import { InstallationIdentityService } from "../services/installation/installation-identity.service";
+import { InstallationIdentityService } from "../../application/services/installation/installation-identity.service";
 
 export type SyncRequest = Request & { syncSource?: string };
 

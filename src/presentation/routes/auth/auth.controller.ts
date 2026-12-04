@@ -6,7 +6,7 @@ import { LoginCorreoDto } from "../../../domain/dtos/auth/login-correo.dto";
 import { LoginTelefonoDto } from "../../../domain/dtos/auth/login-telefono.dto";
 import { UpdateBarrierBlasterHighScoreDto } from "../../../domain/dtos/auth/update-barrier-blaster-high-score.dto";
 
-import { AuthService } from "../../services/auth/auth.service";
+import { AuthService } from "../../../application/services/auth/auth.service";
 import { ErrorService } from "../../services/error.service";
 
 type AuthenticatedRequest = Request & {

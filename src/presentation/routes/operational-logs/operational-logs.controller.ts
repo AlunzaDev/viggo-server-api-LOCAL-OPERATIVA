@@ -11,13 +11,13 @@ import {
   type OperationalLogScope,
   type OperationalLogSeverity,
 } from "../../../domain/entities/system/operational-log.entity";
-import { OperationalLogsService } from "../../services/operational-logs/operational-logs.service";
+import { OperationalLogsService } from "../../../application/services/operational-logs/operational-logs.service";
 import {
   normalizeLogRange,
   parseOptionalTimestamp,
   parsePositiveInteger,
   parseStrictEnum,
-} from "../../services/operational-logs/operational-logs.helpers";
+} from "../../../application/services/operational-logs/operational-logs.helpers";
 
 export class OperationalLogsController {
   constructor(private readonly service: OperationalLogsService) {}

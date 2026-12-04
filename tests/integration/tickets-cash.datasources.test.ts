@@ -26,9 +26,9 @@ import { TicketRepositoryImpl } from "../../src/infrastructure/repositories/park
 import { CashPaymentSessionRepositoryImpl } from "../../src/infrastructure/repositories/payments/cash-payment-session.repository.impl";
 import { CashTicketPaymentRepositoryImpl } from "../../src/infrastructure/repositories/payments/cash-ticket-payment.repository.impl";
 import { PaymentRepositoryImpl } from "../../src/infrastructure/repositories/payments/payment.repository.impl";
-import { CashRegisterService } from "../../src/presentation/services/cash-register/cash-register.service";
-import type { OperationalLogsService } from "../../src/presentation/services/operational-logs/operational-logs.service";
-import { CashTicketPaymentService } from "../../src/presentation/services/payments/cash-ticket-payment.service";
+import { CashRegisterService } from "../../src/application/services/cash-register/cash-register.service";
+import type { OperationalLogsService } from "../../src/application/services/operational-logs/operational-logs.service";
+import { CashTicketPaymentService } from "../../src/application/services/payments/cash-ticket-payment.service";
 
 const db = () => PostgresDatabase.client;
 const tickets = new TicketPostgresDatasource();

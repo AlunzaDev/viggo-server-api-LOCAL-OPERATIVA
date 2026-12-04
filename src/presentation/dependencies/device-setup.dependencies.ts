@@ -1,5 +1,5 @@
 import { DeviceSetupController } from "../routes/device-setup/device-setup.controller";
-import { DeviceSetupService } from "../services/device-setup/device-setup.service";
+import { DeviceSetupService } from "../../application/services/device-setup/device-setup.service";
 import { buildModuloRepository, buildProyectoRepository } from "./repositories.dependencies";
 
 export const buildDeviceSetupController = () =>

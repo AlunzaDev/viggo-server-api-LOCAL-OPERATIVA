@@ -3,8 +3,8 @@ import {
   calculateParkingFee,
   legacyParkingFee,
   validateParkingRate,
-  type ParkingRateRules,
-} from "../../src/domain/entities/parking/parking-rate.entity";
+} from "../../src/domain/policies/parking/parking-fee-policy";
+import type { ParkingRateRules } from "../../src/domain/entities/parking/parking-rate.entity";
 
 // 15 min free, first hour $20, every 15 min after it $5, at most $150 per day.
 const rate: ParkingRateRules = { toleranceMinutes: 15, firstBlockMinutes: 60, firstBlockPrice: 20, fractionMinutes: 15, fractionPrice: 5, dailyMax: 150 };

@@ -1,6 +1,6 @@
 import { buildCashRegisterCountRepository, buildCashRegisterCutRepository, buildCashRegisterModuleRepository, buildCashRegisterMovementRepository, buildCashRegisterShiftRepository } from "./repositories.dependencies";
 import { CashRegisterController } from "../routes/cash-register/cash-register.controller";
-import { CashRegisterService } from "../services/cash-register/cash-register.service";
+import { CashRegisterService } from "../../application/services/cash-register/cash-register.service";
 
 export const buildCashRegisterController = (): CashRegisterController => {
   const shiftRepository = buildCashRegisterShiftRepository();

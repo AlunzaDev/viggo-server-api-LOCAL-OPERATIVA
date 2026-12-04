@@ -1,8 +1,8 @@
 import { Request, Response } from "express";
 import { ErrorService } from "../../services/error.service";
 import { SyncRequest } from "../../middlewares";
-import { SyncService } from "../../services/sync/sync.service";
-import { ModuloService } from "../../services/parking/modulo.service";
+import { SyncService } from "../../../application/services/sync/sync.service";
+import { ModuloService } from "../../../application/services/parking/modulo.service";
 
 type SnapshotItem = Record<string, unknown> & { id?: unknown; _id?: unknown };
 
