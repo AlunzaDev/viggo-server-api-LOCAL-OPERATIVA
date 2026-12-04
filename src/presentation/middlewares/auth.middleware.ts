@@ -250,7 +250,7 @@ export class AuthMiddleware {
   };
 
   static requireRoles = (...allowedRoles: UsuarioRol[]) => {
-    return (req: Request, res: Response, next: NextFunction) => {
+    return Object.assign((req: Request, res: Response, next: NextFunction) => {
       const authRequest = req as AuthenticatedRequest;
 
       if (!authRequest.usuario) {
@@ -262,11 +262,11 @@ export class AuthMiddleware {
       }
 
       return next();
-    };
+    }, { allowedRoles });
   };
 
   static requireModules = (...allowedModules: UserModuleAccess[]) => {
-    return (req: Request, res: Response, next: NextFunction) => {
+    return Object.assign((req: Request, res: Response, next: NextFunction) => {
       const authRequest = req as AuthenticatedRequest;
 
       if (!authRequest.usuario) {
@@ -290,6 +290,6 @@ export class AuthMiddleware {
       }
 
       return next();
-    };
+    }, { allowedModules });
   };
 }

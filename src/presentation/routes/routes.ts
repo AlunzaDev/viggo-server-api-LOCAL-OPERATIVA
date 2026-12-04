@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { docsRoutes } from "../openapi/docs.routes";
 import { ParkingRateRoutes } from "./parking/parking-rate.routes";
 import { AuthRoutes } from "./auth/auth.routes";
 import { LocalUserRoutes } from "./auth/local-user.routes";
@@ -34,6 +35,7 @@ export class AppRoutes {
       });
     });
 
+    router.use("/api", docsRoutes());
     router.use("/api/health", HealthRoutes.routes);
 
     // Identidad local de usuarios previamente sincronizados desde ADMINISTRATIVO.

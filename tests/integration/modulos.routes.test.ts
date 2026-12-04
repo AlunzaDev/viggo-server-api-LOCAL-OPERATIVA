@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { JwtPlugin } from "../../src/config/plugins/jwt.plugin";
 import { PostgresDatabase } from "../../src/data/postgres";
 import { ModuloRoutes } from "../../src/presentation/routes/parking/modulo.routes";
+import { fetchContract } from "../support/contract";
 
 // /api/modulos from OPERATIVO's web: the installation's devices and their binding.
 const db = () => PostgresDatabase.client;
@@ -18,7 +19,7 @@ let server: Server;
 let base = "";
 
 const call = async (method: string, path: string, body?: unknown) => {
-  const response = await fetch(`${base}/api/modulos${path}`, {
+  const response = await fetchContract(`${base}/api/modulos${path}`, {
     method,
     headers: { Authorization: `Bearer ${user.token}`, ...(body ? { "Content-Type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,

@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { buildTicketController } from "../../dependencies";
-import { CreateTicketSchema, TicketListQuerySchema, UpdateTicketSchema } from "../../../domain/dtos";
+import { CreateTicketSchema, LegacyTicketCommandSchema, TicketListQuerySchema, UpdateTicketSchema } from "../../../domain/dtos";
 import { AuthMiddleware, validate } from "../../middlewares";
 
 export class TicketRoutes {
@@ -21,6 +21,7 @@ export class TicketRoutes {
       "/createTicket",
       AuthMiddleware.requireAuth,
       ticketModuleAccess,
+      validate({ body: LegacyTicketCommandSchema, errorCode: "BAD_REQUEST" }),
       controller.createTicketLegacy,
     );
     router.get("/", AuthMiddleware.requireAuth, validate({ query: TicketListQuerySchema }), controller.getTickets);
@@ -51,6 +52,7 @@ export class TicketRoutes {
       "/killTicket",
       AuthMiddleware.requireAuth,
       ticketModuleAccess,
+      validate({ body: LegacyTicketCommandSchema, errorCode: "BAD_REQUEST" }),
       controller.killTicketLegacy,
     );
     router.get("/:id", AuthMiddleware.requireAuth, controller.getTicketById);

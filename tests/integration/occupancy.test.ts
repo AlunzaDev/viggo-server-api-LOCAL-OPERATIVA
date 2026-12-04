@@ -8,6 +8,7 @@ import { PostgresDatabase } from "../../src/data/postgres";
 import { buildOccupancyRepository, buildProyectoRepository } from "../../src/presentation/dependencies/repositories.dependencies";
 import { OccupancyRoutes } from "../../src/presentation/routes/parking/occupancy.routes";
 import { OccupancyService } from "../../src/application/services/parking/occupancy.service";
+import { fetchContract } from "../support/contract";
 
 // /api/ocupacion: how full this installation's parking is (#22).
 const db = () => PostgresDatabase.client;
@@ -120,7 +121,7 @@ describe("/api/ocupacion", () => {
   });
 
   it("is served to users with the tickets module only", async () => {
-    const call = (token: string) => fetch(`${base}/api/ocupacion`, { headers: { Authorization: `Bearer ${token}` } });
+    const call = (token: string) => fetchContract(`${base}/api/ocupacion`, { headers: { Authorization: `Bearer ${token}` } });
     const allowed = await call(staff.tickets.token);
     expect(allowed.status).toBe(200);
     expect(await allowed.json()).toMatchObject({ ahora: { capacidad: 10 }, hoy: { horas: expect.any(Array) } });

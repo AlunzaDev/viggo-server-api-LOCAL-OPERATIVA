@@ -1,5 +1,9 @@
 import { z } from "../shared/zod";
 
+export const UpdateBarrierBlasterHighScoreInputSchema = z.object({
+  score: z.number().int().min(0).max(1_000_000_000),
+}).meta({ id: "UpdateBarrierBlasterHighScoreInput" });
+
 export const UpdateBarrierBlasterHighScoreSchema = z.object({
   score: z.unknown()
     .refine((score) => typeof score === "number" && Number.isInteger(score), "El score debe ser un numero entero")

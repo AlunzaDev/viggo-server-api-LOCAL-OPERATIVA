@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { JwtPlugin } from "../../src/config/plugins/jwt.plugin";
 import { PostgresDatabase } from "../../src/data/postgres";
 import { ParkingRateRoutes } from "../../src/presentation/routes/parking/parking-rate.routes";
+import { fetchContract } from "../support/contract";
 
 // /api/tarifa: the rate of this installation's project, edited from OPERATIVO's web.
 const db = () => PostgresDatabase.client;
@@ -18,7 +19,7 @@ let base = "";
 const rules = { toleranceMinutes: 15, firstBlockMinutes: 60, firstBlockPrice: 20, fractionMinutes: 15, fractionPrice: 5, dailyMax: 150 };
 
 const call = async (method: string, path: string, body: unknown, user: { token: string }) => {
-  const response = await fetch(`${base}/api/tarifa${path}`, {
+  const response = await fetchContract(`${base}/api/tarifa${path}`, {
     method,
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${user.token}` },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),

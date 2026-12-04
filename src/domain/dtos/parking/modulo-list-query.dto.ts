@@ -1,6 +1,16 @@
 import { parseModuloTipo, type ModuloTipo } from "../../entities/parking/module-type.entity";
 import { z } from "../shared/zod";
 
+export const ModuloListQueryInputSchema = z.looseObject({
+  proyecto: z.string().optional(),
+  tipo: z.union([z.string(), z.array(z.string())]).optional(),
+  tipos: z.union([z.string(), z.array(z.string())]).optional(),
+  estado: z.union([z.string(), z.boolean()]).optional(),
+  search: z.string().optional(),
+  page: z.coerce.number().int().optional(),
+  limit: z.coerce.number().int().optional(),
+}).meta({ id: "ModuloListQueryInput" });
+
 /** Filters of the module list: parking, types (`tipos=ENTRADA,SALIDA`), state and free text. Other keys (page, limit) pass through. */
 export const ModuloListQuerySchema = z.looseObject({}).transform((query, ctx) => {
   const rawTipos = query.tipos ?? query.tipo;

@@ -1,5 +1,12 @@
 import { numberOr, optionalText, requiredText, z } from "../shared/zod";
 
+export const CreateTicketInputSchema = z.object({
+  proyecto: z.string(), entrada: z.string(), usuario: z.string(), idBoleto: z.string(),
+  horaInicio: z.union([z.number(), z.string()]), horaConsulta: z.union([z.number(), z.string()]).optional(),
+  horaSalida: z.union([z.number(), z.string()]).optional(), duracion: z.union([z.number(), z.string()]).optional(),
+  salida: z.string().optional(),
+}).meta({ id: "CreateTicketInput" });
+
 /** A new ticket always starts active and unpaid; the financial fields are not taken from the body. */
 export const CreateTicketSchema = z.object({
   proyecto: requiredText("'proyecto' es requerido"),

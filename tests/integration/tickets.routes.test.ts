@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { JwtPlugin } from "../../src/config/plugins/jwt.plugin";
 import { PostgresDatabase } from "../../src/data/postgres";
 import { TicketRoutes } from "../../src/presentation/routes/parking/ticket.routes";
+import { fetchContract } from "../support/contract";
 
 // /api/tickets from OPERATIVO's web: listing, reading and editing, limited to the user's parkings.
 const db = () => PostgresDatabase.client;
@@ -21,7 +22,7 @@ let base = "";
 const day = (n: number, hour = 12) => Date.UTC(2026, 9, n, hour);
 
 const call = async (method: string, path: string, body?: unknown, token = staff.scoped.token) => {
-  const response = await fetch(`${base}/api/tickets${path}`, {
+  const response = await fetchContract(`${base}/api/tickets${path}`, {
     method,
     headers: { Authorization: `Bearer ${token}`, ...(body ? { "Content-Type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,

@@ -6,6 +6,7 @@ import {
 } from "../../middlewares";
 import { ErrorService } from "../../helpers/error.service";
 import { PensionPassService } from "../../../application/services/pension/pension-pass.service";
+import type { OpenBarrierWithPensionPassDto } from "../../../domain/dtos";
 
 export class PensionPassController {
   constructor(private readonly service: PensionPassService) {}
@@ -98,16 +99,9 @@ export class PensionPassController {
   openBarrierWithPensionPass = async (req: Request, res: Response) => {
     try {
       const usuarioId = (req as Request & { uid?: string }).uid;
-      const moduleToken = typeof req.body.moduleToken === "string"
-        ? req.body.moduleToken.trim()
-        : "";
-      const pensionPassId = typeof req.body.pensionPass === "string"
-        ? req.body.pensionPass.trim()
-        : "";
+      const { moduleToken, pensionPass: pensionPassId } = req.body as OpenBarrierWithPensionPassDto;
 
       if (!usuarioId) return ErrorService.send(res, 401, "No autorizado", "UNAUTHORIZED");
-      if (!moduleToken) return ErrorService.send(res, 400, "'moduleToken' es requerido", "BAD_REQUEST");
-      if (!pensionPassId) return ErrorService.send(res, 400, "'pensionPass' es requerido", "BAD_REQUEST");
 
       const projectId = await this.service.getProyectoIdByPensionPassId(pensionPassId);
       if (!canAccessProjectFromRequest(req, projectId)) {

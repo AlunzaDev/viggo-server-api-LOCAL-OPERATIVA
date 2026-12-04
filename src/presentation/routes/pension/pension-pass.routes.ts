@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { buildPensionPassController } from "../../dependencies";
-import { AuthMiddleware } from "../../middlewares";
+import { AuthMiddleware, validate } from "../../middlewares";
+import { OpenBarrierWithPensionPassSchema } from "../../../domain/dtos";
 
 export class PensionPassRoutes {
   static get routes(): Router {
@@ -29,6 +30,7 @@ export class PensionPassRoutes {
       "/open-barrier-with-pension-pass",
       AuthMiddleware.requireAuth,
       passAccess,
+      validate({ body: OpenBarrierWithPensionPassSchema, errorCode: "BAD_REQUEST" }),
       controller.openBarrierWithPensionPass,
     );
     router.get(

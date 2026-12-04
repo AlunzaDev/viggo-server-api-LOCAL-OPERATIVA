@@ -2,6 +2,8 @@
 
 Las reglas de negocio no dependen de Express ni de Prisma. Esta guía describe la organización del servidor operativo local, después de separar servicios, puertos y policies. Las excepciones se revisan y documentan antes de introducir nuevas dependencias.
 
+El contrato HTTP y el flujo para documentar endpoints se describen en [la guía OpenAPI](./guia-openapi.md).
+
 ## Capas
 
 ```text

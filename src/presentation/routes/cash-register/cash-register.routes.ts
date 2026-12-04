@@ -1,6 +1,9 @@
 import { Router } from "express";
 import { buildCashRegisterController } from "../../dependencies";
-import { AuthMiddleware } from "../../middlewares";
+import { AuthMiddleware, validate } from "../../middlewares";
+import {
+  CashCountSchema, CashMovementHeadersSchema, CashMovementSchema, CashShiftListQuerySchema, OpenCashShiftSchema,
+} from "../../../domain/dtos";
 
 export class CashRegisterRoutes {
   static get routes(): Router {
@@ -12,6 +15,7 @@ export class CashRegisterRoutes {
       "/shifts/open",
       AuthMiddleware.requireAuth,
       moduleAccess,
+      validate({ body: OpenCashShiftSchema, errorCode: "BAD_REQUEST" }),
       controller.openShift,
     );
 
@@ -26,6 +30,7 @@ export class CashRegisterRoutes {
       "/shifts",
       AuthMiddleware.requireAuth,
       moduleAccess,
+      validate({ query: CashShiftListQuerySchema }),
       controller.listShifts,
     );
 
@@ -33,6 +38,7 @@ export class CashRegisterRoutes {
       "/shifts/stats/summary",
       AuthMiddleware.requireAuth,
       moduleAccess,
+      validate({ query: CashShiftListQuerySchema }),
       controller.getShiftsSummary,
     );
 
@@ -47,6 +53,7 @@ export class CashRegisterRoutes {
       "/shifts/:shiftId/movements",
       AuthMiddleware.requireAuth,
       moduleAccess,
+      validate({ body: CashMovementSchema, headers: CashMovementHeadersSchema, errorCode: "BAD_REQUEST" }),
       controller.registerMovement,
     );
 
@@ -54,6 +61,7 @@ export class CashRegisterRoutes {
       "/shifts/:shiftId/counts",
       AuthMiddleware.requireAuth,
       moduleAccess,
+      validate({ body: CashCountSchema, errorCode: "BAD_REQUEST" }),
       controller.saveCount,
     );
 
@@ -68,6 +76,7 @@ export class CashRegisterRoutes {
       "/shifts/:shiftId/close",
       AuthMiddleware.requireAuth,
       moduleAccess,
+      validate({ body: CashCountSchema, errorCode: "BAD_REQUEST" }),
       controller.closeShift,
     );
 

@@ -1,31 +1,32 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import { ErrorService } from "../../helpers/error.service";
 import { InstallationIdentityService } from "../../../application/services/installation/installation-identity.service";
 import { LocalReportsService } from "../../../application/services/local-reports/local-reports.service";
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-const toNumber = (value: unknown, fallback: number) => {
-  const numberValue = Number(value);
-  return Number.isFinite(numberValue) ? numberValue : fallback;
-};
-
-const getRange = (req: Request) => {
-  const now = Date.now();
-  const from = toNumber(req.query.from, now - DAY_MS);
-  const to = toNumber(req.query.to, now);
-  return from <= to ? { from, to } : { from: to, to: from };
-};
+import type { LocalReportQueryDto } from "../../../domain/dtos";
 
 export class LocalReportsController {
   constructor(private readonly service: LocalReportsService) {}
+
+  resolveHeartbeatProject = async (req: Request, _res: Response, next: NextFunction) => {
+    try {
+      const installation = await this.service.getInstallation();
+      const proyectoId = String(req.query.proyectoId ?? installation?.proyectoId ?? "").trim();
+      Object.defineProperty(req, "query", {
+        value: { ...req.query, proyectoId }, writable: true, configurable: true, enumerable: true,
+      });
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
 
   getSnapshot = async (req: Request, res: Response) => {
     try {
       const installationId = await InstallationIdentityService.getInstallationId();
       const installation = await this.service.getInstallation();
-      const proyectoId = String(req.query.proyectoId ?? installation?.proyectoId ?? "").trim();
-      const { from, to } = getRange(req);
+      const query = req.query as unknown as LocalReportQueryDto;
+      const proyectoId = query.proyectoId || installation?.proyectoId || "";
+      const { from, to } = query;
       const data = await this.service.getSnapshotData({ proyectoId, from, to });
 
       return res.status(200).json({
@@ -55,11 +56,7 @@ export class LocalReportsController {
     try {
       const installationId = await InstallationIdentityService.getInstallationId();
       const installation = await this.service.getInstallation();
-      const proyectoId = String(req.query.proyectoId ?? installation?.proyectoId ?? "").trim();
-
-      if (!proyectoId) {
-        return ErrorService.send(res, 400, "proyectoId es requerido", "BAD_REQUEST");
-      }
+      const proyectoId = String(req.query.proyectoId);
 
       const heartbeat = await this.service.getHeartbeatSnapshot(proyectoId);
 

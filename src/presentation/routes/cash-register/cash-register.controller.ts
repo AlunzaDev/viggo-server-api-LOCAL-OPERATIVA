@@ -9,6 +9,7 @@ import {
   CashRegisterActorContext,
   CashRegisterService,
 } from "../../../application/services/cash-register/cash-register.service";
+import type { CashCountDto, CashMovementDto, CashShiftListQueryDto, OpenCashShiftDto } from "../../../domain/dtos";
 
 type AuthenticatedRequest = Request & { uid?: string };
 
@@ -17,25 +18,13 @@ export class CashRegisterController {
 
   openShift = async (req: Request, res: Response) => {
     try {
-      const { moduloId, openingAmount, notes } = req.body as {
-        moduloId?: unknown;
-        openingAmount?: unknown;
-        notes?: unknown;
-      };
-
-      if (typeof moduloId !== "string" || moduloId.trim().length === 0) {
-        return ErrorService.send(res, 400, "'moduloId' es requerido", "BAD_REQUEST");
-      }
-
-      if (typeof openingAmount !== "number") {
-        return ErrorService.send(res, 400, "'openingAmount' debe ser numerico", "BAD_REQUEST");
-      }
+      const { moduloId, openingAmount, notes } = req.body as OpenCashShiftDto;
 
       const result = await this.cashRegisterService.openShift(
         {
-          moduloId: moduloId.trim(),
+          moduloId,
           openingAmount,
-          notes: typeof notes === "string" ? notes : undefined,
+          notes,
         },
         this.buildActorContext(req),
       );
@@ -62,29 +51,11 @@ export class CashRegisterController {
 
   listShifts = async (req: Request, res: Response) => {
     try {
-      const { moduloId, status, dateFrom, dateTo, page, limit, includeSummary } =
-        req.query as {
-        moduloId?: string;
-        status?: string;
-        dateFrom?: string;
-        dateTo?: string;
-        page?: string;
-        limit?: string;
-        includeSummary?: string;
-      };
-
-      const filters = {
-        moduloId: moduloId?.trim() || undefined,
-        status: status?.trim() || undefined,
-        dateFrom: dateFrom ? Number(dateFrom) : undefined,
-        dateTo: dateTo ? Number(dateTo) : undefined,
-        page: page ? Number(page) : undefined,
-        limit: limit ? Number(limit) : undefined,
-      };
+      const { includeSummary, ...filters } = req.query as unknown as CashShiftListQueryDto;
 
       const actor = this.buildActorContext(req);
       const result =
-        includeSummary === "true"
+        includeSummary
           ? await this.cashRegisterService.listShiftSummaries(filters, actor)
           : await this.cashRegisterService.listShifts(filters, actor);
 
@@ -96,19 +67,11 @@ export class CashRegisterController {
 
   getShiftsSummary = async (req: Request, res: Response) => {
     try {
-      const { moduloId, status, dateFrom, dateTo } = req.query as {
-        moduloId?: string;
-        status?: string;
-        dateFrom?: string;
-        dateTo?: string;
-      };
+      const { moduloId, status, dateFrom, dateTo } = req.query as unknown as CashShiftListQueryDto;
 
       const result = await this.cashRegisterService.getShiftsSummary(
         {
-          moduloId: moduloId?.trim() || undefined,
-          status: status?.trim() || undefined,
-          dateFrom: dateFrom ? Number(dateFrom) : undefined,
-          dateTo: dateTo ? Number(dateTo) : undefined,
+          moduloId, status, dateFrom, dateTo,
         },
         this.buildActorContext(req),
       );
@@ -136,48 +99,18 @@ export class CashRegisterController {
   registerMovement = async (req: Request, res: Response) => {
     try {
       const shiftId = String(req.params.shiftId);
-      const idempotencyKey = String(req.header("Idempotency-Key") ?? "").trim();
-      const { type, direction, concept, amount, notes, metadata } = req.body as {
-        type?: unknown;
-        direction?: unknown;
-        concept?: unknown;
-        amount?: unknown;
-        notes?: unknown;
-        metadata?: unknown;
-      };
-
-      if (typeof type !== "string" || type.trim().length === 0) {
-        return ErrorService.send(res, 400, "'type' es requerido", "BAD_REQUEST");
-      }
-
-      if (typeof concept !== "string" || concept.trim().length === 0) {
-        return ErrorService.send(res, 400, "'concept' es requerido", "BAD_REQUEST");
-      }
-
-      if (typeof amount !== "number") {
-        return ErrorService.send(res, 400, "'amount' debe ser numerico", "BAD_REQUEST");
-      }
-
-      if (!/^[A-Za-z0-9._:-]{16,128}$/.test(idempotencyKey)) {
-        return ErrorService.send(res, 400, "'Idempotency-Key' es requerido y debe tener entre 16 y 128 caracteres validos", "BAD_REQUEST");
-      }
+      const idempotencyKey = String(req.headers["idempotency-key"]);
+      const { type, direction, concept, amount, notes, metadata } = req.body as CashMovementDto;
 
       const result = await this.cashRegisterService.registerMovement(
         shiftId,
         {
           idempotencyKey,
-          type: type.trim() as never,
-          direction:
-            typeof direction === "string" && direction.trim().length > 0
-              ? (direction.trim() as never)
-              : undefined,
-          concept: concept.trim(),
+          type: type as never,
+          direction: direction ? (direction as never) : undefined,
+          concept,
           amount,
-          notes: typeof notes === "string" ? notes : undefined,
-          metadata:
-            metadata && typeof metadata === "object"
-              ? (metadata as Record<string, unknown>)
-              : undefined,
+          notes, metadata,
         },
         this.buildActorContext(req),
       );
@@ -191,14 +124,7 @@ export class CashRegisterController {
   saveCount = async (req: Request, res: Response) => {
     try {
       const shiftId = String(req.params.shiftId);
-      const { denominations, notes } = req.body as {
-        denominations?: unknown;
-        notes?: unknown;
-      };
-
-      if (!Array.isArray(denominations)) {
-        return ErrorService.send(res, 400, "'denominations' debe ser arreglo", "BAD_REQUEST");
-      }
+      const { denominations, notes } = req.body as CashCountDto;
 
       const result = await this.cashRegisterService.saveCount(
         shiftId,
@@ -208,7 +134,7 @@ export class CashRegisterController {
             value: number;
             quantity: number;
           }>,
-          notes: typeof notes === "string" ? notes : undefined,
+          notes,
         },
         this.buildActorContext(req),
       );
@@ -236,14 +162,7 @@ export class CashRegisterController {
   closeShift = async (req: Request, res: Response) => {
     try {
       const shiftId = String(req.params.shiftId);
-      const { denominations, notes } = req.body as {
-        denominations?: unknown;
-        notes?: unknown;
-      };
-
-      if (!Array.isArray(denominations)) {
-        return ErrorService.send(res, 400, "'denominations' debe ser arreglo", "BAD_REQUEST");
-      }
+      const { denominations, notes } = req.body as CashCountDto;
 
       const result = await this.cashRegisterService.closeShift(
         shiftId,
@@ -253,7 +172,7 @@ export class CashRegisterController {
             value: number;
             quantity: number;
           }>,
-          notes: typeof notes === "string" ? notes : undefined,
+          notes,
         },
         this.buildActorContext(req),
       );

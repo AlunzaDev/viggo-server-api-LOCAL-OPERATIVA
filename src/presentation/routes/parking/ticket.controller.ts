@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import type { CreateTicketDto, TicketListQueryDto, UpdateTicketDto } from "../../../domain/dtos";
+import type { CreateTicketDto, LegacyTicketCommandDto, TicketListQueryDto, UpdateTicketDto } from "../../../domain/dtos";
 import type { TicketEntity } from "../../../domain/entities/parking/ticket.entity";
 import { projectAccessFromRequest } from "../../middlewares";
 import { ErrorService } from "../../helpers/error.service";
@@ -46,9 +46,8 @@ export class TicketController {
     try {
       const usuarioId = userIdOf(req);
       if (!usuarioId) return ErrorService.send(res, 401, "No autorizado", "UNAUTHORIZED");
-      const { moduleToken } = req.body as { moduleToken?: unknown };
-      if (typeof moduleToken !== "string" || !moduleToken.trim()) return ErrorService.send(res, 400, "'moduleToken' es requerido", "BAD_REQUEST");
-      const ticket = await this.tickets.createTicketFromModuleToken(usuarioId, moduleToken.trim(), { idempotencyKey: idempotencyKeyOf(req) });
+      const { moduleToken } = req.body as LegacyTicketCommandDto;
+      const ticket = await this.tickets.createTicketFromModuleToken(usuarioId, moduleToken, { idempotencyKey: idempotencyKeyOf(req) });
       return res.status(200).json({ ticket: await this.tickets.toLegacyTicketResponse(ticket) });
     } catch (error) {
       return ErrorService.handleApiError(error, res);
@@ -60,9 +59,8 @@ export class TicketController {
     try {
       const usuarioId = userIdOf(req);
       if (!usuarioId) return ErrorService.send(res, 401, "No autorizado", "UNAUTHORIZED");
-      const { moduleToken } = req.body as { moduleToken?: unknown };
-      if (typeof moduleToken !== "string" || !moduleToken.trim()) return ErrorService.send(res, 400, "'moduleToken' es requerido", "BAD_REQUEST");
-      const ticket = await this.tickets.killTicketFromModuleToken(usuarioId, moduleToken.trim(), { idempotencyKey: idempotencyKeyOf(req) });
+      const { moduleToken } = req.body as LegacyTicketCommandDto;
+      const ticket = await this.tickets.killTicketFromModuleToken(usuarioId, moduleToken, { idempotencyKey: idempotencyKeyOf(req) });
       return res.status(200).json({ ticket: await this.tickets.toLegacyTicketResponse(ticket) });
     } catch (error) {
       return ErrorService.handleApiError(error, res);

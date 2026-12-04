@@ -3,6 +3,12 @@ import { z } from "../shared/zod";
 const TRUE = ["true", "1", "yes", "on"];
 const FALSE = ["false", "0", "no", "off"];
 
+export const TicketListQueryInputSchema = z.looseObject({
+  proyecto: z.string().optional(), status: z.string().optional(), pagado: z.union([z.string(), z.boolean()]).optional(),
+  search: z.string().optional(), page: z.coerce.number().int().optional(), limit: z.coerce.number().int().optional(),
+  from: z.union([z.string(), z.number()]).optional(), to: z.union([z.string(), z.number()]).optional(),
+}).meta({ id: "TicketListQueryInput" });
+
 /** Filters of the ticket list: parking, status, paid (`true/false/1/0/yes/no/on/off`) and free text. Other keys (page, limit, period) pass through. */
 export const TicketListQuerySchema = z.looseObject({}).transform((query, ctx) => {
   let pagado: boolean | undefined;

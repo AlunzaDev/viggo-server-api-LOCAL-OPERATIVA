@@ -1,6 +1,10 @@
 import { Router } from "express";
 import { buildCashTicketPaymentController } from "../../dependencies";
-import { AuthMiddleware } from "../../middlewares";
+import { AuthMiddleware, validate } from "../../middlewares";
+import {
+  CancelCashSessionSchema, CashInsertionHeadersSchema, CashInsertionSchema,
+  ResolveTicketQrSchema, StartCashSessionSchema,
+} from "../../../domain/dtos";
 
 export class CashTicketPaymentRoutes {
   static get routes(): Router {
@@ -15,6 +19,7 @@ export class CashTicketPaymentRoutes {
       "/tickets/resolve-qr",
       AuthMiddleware.requireAuth,
       posModuleAccess,
+      validate({ body: ResolveTicketQrSchema, errorCode: "BAD_REQUEST" }),
       controller.resolveTicketFromQr,
     );
 
@@ -22,6 +27,7 @@ export class CashTicketPaymentRoutes {
       "/tickets/:ticketId/start",
       AuthMiddleware.requireAuth,
       posModuleAccess,
+      validate({ body: StartCashSessionSchema, errorCode: "BAD_REQUEST" }),
       controller.startCashSession,
     );
 
@@ -29,6 +35,7 @@ export class CashTicketPaymentRoutes {
       "/sessions/:sessionId/register-pos-amount",
       AuthMiddleware.requireAuth,
       posModuleAccess,
+      validate({ body: CashInsertionSchema, headers: CashInsertionHeadersSchema, errorCode: "BAD_REQUEST" }),
       controller.registerCashInsertion,
     );
 
@@ -36,6 +43,7 @@ export class CashTicketPaymentRoutes {
       "/sessions/:sessionId/insert-cash",
       AuthMiddleware.requireAuth,
       posModuleAccess,
+      validate({ body: CashInsertionSchema, headers: CashInsertionHeadersSchema, errorCode: "BAD_REQUEST" }),
       controller.registerCashInsertion,
     );
 
@@ -43,6 +51,7 @@ export class CashTicketPaymentRoutes {
       "/sessions/:sessionId/cancel",
       AuthMiddleware.requireAuth,
       posModuleAccess,
+      validate({ body: CancelCashSessionSchema }),
       controller.cancelSession,
     );
 

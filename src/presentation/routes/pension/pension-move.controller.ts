@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import type { CreatePensionMoveDto, UpdatePensionMoveDto } from "../../../domain/dtos";
+import type { CreatePensionMoveDto, PensionMoveListQueryDto, UpdatePensionMoveDto } from "../../../domain/dtos";
 import { ErrorService } from "../../helpers/error.service";
 import {
   canAccessProjectFromRequest,
@@ -42,12 +42,7 @@ export class PensionMoveController {
   getPensionMoves = async (req: Request, res: Response) => {
     try {
       const allowedProjectIds = getAllowedProjectIdsFromRequest(req);
-      const proyecto =
-        typeof req.query.proyecto === "string" ? req.query.proyecto.trim() : "";
-      const tipo =
-        typeof req.query.tipo === "string" ? req.query.tipo.trim().toUpperCase() : "";
-      const search =
-        typeof req.query.search === "string" ? req.query.search.trim() : "";
+      const { proyecto, tipo, search } = req.query as PensionMoveListQueryDto;
       const shouldPaginate =
         req.query.page !== undefined || req.query.limit !== undefined;
       const { page, limit, from, to } = parsePaginationDateQuery(req.query);
