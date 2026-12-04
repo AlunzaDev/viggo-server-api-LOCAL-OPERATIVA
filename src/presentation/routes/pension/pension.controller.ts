@@ -4,7 +4,7 @@ import {
   getAllowedProjectIdsFromRequest,
   isSuperAdminRequest,
 } from "../../middlewares";
-import { ErrorService } from "../../services/error.service";
+import { ErrorService } from "../../helpers/error.service";
 import { PensionService } from "../../../application/services/pension/pension.service";
 import {
   buildPaginatedResponse,
@@ -38,7 +38,7 @@ export class PensionController {
     try {
       const estado = parseBooleanQuery(req.query.estado);
       if (estado === null) {
-        return res.status(400).json({ error: "'estado' debe ser boolean" });
+        return ErrorService.send(res, 400, "'estado' debe ser boolean", "BAD_REQUEST");
       }
 
       const proyecto =
@@ -95,7 +95,7 @@ export class PensionController {
     try {
       const pension = await this.pensionService.getPensionById(String(req.params.id));
       if (!canAccessProjectFromRequest(req, pension.proyecto)) {
-        return res.status(403).json({ error: "Forbidden" });
+        return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }
       return res.status(200).json({ pension });
     } catch (error) {
@@ -107,7 +107,7 @@ export class PensionController {
     try {
       const proyectoId = String(req.params.proyectoId);
       if (!canAccessProjectFromRequest(req, proyectoId)) {
-        return res.status(403).json({ error: "Forbidden" });
+        return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }
       const pensiones = await this.pensionService.getPensionesByProyecto(proyectoId);
       return res.status(200).json({ pensiones });

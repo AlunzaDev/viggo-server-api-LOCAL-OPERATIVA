@@ -404,7 +404,7 @@ export class TicketService {
   }
 
   private ensureAccess(access: ProjectAccess, projectId: string) {
-    if (!canAccessProject(access, projectId)) throw CustomError.forbidden("Forbidden");
+    if (!canAccessProject(access, projectId)) throw CustomError.forbidden("No tienes permisos para realizar esta acción");
   }
 
   async toLegacyTicketResponse(

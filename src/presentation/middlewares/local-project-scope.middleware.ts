@@ -1,3 +1,4 @@
+import { ErrorService } from "../helpers/error.service";
 import { NextFunction, Request, Response } from "express";
 
 import { LocalInstallationService } from "../../application/services/installation/local-installation.service";
@@ -38,10 +39,7 @@ export class LocalProjectScopeMiddleware {
       const localProjectId = String(installation?.proyectoId ?? "").trim();
 
       if (installation?.status !== "linked" || !localProjectId) {
-        return res.status(503).json({
-          error: "La instalacion operativa no esta vinculada a un proyecto",
-          code: "LOCAL_PROJECT_NOT_LINKED",
-        });
+        return ErrorService.send(res, 503, "La instalacion operativa no esta vinculada a un proyecto", "LOCAL_PROJECT_NOT_LINKED");
       }
 
       const conflictingProjectId = getExplicitProjectIds(req).find(
@@ -49,19 +47,13 @@ export class LocalProjectScopeMiddleware {
       );
 
       if (conflictingProjectId) {
-        return res.status(403).json({
-          error: "El proyecto solicitado no pertenece a esta instalacion",
-          code: "LOCAL_PROJECT_SCOPE_VIOLATION",
-        });
+        return ErrorService.send(res, 403, "El proyecto solicitado no pertenece a esta instalacion", "LOCAL_PROJECT_SCOPE_VIOLATION");
       }
 
       (req as LocalProjectScopedRequest).localProjectId = localProjectId;
       return next();
     } catch (_error) {
-      return res.status(503).json({
-        error: "No fue posible validar el proyecto de la instalacion",
-        code: "LOCAL_PROJECT_SCOPE_UNAVAILABLE",
-      });
+      return ErrorService.send(res, 503, "No fue posible validar el proyecto de la instalacion", "LOCAL_PROJECT_SCOPE_UNAVAILABLE");
     }
   };
 }

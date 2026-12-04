@@ -3,6 +3,7 @@ import express, { Router } from "express";
 import { createServer, Server as HttpServer } from "http";
 import { envs } from "../config/plugins/envs.plugin";
 import { PostgresDatabase } from "../data/postgres";
+import { registerErrorMiddlewares } from "./middlewares/error-handler.middleware";
 import { requestLoggingMiddleware } from "./middlewares/request-logging.middleware";
 import { SocketServerPlugin } from "./sockets/socket-server";
 
@@ -72,9 +73,7 @@ export class Server {
     this.app.use(requestLoggingMiddleware);
     this.app.use(this.routes);
 
-    this.app.use((_req, res) => {
-      res.status(404).json({ error: "Ruta no encontrada" });
-    });
+    registerErrorMiddlewares(this.app);
 
     SocketServerPlugin.init(this.httpServer);
     await this.listenWithFallback(this.port);

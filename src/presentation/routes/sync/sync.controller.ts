@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { ErrorService } from "../../services/error.service";
+import { ErrorService } from "../../helpers/error.service";
 import { SyncRequest } from "../../middlewares";
 import { SyncService } from "../../../application/services/sync/sync.service";
 import { ModuloService } from "../../../application/services/parking/modulo.service";

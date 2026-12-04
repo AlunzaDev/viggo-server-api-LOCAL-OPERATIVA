@@ -16,8 +16,10 @@ const uniqueFields = (error: Prisma.PrismaClientKnownRequestError): string[] => 
   const meta = (error.meta ?? {}) as ConstraintMeta;
   const cause = meta.driverAdapterError?.cause ?? {};
   const target = meta.target ?? cause.constraint?.fields;
-  if (Array.isArray(target)) return target.map(String);
-  if (typeof target === "string") return [target];
+  const isField = (value: unknown): value is string =>
+    typeof value === "string" && /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(value);
+  if (Array.isArray(target)) return target.filter(isField);
+  if (isField(target) && !/_(key|pkey)$/.test(target)) return [target];
 
   // With the pg driver adapter Prisma 7 only reports the index, e.g. "tickets_idempotency_key_key":
   // strip the table prefix and the suffix to get the column(s).
@@ -25,9 +27,9 @@ const uniqueFields = (error: Prisma.PrismaClientKnownRequestError): string[] => 
   const table = String(cause.table ?? "");
   if (index && table && index.startsWith(`${table}_`)) {
     const columns = index.slice(table.length + 1).replace(/_(key|pkey)$/, "");
-    return columns ? [columns] : [];
+    return isField(columns) ? [columns] : [];
   }
-  return index ? [index] : [];
+  return [];
 };
 
 export interface PrismaErrorContext {
@@ -37,7 +39,8 @@ export interface PrismaErrorContext {
 
 /**
  * Translates Prisma errors into domain errors so callers never depend on Prisma codes:
- * P2002 -> UniqueConstraintError, P2003 -> the given CustomError (409 by default).
+ * P2002 -> UniqueConstraintError, P2003 -> the given CustomError (409 by default),
+ * P2025 -> not found.
  */
 export const translatePrismaError = (error: unknown, context: PrismaErrorContext = {}): unknown => {
   if (!(error instanceof Prisma.PrismaClientKnownRequestError)) return error;
@@ -46,6 +49,7 @@ export const translatePrismaError = (error: unknown, context: PrismaErrorContext
   if (error.code === "P2003") {
     return context.foreignKey ?? CustomError.conflict("El registro está relacionado con otros datos");
   }
+  if (error.code === "P2025") return CustomError.notFound("Registro no encontrado");
   return error;
 };
 

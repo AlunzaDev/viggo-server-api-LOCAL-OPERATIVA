@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from "express";
 import { buildParkingRateService } from "../../dependencies/parking.dependencies";
 import { AuthMiddleware } from "../../middlewares";
-import { ErrorService } from "../../services/error.service";
+import { ErrorService } from "../../helpers/error.service";
 
 type ScopedRequest = Request & { localProjectId?: string; uid?: string };
 

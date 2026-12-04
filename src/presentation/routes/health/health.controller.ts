@@ -1,8 +1,16 @@
+import { ErrorService } from "../../helpers/error.service";
 import { Request, Response } from "express";
 import { HealthRepository } from "../../../domain/repositories/system/health.repository";
 import { LocalInstallationService } from "../../../application/services/installation/local-installation.service";
 
 const deviceHeartbeatThresholdMs = 30_000;
+
+const publicProjectErrorDetails = <T extends { lastSyncStatus: string | null; lastSyncError: string }>(snapshot: T): T => ({
+  ...snapshot,
+  lastSyncError: snapshot.lastSyncStatus === "failed" && snapshot.lastSyncError
+    ? "No se pudo sincronizar la configuración"
+    : snapshot.lastSyncError,
+});
 
 export class HealthController {
   constructor(
@@ -20,32 +28,38 @@ export class HealthController {
       db.status === "ok" && localProject.status === "ok" && devices.status !== "down"
         ? "ok"
         : "degraded";
-    return res.status(status === "ok" ? 200 : 503).json({
+    const snapshot = {
       service: "viggo-operativo",
       status,
       serverTime: Date.now(),
       db,
       localProject,
       devices,
-    });
+    };
+    if (status !== "ok") return ErrorService.send(res, 503, "El servicio está degradado", "SERVICE_UNAVAILABLE", { ...snapshot, localProject: publicProjectErrorDetails(localProject) });
+    return res.status(200).json(snapshot);
   };
 
   db = async (_req: Request, res: Response) => {
     const db = await this.health.getDatabaseHealth();
-    return res.status(db.status === "ok" ? 200 : 503).json({
+    const snapshot = {
       service: "viggo-operativo",
       ...db,
-    });
+    };
+    if (db.status !== "ok") return ErrorService.send(res, 503, "Base de datos no disponible", "SERVICE_UNAVAILABLE", snapshot);
+    return res.status(200).json(snapshot);
   };
 
   localProject = async (_req: Request, res: Response) => {
     const localProject = await this.getLocalProjectSnapshot();
-    return res.status(localProject.status === "ok" ? 200 : 503).json(localProject);
+    if (localProject.status !== "ok") return ErrorService.send(res, 503, "La instalacion operativa no esta vinculada a un proyecto", "LOCAL_PROJECT_NOT_LINKED", publicProjectErrorDetails(localProject));
+    return res.status(200).json(localProject);
   };
 
   devices = async (_req: Request, res: Response) => {
     const devices = await this.getDevicesSnapshot();
-    return res.status(devices.status === "down" ? 503 : 200).json(devices);
+    if (devices.status === "down") return ErrorService.send(res, 503, "Dispositivos no disponibles", "SERVICE_UNAVAILABLE", devices);
+    return res.status(200).json(devices);
   };
 
   private async getLocalProjectSnapshot() {

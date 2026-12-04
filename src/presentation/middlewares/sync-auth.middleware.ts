@@ -1,3 +1,4 @@
+import { ErrorService } from "../helpers/error.service";
 import { NextFunction, Request, Response } from "express";
 import { timingSafeEqual } from "node:crypto";
 import { InstallationIdentityService } from "../../application/services/installation/installation-identity.service";
@@ -29,10 +30,10 @@ export const requireSyncAuth = async (
 
     const credentials = await InstallationIdentityService.getCloudCredentials();
     if (!credentials) {
-      return res.status(503).json({ error: "La instalacion no esta vinculada a la nube" });
+      return ErrorService.send(res, 503, "La instalacion no esta vinculada a la nube", "INSTALLATION_NOT_LINKED");
     }
     if (!token || !sameToken(token, InstallationIdentityService.adminCallToken(credentials))) {
-      return res.status(401).json({ error: "Invalid service token" });
+      return ErrorService.send(res, 401, "Token de servicio no válido", "UNAUTHORIZED");
     }
 
     (req as SyncRequest).syncSource = syncSource || "administrativo";

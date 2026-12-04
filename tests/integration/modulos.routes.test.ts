@@ -91,7 +91,7 @@ describe("/api/modulos (OPERATIVO)", () => {
     expect((await call("GET", `/identificador/${tag}-Salida`)).body.modulo.id).toBe(modules.salida);
     expect((await call("GET", `/${modules.entrada}/submodulos`)).body.submodulos).toEqual([]);
     for (const path of [`/${modules.foreign}`, `/identificador/${tag}-Ajena`, `/${modules.foreign}/submodulos`]) {
-      expect(await call("GET", path)).toMatchObject({ status: 403, body: { error: "Forbidden" } });
+      expect(await call("GET", path)).toMatchObject({ status: 403, body: { ok: false, message: "No tienes permisos para realizar esta acción", error: "No tienes permisos para realizar esta acción", code: "FORBIDDEN", statusCode: 403, details: null } });
     }
     expect((await call("GET", `/${randomUUID()}`)).status).toBe(404);
   });

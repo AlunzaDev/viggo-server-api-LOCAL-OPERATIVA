@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { ErrorService } from "../../services/error.service";
+import { ErrorService } from "../../helpers/error.service";
 import type { OccupancyService } from "../../../application/services/parking/occupancy.service";
 
 /** HTTP for the occupancy screen; always this installation's parking. */

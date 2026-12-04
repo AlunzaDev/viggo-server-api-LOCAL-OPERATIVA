@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { ErrorService } from "../../services/error.service";
+import { ErrorService } from "../../helpers/error.service";
 import { InstallationIdentityService } from "../../../application/services/installation/installation-identity.service";
 import { LocalReportsService } from "../../../application/services/local-reports/local-reports.service";
 
@@ -58,7 +58,7 @@ export class LocalReportsController {
       const proyectoId = String(req.query.proyectoId ?? installation?.proyectoId ?? "").trim();
 
       if (!proyectoId) {
-        return res.status(400).json({ error: "proyectoId es requerido" });
+        return ErrorService.send(res, 400, "proyectoId es requerido", "BAD_REQUEST");
       }
 
       const heartbeat = await this.service.getHeartbeatSnapshot(proyectoId);

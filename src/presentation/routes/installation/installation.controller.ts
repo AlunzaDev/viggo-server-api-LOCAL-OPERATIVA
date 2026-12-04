@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { CustomError } from "../../../domain/errors/custom.error";
 import { getAuthenticatedRequestUser } from "../../middlewares";
-import { ErrorService } from "../../services/error.service";
+import { ErrorService } from "../../helpers/error.service";
 import type { InstallationLinkService } from "../../../application/services/installation/installation-link.service";
 
 /** HTTP for this installation's link to the cloud; the flow lives in InstallationLinkService. */
@@ -13,9 +13,9 @@ export class InstallationController {
       const installation = await this.link.reset(String(req.body?.installationId ?? ""), getAuthenticatedRequestUser(req));
       return res.status(200).json({ installation });
     } catch (error) {
-      // The web shows how many changes are still waiting to be sent.
+      // Keep the pending count in the contractual error details.
       if (error instanceof CustomError && error.code === "OUTBOX_PENDING") {
-        return res.status(409).json({ error: error.message, code: error.code, pending: (error.details as { pending: number }).pending });
+        return ErrorService.send(res, 409, error.message, error.code, { pending: (error.details as { pending: number }).pending });
       }
       return ErrorService.handleApiError(error, res);
     }

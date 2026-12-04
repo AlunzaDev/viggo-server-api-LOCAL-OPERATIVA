@@ -4,7 +4,7 @@ import {
   getAllowedProjectIdsFromRequest,
   isSuperAdminRequest,
 } from "../../middlewares";
-import { ErrorService } from "../../services/error.service";
+import { ErrorService } from "../../helpers/error.service";
 import { ProyectoService } from "../../../application/services/parking/proyecto.service";
 import {
   buildPaginatedResponse,
@@ -38,7 +38,7 @@ export class ProyectoController {
     try {
       const estado = parseBooleanQuery(req.query.estado);
       if (estado === null) {
-        return res.status(400).json({ error: "'estado' debe ser boolean" });
+        return ErrorService.send(res, 400, "'estado' debe ser boolean", "BAD_REQUEST");
       }
 
       const ciudad =
@@ -100,7 +100,7 @@ export class ProyectoController {
     try {
       const id = String(req.params.id);
       if (!canAccessProjectFromRequest(req, id)) {
-        return res.status(403).json({ error: "Forbidden" });
+        return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }
       const proyecto = await this.proyectoService.getProyectoById(id);
       return res.status(200).json({ proyecto });

@@ -5,7 +5,7 @@ import {
   getAllowedProjectIdsFromRequest,
   isSuperAdminRequest,
 } from "../../middlewares/auth.middleware";
-import { ErrorService } from "../../services/error.service";
+import { ErrorService } from "../../helpers/error.service";
 import {
   type OperationalLogKind,
   type OperationalLogScope,
@@ -52,7 +52,7 @@ export class OperationalLogsController {
       const range = normalizeLogRange({ from, to, now });
 
       if (projectId && !canAccessProjectFromRequest(req, projectId)) {
-        return res.status(403).json({ error: "Forbidden" });
+        return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }
 
       const response = await this.service.list({

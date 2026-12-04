@@ -105,7 +105,7 @@ describe("/api/tickets", () => {
 
   it("reads a ticket and a client's active ticket only from the user's parkings", async () => {
     expect((await call("GET", `/${tickets.open}`)).body.ticket.id).toBe(tickets.open);
-    expect(await call("GET", `/${tickets.foreign}`)).toMatchObject({ status: 403, body: { error: "Forbidden" } });
+    expect(await call("GET", `/${tickets.foreign}`)).toMatchObject({ status: 403, body: { ok: false, message: "No tienes permisos para realizar esta acción", error: "No tienes permisos para realizar esta acción", code: "FORBIDDEN", statusCode: 403, details: null } });
     expect((await call("GET", `/${randomUUID()}`)).status).toBe(404);
     expect((await call("GET", `/usuario/${clients.b}/activo`)).body.ticket.id).toBe(tickets.open);
     expect((await call("GET", `/usuario/${clients.c}/activo`)).status).toBe(403);
@@ -117,7 +117,7 @@ describe("/api/tickets", () => {
     const created = await call("POST", "/", body);
     expect(created).toMatchObject({ status: 201, body: { ticket: { proyecto: projects.own, idBoleto: `${tag}-new`, pagado: false } } });
     tickets.created = created.body.ticket.id;
-    expect(await call("POST", "/", { ...body, proyecto: projects.other, idBoleto: `${tag}-x` })).toMatchObject({ status: 403, body: { error: "Forbidden" } });
+    expect(await call("POST", "/", { ...body, proyecto: projects.other, idBoleto: `${tag}-x` })).toMatchObject({ status: 403, body: { ok: false, message: "No tienes permisos para realizar esta acción", error: "No tienes permisos para realizar esta acción", code: "FORBIDDEN", statusCode: 403, details: null } });
     expect(await call("POST", "/", { ...body, idBoleto: "" })).toMatchObject({ status: 400, body: { error: "'idBoleto' es requerido" } });
 
     expect((await call("PATCH", `/${tickets.open}`, { status: "FRAUD" })).body.ticket.status).toBe("FRAUD");

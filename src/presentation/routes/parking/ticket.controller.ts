@@ -4,7 +4,7 @@ import { TicketListQueryDto } from "../../../domain/dtos/parking/ticket-list-que
 import { UpdateTicketDto } from "../../../domain/dtos/parking/update-ticket.dto";
 import type { TicketEntity } from "../../../domain/entities/parking/ticket.entity";
 import { projectAccessFromRequest } from "../../middlewares";
-import { ErrorService } from "../../services/error.service";
+import { ErrorService } from "../../helpers/error.service";
 import type { TicketService } from "../../../application/services/parking/ticket.service";
 import { buildPaginatedResponse, paginateArray, parsePaginationDateQuery } from "../../../application/services/shared/pagination-query";
 
@@ -38,7 +38,7 @@ export class TicketController {
   createTicket = async (req: Request, res: Response) => {
     try {
       const [error, dto] = CreateTicketDto.create(req.body);
-      if (error || !dto) return res.status(400).json({ error });
+      if (error || !dto) return ErrorService.send(res, 400, error ?? "Los datos de la solicitud son inválidos", "BAD_REQUEST");
       return res.status(201).json({ ticket: await this.tickets.createAccessibleTicket(dto, projectAccessFromRequest(req)) });
     } catch (error) {
       return ErrorService.handleApiError(error, res);
@@ -49,9 +49,9 @@ export class TicketController {
   createTicketLegacy = async (req: Request, res: Response) => {
     try {
       const usuarioId = userIdOf(req);
-      if (!usuarioId) return res.status(401).json({ error: "Unauthorized" });
+      if (!usuarioId) return ErrorService.send(res, 401, "No autorizado", "UNAUTHORIZED");
       const { moduleToken } = req.body as { moduleToken?: unknown };
-      if (typeof moduleToken !== "string" || !moduleToken.trim()) return res.status(400).json({ error: "'moduleToken' es requerido" });
+      if (typeof moduleToken !== "string" || !moduleToken.trim()) return ErrorService.send(res, 400, "'moduleToken' es requerido", "BAD_REQUEST");
       const ticket = await this.tickets.createTicketFromModuleToken(usuarioId, moduleToken.trim(), { idempotencyKey: idempotencyKeyOf(req) });
       return res.status(200).json({ ticket: await this.tickets.toLegacyTicketResponse(ticket) });
     } catch (error) {
@@ -63,9 +63,9 @@ export class TicketController {
   killTicketLegacy = async (req: Request, res: Response) => {
     try {
       const usuarioId = userIdOf(req);
-      if (!usuarioId) return res.status(401).json({ error: "Unauthorized" });
+      if (!usuarioId) return ErrorService.send(res, 401, "No autorizado", "UNAUTHORIZED");
       const { moduleToken } = req.body as { moduleToken?: unknown };
-      if (typeof moduleToken !== "string" || !moduleToken.trim()) return res.status(400).json({ error: "'moduleToken' es requerido" });
+      if (typeof moduleToken !== "string" || !moduleToken.trim()) return ErrorService.send(res, 400, "'moduleToken' es requerido", "BAD_REQUEST");
       const ticket = await this.tickets.killTicketFromModuleToken(usuarioId, moduleToken.trim(), { idempotencyKey: idempotencyKeyOf(req) });
       return res.status(200).json({ ticket: await this.tickets.toLegacyTicketResponse(ticket) });
     } catch (error) {
@@ -76,7 +76,7 @@ export class TicketController {
   getTickets = async (req: Request, res: Response) => {
     try {
       const [error, query] = listQuery(req);
-      if (error || !query) return res.status(400).json({ error });
+      if (error || !query) return ErrorService.send(res, 400, error ?? "Los datos de la solicitud son inválidos", "BAD_REQUEST");
       return listResponse(req, res, await this.tickets.listTickets(query, projectAccessFromRequest(req)));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
@@ -86,7 +86,7 @@ export class TicketController {
   getTicketsByUsuario = async (req: Request, res: Response) => {
     try {
       const [error, query] = listQuery(req);
-      if (error || !query) return res.status(400).json({ error });
+      if (error || !query) return ErrorService.send(res, 400, error ?? "Los datos de la solicitud son inválidos", "BAD_REQUEST");
       return listResponse(req, res, await this.tickets.listTicketsByUsuario(String(req.params.usuarioId), query, projectAccessFromRequest(req)));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
@@ -104,7 +104,7 @@ export class TicketController {
   getMyHistoryTickets = async (req: Request, res: Response) => {
     try {
       const usuarioId = userIdOf(req);
-      if (!usuarioId) return res.status(401).json({ error: "Unauthorized" });
+      if (!usuarioId) return ErrorService.send(res, 401, "No autorizado", "UNAUTHORIZED");
       return res.status(200).json(await this.tickets.getHistoryTicketsByUsuario(usuarioId, req.query));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
@@ -114,7 +114,7 @@ export class TicketController {
   getMyCurrentTicket = async (req: Request, res: Response) => {
     try {
       const usuarioId = userIdOf(req);
-      if (!usuarioId) return res.status(401).json({ error: "Unauthorized" });
+      if (!usuarioId) return ErrorService.send(res, 401, "No autorizado", "UNAUTHORIZED");
       const ticket = await this.tickets.getActiveTicketByUsuario(usuarioId);
       if (!ticket) return res.status(204).send();
       return res.status(200).json({ ticket: await this.tickets.toLegacyTicketResponse(ticket) });
@@ -134,7 +134,7 @@ export class TicketController {
   updateTicket = async (req: Request, res: Response) => {
     try {
       const [error, dto] = UpdateTicketDto.create(req.body);
-      if (error || !dto) return res.status(400).json({ error });
+      if (error || !dto) return ErrorService.send(res, 400, error ?? "Los datos de la solicitud son inválidos", "BAD_REQUEST");
       return res.status(200).json({ ticket: await this.tickets.updateAccessibleTicket(String(req.params.id), dto, projectAccessFromRequest(req)) });
     } catch (error) {
       return ErrorService.handleApiError(error, res);

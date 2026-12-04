@@ -7,7 +7,7 @@ import { LoginTelefonoDto } from "../../../domain/dtos/auth/login-telefono.dto";
 import { UpdateBarrierBlasterHighScoreDto } from "../../../domain/dtos/auth/update-barrier-blaster-high-score.dto";
 
 import { AuthService } from "../../../application/services/auth/auth.service";
-import { ErrorService } from "../../services/error.service";
+import { ErrorService } from "../../helpers/error.service";
 
 type AuthenticatedRequest = Request & {
   uid?: string;
@@ -22,9 +22,7 @@ export class AuthController {
       const [error, dto] = LoginCorreoDto.create(req.body);
 
       if (error || !dto) {
-        return res.status(400).json({
-          error: error ?? "Los datos de inicio de sesión son inválidos",
-        });
+        return ErrorService.send(res, 400, error ?? "Los datos de inicio de sesión son inválidos", "BAD_REQUEST");
       }
 
       const result = await this.authService.loginCorreo(
@@ -44,9 +42,7 @@ export class AuthController {
       const [error, dto] = LoginTelefonoDto.create(req.body);
 
       if (error || !dto) {
-        return res.status(400).json({
-          error: error ?? "Los datos de inicio de sesión son inválidos",
-        });
+        return ErrorService.send(res, 400, error ?? "Los datos de inicio de sesión son inválidos", "BAD_REQUEST");
       }
 
       const result = await this.authService.loginTelefono(
@@ -69,15 +65,11 @@ export class AuthController {
       const app = authRequest.authApp;
 
       if (!id) {
-        return res.status(401).json({
-          error: "Unauthorized",
-        });
+        return ErrorService.send(res, 401, "No autorizado", "UNAUTHORIZED");
       }
 
       if (!app) {
-        return res.status(401).json({
-          error: "La sesión no contiene una aplicación válida",
-        });
+        return ErrorService.send(res, 401, "La sesión no contiene una aplicación válida", "UNAUTHORIZED");
       }
 
       const result = await this.authService.renewToken(id, app);
@@ -95,8 +87,8 @@ export class AuthController {
         req.body ?? {},
       );
 
-      if (!id) return res.status(401).json({ error: "Unauthorized" });
-      if (error || !dto) return res.status(400).json({ error });
+      if (!id) return ErrorService.send(res, 401, "No autorizado", "UNAUTHORIZED");
+      if (error || !dto) return ErrorService.send(res, 400, error ?? "Los datos de la solicitud son inválidos", "BAD_REQUEST");
 
       const highScore = await this.authService.updateBarrierBlasterHighScore(
         id,

@@ -4,7 +4,7 @@ import {
   getAuthenticatedRequestUser,
   isSuperAdminRequest,
 } from "../../middlewares";
-import { ErrorService } from "../../services/error.service";
+import { ErrorService } from "../../helpers/error.service";
 import {
   CashPaymentActorContext,
   CashTicketPaymentService,
@@ -22,7 +22,7 @@ export class CashTicketPaymentController {
       const { qrValue } = req.body as { qrValue?: unknown };
 
       if (typeof qrValue !== "string" || qrValue.trim().length === 0) {
-        return res.status(400).json({ error: "'qrValue' es requerido" });
+        return ErrorService.send(res, 400, "'qrValue' es requerido", "BAD_REQUEST");
       }
 
       const result = await this.cashTicketPaymentService.resolveTicketFromQr(
@@ -42,7 +42,7 @@ export class CashTicketPaymentController {
       const { moduloId } = req.body as { moduloId?: unknown };
 
       if (typeof moduloId !== "string" || moduloId.trim().length === 0) {
-        return res.status(400).json({ error: "'moduloId' es requerido" });
+        return ErrorService.send(res, 400, "'moduloId' es requerido", "BAD_REQUEST");
       }
 
       const session = await this.cashTicketPaymentService.startCashSession(
@@ -67,13 +67,11 @@ export class CashTicketPaymentController {
       };
 
       if (typeof amount !== "number") {
-        return res.status(400).json({ error: "'amount' debe ser numerico" });
+        return ErrorService.send(res, 400, "'amount' debe ser numerico", "BAD_REQUEST");
       }
 
       if (!/^[A-Za-z0-9._:-]{16,128}$/.test(idempotencyKey)) {
-        return res.status(400).json({
-          error: "'Idempotency-Key' es requerido y debe tener entre 16 y 128 caracteres validos",
-        });
+        return ErrorService.send(res, 400, "'Idempotency-Key' es requerido y debe tener entre 16 y 128 caracteres validos", "BAD_REQUEST");
       }
 
       const session = await this.cashTicketPaymentService.registerCashInsertion(

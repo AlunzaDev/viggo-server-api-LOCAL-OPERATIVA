@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { ModuloListQueryDto } from "../../../domain/dtos/parking/modulo-list-query.dto";
 import type { ModuloEntity } from "../../../domain/entities/parking/modulo.entity";
 import { projectAccessFromRequest } from "../../middlewares";
-import { ErrorService } from "../../services/error.service";
+import { ErrorService } from "../../helpers/error.service";
 import type { DeviceBindingResolution, ModuloService } from "../../../application/services/parking/modulo.service";
 import { buildPaginatedResponse, paginateArray, parsePaginationDateQuery } from "../../../application/services/shared/pagination-query";
 
@@ -40,7 +40,7 @@ export class ModuloController {
   private async list(req: Request, res: Response, rawQuery: Record<string, unknown>) {
     try {
       const [error, query] = ModuloListQueryDto.create(rawQuery);
-      if (error || !query) return res.status(400).json({ error });
+      if (error || !query) return ErrorService.send(res, 400, error ?? "Los datos de la solicitud son inválidos", "BAD_REQUEST");
       const { page, limit } = parsePaginationDateQuery(req.query);
       const modulos = (await this.modulos.listModulos(query, projectAccessFromRequest(req))).map(serializeModulo);
       if (req.query.page === undefined && req.query.limit === undefined) return res.status(200).json({ modulos });
@@ -91,7 +91,10 @@ export class ModuloController {
   resolveRemoteSupportDevice = async (req: Request, res: Response) => {
     try {
       const result = await this.modulos.resolveRemoteSupportDevice(String(req.params.id), projectAccessFromRequest(req));
-      return res.status(result.resolved ? 200 : 404).json(result);
+      if (!result.resolved) {
+        return ErrorService.send(res, 404, "Dispositivo de soporte remoto no encontrado", "NOT_FOUND", result);
+      }
+      return res.status(200).json(result);
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }

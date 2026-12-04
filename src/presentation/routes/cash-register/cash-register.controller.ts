@@ -4,7 +4,7 @@ import {
   getAuthenticatedRequestUser,
   isSuperAdminRequest,
 } from "../../middlewares";
-import { ErrorService } from "../../services/error.service";
+import { ErrorService } from "../../helpers/error.service";
 import {
   CashRegisterActorContext,
   CashRegisterService,
@@ -24,11 +24,11 @@ export class CashRegisterController {
       };
 
       if (typeof moduloId !== "string" || moduloId.trim().length === 0) {
-        return res.status(400).json({ error: "'moduloId' es requerido" });
+        return ErrorService.send(res, 400, "'moduloId' es requerido", "BAD_REQUEST");
       }
 
       if (typeof openingAmount !== "number") {
-        return res.status(400).json({ error: "'openingAmount' debe ser numerico" });
+        return ErrorService.send(res, 400, "'openingAmount' debe ser numerico", "BAD_REQUEST");
       }
 
       const result = await this.cashRegisterService.openShift(
@@ -147,21 +147,19 @@ export class CashRegisterController {
       };
 
       if (typeof type !== "string" || type.trim().length === 0) {
-        return res.status(400).json({ error: "'type' es requerido" });
+        return ErrorService.send(res, 400, "'type' es requerido", "BAD_REQUEST");
       }
 
       if (typeof concept !== "string" || concept.trim().length === 0) {
-        return res.status(400).json({ error: "'concept' es requerido" });
+        return ErrorService.send(res, 400, "'concept' es requerido", "BAD_REQUEST");
       }
 
       if (typeof amount !== "number") {
-        return res.status(400).json({ error: "'amount' debe ser numerico" });
+        return ErrorService.send(res, 400, "'amount' debe ser numerico", "BAD_REQUEST");
       }
 
       if (!/^[A-Za-z0-9._:-]{16,128}$/.test(idempotencyKey)) {
-        return res.status(400).json({
-          error: "'Idempotency-Key' es requerido y debe tener entre 16 y 128 caracteres validos",
-        });
+        return ErrorService.send(res, 400, "'Idempotency-Key' es requerido y debe tener entre 16 y 128 caracteres validos", "BAD_REQUEST");
       }
 
       const result = await this.cashRegisterService.registerMovement(
@@ -199,7 +197,7 @@ export class CashRegisterController {
       };
 
       if (!Array.isArray(denominations)) {
-        return res.status(400).json({ error: "'denominations' debe ser arreglo" });
+        return ErrorService.send(res, 400, "'denominations' debe ser arreglo", "BAD_REQUEST");
       }
 
       const result = await this.cashRegisterService.saveCount(
@@ -244,7 +242,7 @@ export class CashRegisterController {
       };
 
       if (!Array.isArray(denominations)) {
-        return res.status(400).json({ error: "'denominations' debe ser arreglo" });
+        return ErrorService.send(res, 400, "'denominations' debe ser arreglo", "BAD_REQUEST");
       }
 
       const result = await this.cashRegisterService.closeShift(

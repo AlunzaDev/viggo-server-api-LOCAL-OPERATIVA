@@ -4,7 +4,7 @@ import {
   getAllowedProjectIdsFromRequest,
   isSuperAdminRequest,
 } from "../../middlewares";
-import { ErrorService } from "../../services/error.service";
+import { ErrorService } from "../../helpers/error.service";
 import { PensionPassService } from "../../../application/services/pension/pension-pass.service";
 
 export class PensionPassController {
@@ -36,7 +36,7 @@ export class PensionPassController {
       const id = String(req.params.id);
       const projectId = await this.service.getProyectoIdByPensionPassId(id);
       if (!canAccessProjectFromRequest(req, projectId)) {
-        return res.status(403).json({ error: "Forbidden" });
+        return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }
       const pensionPass = await this.service.getPensionPassCardById(id);
       return res.status(200).json({ pensionPass });
@@ -50,7 +50,7 @@ export class PensionPassController {
       const pensionId = String(req.params.pensionId);
       const projectId = await this.service.getProyectoIdByPensionId(pensionId);
       if (!canAccessProjectFromRequest(req, projectId)) {
-        return res.status(403).json({ error: "Forbidden" });
+        return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }
       const pensionPasses = await this.service.getPensionPassesByPension(pensionId);
       return res.status(200).json({ pensionPasses });
@@ -87,7 +87,7 @@ export class PensionPassController {
   getMyPensionPasses = async (req: Request, res: Response) => {
     try {
       const usuarioId = (req as Request & { uid?: string }).uid;
-      if (!usuarioId) return res.status(401).json({ error: "Unauthorized" });
+      if (!usuarioId) return ErrorService.send(res, 401, "No autorizado", "UNAUTHORIZED");
       const pensionPasses = await this.service.getPensionPassCardsByUsuario(usuarioId);
       return res.status(200).json({ pensionPasses });
     } catch (error) {
@@ -105,13 +105,13 @@ export class PensionPassController {
         ? req.body.pensionPass.trim()
         : "";
 
-      if (!usuarioId) return res.status(401).json({ error: "Unauthorized" });
-      if (!moduleToken) return res.status(400).json({ error: "'moduleToken' es requerido" });
-      if (!pensionPassId) return res.status(400).json({ error: "'pensionPass' es requerido" });
+      if (!usuarioId) return ErrorService.send(res, 401, "No autorizado", "UNAUTHORIZED");
+      if (!moduleToken) return ErrorService.send(res, 400, "'moduleToken' es requerido", "BAD_REQUEST");
+      if (!pensionPassId) return ErrorService.send(res, 400, "'pensionPass' es requerido", "BAD_REQUEST");
 
       const projectId = await this.service.getProyectoIdByPensionPassId(pensionPassId);
       if (!canAccessProjectFromRequest(req, projectId)) {
-        return res.status(403).json({ error: "Forbidden" });
+        return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }
 
       const pensionMove = await this.service.openBarrierWithPensionPass(
@@ -130,7 +130,7 @@ export class PensionPassController {
       const id = String(req.params.id);
       const projectId = await this.service.getProyectoIdByPensionPassId(id);
       if (!canAccessProjectFromRequest(req, projectId)) {
-        return res.status(403).json({ error: "Forbidden" });
+        return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }
       return res.status(200).json(
         await this.service.getPensionMovesByPensionPass(id, req.query),

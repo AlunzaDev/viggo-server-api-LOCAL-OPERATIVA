@@ -229,7 +229,7 @@ export class ModuloService {
   }
 
   private ensureAccess(access: ProjectAccess, projectId: string) {
-    if (!canAccessProject(access, projectId)) throw CustomError.forbidden("Forbidden");
+    if (!canAccessProject(access, projectId)) throw CustomError.forbidden("No tienes permisos para realizar esta acción");
   }
 
   /** Tells the snapshot publisher; it decides when ADMINISTRATIVO hears about it (LOCAL-OPERATIVA#27). */

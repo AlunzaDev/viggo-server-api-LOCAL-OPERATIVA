@@ -24,7 +24,7 @@ presentation -> application -> domain <- infrastructure
 | `presentation/routes/<módulo>` | Rutas, middlewares HTTP y controllers que traducen la entrada/salida y llaman a dependencias inyectadas. | Acceso directo a Prisma o construcción de servicios en controllers. |
 | `presentation/sockets` | Servidor Socket.IO, registro y sesiones de dispositivos, transporte de comandos y eventos. | Dependencias desde las capas internas hacia el socket concreto. |
 | `presentation/dependencies` | Composición de datasources, repositorios, adaptadores, servicios, schedulers y controllers. | Nuevas reglas de negocio. |
-| `presentation/services/error.service.ts` | Traducción de errores a respuestas de Express. | Casos de uso. |
+| `presentation/helpers/error.service.ts` | Traducción de errores a respuestas de Express. | Casos de uso. |
 | `presentation/middlewares`, `presentation/helpers` | Autenticación, permisos, alcance del proyecto y utilidades del transporte HTTP. | Consultas directas a Prisma o casos de uso independientes. |
 | `config`, `data` | Variables operativas y plugins técnicos; conexión PostgreSQL/Prisma. | Dependencias de application o presentation. |
 
@@ -93,7 +93,7 @@ Ejemplo: `POST /api/auth/login-correo`.
 4. `application/services/auth/auth.service.ts` obtiene el usuario local con `AuthRepository.findByCorreo`, coordina el login central mediante `AdminHttpClient` y la alternativa offline existente. Utiliza `PasswordHasher` al comprobar la contraseña local, las reglas de `operative-access-policy.ts` para las validaciones de acceso y permisos, y `TokenSigner` al emitir la sesión local cuando corresponde.
 5. `AuthRepositoryImpl` delega en `AuthPostgresDatasource`, que consulta PostgreSQL mediante el cliente Prisma. Los resultados vuelven por los contratos del dominio. El controller devuelve el resultado exitoso con HTTP 200.
 
-Los errores que llegan al `catch` se traducen con `ErrorService.handleApiError` al status de `CustomError` y los campos `error`, `code` y `details`. Las respuestas tempranas del DTO y los contratos de error existentes se conservan; no se unifican aquí.
+Los errores que llegan al `catch` se traducen con `ErrorService.handleApiError` al contrato común (`ok`, `message`, `error`, `code`, `statusCode`, `details`). Los errores inesperados se registran y devuelven un 500 genérico. Después de las rutas, el servidor registra el fallback de `/api`, conserva el 404 no API y registra el middleware global de errores. Las respuestas manuales tempranas aún conservan su formato anterior.
 
 ## Composición en `presentation/dependencies`
 
@@ -118,7 +118,7 @@ Los errores que llegan al `catch` se traducen con `ErrorService.handleApiError` 
 | Un adaptador de HTTP, autenticación, cifrado o dispositivos | `infrastructure/<tema>/`, con su contrato en domain |
 | Una ruta, controller o middleware HTTP | `presentation/routes/<módulo>/` o `presentation/middlewares/` |
 | Una sesión, registro o handler de Socket.IO | `presentation/sockets/` |
-| La traducción de errores a Express | `presentation/services/error.service.ts` |
+| La traducción de errores a Express | `presentation/helpers/error.service.ts` |
 | La construcción de dependencias | `presentation/dependencies/` |
 | Una prueba arquitectónica | `tests/unit/architecture.test.ts` |
 | Una prueba de persistencia o del contrato de una ruta | `tests/integration/` |

@@ -160,7 +160,7 @@ describe("installation routes", () => {
       data: { eventType: "ticket.created", aggregateType: "ticket", aggregateId: randomUUID(), payload: {} },
     });
     const blocked = await call("POST", "/api/installation/reset", { installationId }, staff.SUPER_ROLE.token);
-    expect(blocked).toMatchObject({ status: 409, body: { code: "OUTBOX_PENDING", pending: 1 } });
+    expect(blocked).toMatchObject({ status: 409, body: { ok: false, code: "OUTBOX_PENDING", statusCode: 409, details: { pending: 1 } } });
     expect((await db().localInstallation.findUniqueOrThrow({ where: { key: "default" } })).status).toBe("linked");
 
     await db().outboxEvent.update({ where: { eventId: pending.eventId }, data: { sentAt: new Date() } });

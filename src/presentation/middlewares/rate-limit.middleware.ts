@@ -1,3 +1,4 @@
+import { ErrorService } from "../helpers/error.service";
 import { NextFunction, Request, Response } from "express";
 
 interface RateLimitOptions {
@@ -41,7 +42,7 @@ export const rateLimitMiddleware = ({
     if (current.count >= maxRequests) {
       const retryAfterSeconds = Math.ceil((current.resetAt - now) / 1000);
       res.setHeader("Retry-After", String(retryAfterSeconds));
-      return res.status(429).json({ error: message });
+      return ErrorService.send(res, 429, message, "TOO_MANY_REQUESTS");
     }
 
     current.count += 1;

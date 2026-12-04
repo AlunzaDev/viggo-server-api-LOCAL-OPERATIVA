@@ -1,3 +1,4 @@
+import { ErrorService } from "../helpers/error.service";
 import { buildAuthRepository, buildPermissionProfileRepository } from "../dependencies/repositories.dependencies";
 import { NextFunction, Request, Response } from "express";
 
@@ -166,9 +167,7 @@ export class AuthMiddleware {
       const token = getRequestToken(req);
 
       if (!token) {
-        return res.status(401).json({
-          error: "No token provided",
-        });
+        return ErrorService.send(res, 401, "Token no proporcionado", "UNAUTHORIZED");
       }
 
       const rawPayload = await JwtPlugin.validateToken(token);
@@ -176,45 +175,33 @@ export class AuthMiddleware {
       const payload = parseAuthTokenPayload(rawPayload);
 
       if (!payload) {
-        return res.status(401).json({
-          error: "Invalid token",
-        });
+        return ErrorService.send(res, 401, "Token no válido", "UNAUTHORIZED");
       }
 
       const usuario = await authRepository.findById(payload.id);
 
       if (!usuario || !usuario.estado) {
-        return res.status(401).json({
-          error: "User not found or inactive",
-        });
+        return ErrorService.send(res, 401, "Usuario no encontrado o inactivo", "UNAUTHORIZED");
       }
 
       if (!usuario.emailValidated) {
-        return res.status(403).json({
-          error: "La cuenta aún no ha sido validada",
-        });
+        return ErrorService.send(res, 403, "La cuenta aún no ha sido validada", "FORBIDDEN");
       }
 
       const normalizedRole = normalizeRole(usuario.rol);
 
       if (!normalizedRole) {
-        return res.status(403).json({
-          error: "Invalid role",
-        });
+        return ErrorService.send(res, 403, "Rol inválido", "FORBIDDEN");
       }
 
       if (!isRoleAllowedForOperativeWeb(normalizedRole)) {
-        return res.status(403).json({
-          error: "El rol del usuario no permite acceder al Web Operativo",
-        });
+        return ErrorService.send(res, 403, "El rol del usuario no permite acceder al Web Operativo", "FORBIDDEN");
       }
 
       const allowedApps = normalizeUserApps(usuario.allowedApps);
 
       if (!allowedApps.includes(payload.app)) {
-        return res.status(403).json({
-          error: "El usuario no tiene acceso al Web Operativo",
-        });
+        return ErrorService.send(res, 403, "El usuario no tiene acceso al Web Operativo", "FORBIDDEN");
       }
 
       const assignment = usuario.appPermissions.find(
@@ -222,10 +209,7 @@ export class AuthMiddleware {
       );
 
       if (!assignment) {
-        return res.status(403).json({
-          error:
-            "El usuario no tiene un perfil de permisos asignado para el Web Operativo",
-        });
+        return ErrorService.send(res, 403, "El usuario no tiene un perfil de permisos asignado para el Web Operativo", "FORBIDDEN");
       }
 
       const permissionProfile = await permissionProfileRepository.findById(
@@ -233,21 +217,15 @@ export class AuthMiddleware {
       );
 
       if (!permissionProfile) {
-        return res.status(403).json({
-          error: "El perfil de permisos asignado no existe localmente",
-        });
+        return ErrorService.send(res, 403, "El perfil de permisos asignado no existe localmente", "FORBIDDEN");
       }
 
       if (permissionProfile.app !== payload.app) {
-        return res.status(403).json({
-          error: "El perfil asignado no corresponde al Web Operativo",
-        });
+        return ErrorService.send(res, 403, "El perfil asignado no corresponde al Web Operativo", "FORBIDDEN");
       }
 
       if (!permissionProfile.estado) {
-        return res.status(403).json({
-          error: "El perfil de permisos asignado está inactivo",
-        });
+        return ErrorService.send(res, 403, "El perfil de permisos asignado está inactivo", "FORBIDDEN");
       }
 
       const authRequest = req as AuthenticatedRequest;
@@ -267,9 +245,7 @@ export class AuthMiddleware {
 
       return next();
     } catch (_error) {
-      return res.status(401).json({
-        error: "Unauthorized",
-      });
+      return ErrorService.send(res, 401, "No autorizado", "UNAUTHORIZED");
     }
   };
 
@@ -278,15 +254,11 @@ export class AuthMiddleware {
       const authRequest = req as AuthenticatedRequest;
 
       if (!authRequest.usuario) {
-        return res.status(401).json({
-          error: "Unauthorized",
-        });
+        return ErrorService.send(res, 401, "No autorizado", "UNAUTHORIZED");
       }
 
       if (!allowedRoles.includes(authRequest.usuario.rol)) {
-        return res.status(403).json({
-          error: "Forbidden",
-        });
+        return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }
 
       return next();
@@ -298,9 +270,7 @@ export class AuthMiddleware {
       const authRequest = req as AuthenticatedRequest;
 
       if (!authRequest.usuario) {
-        return res.status(401).json({
-          error: "Unauthorized",
-        });
+        return ErrorService.send(res, 401, "No autorizado", "UNAUTHORIZED");
       }
 
       if (allowedModules.length === 0) {
@@ -316,9 +286,7 @@ export class AuthMiddleware {
       );
 
       if (!hasAccess) {
-        return res.status(403).json({
-          error: "Forbidden",
-        });
+        return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }
 
       return next();

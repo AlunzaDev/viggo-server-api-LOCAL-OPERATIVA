@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { AuthRepository } from "../../../domain/repositories/auth/auth.repository";
-import { ErrorService } from "../../services/error.service";
+import { ErrorService } from "../../helpers/error.service";
 
 export class LocalUserController {
   constructor(private readonly repository: AuthRepository) {}
@@ -28,7 +28,7 @@ export class LocalUserController {
       const usuario = await this.repository.findLocalUserSummaryById(
         String(req.params.id),
       );
-      if (!usuario) return res.status(404).json({ error: "Usuario no encontrado" });
+      if (!usuario) return ErrorService.send(res, 404, "Usuario no encontrado", "NOT_FOUND");
       return res.status(200).json({ usuario });
     } catch (error) {
       return ErrorService.handleApiError(error, res);
