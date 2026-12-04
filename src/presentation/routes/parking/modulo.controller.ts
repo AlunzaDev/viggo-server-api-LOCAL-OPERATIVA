@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { ModuloListQueryDto } from "../../../domain/dtos/parking/modulo-list-query.dto";
+import type { ModuloListQueryDto } from "../../../domain/dtos";
 import type { ModuloEntity } from "../../../domain/entities/parking/modulo.entity";
 import { projectAccessFromRequest } from "../../middlewares";
 import { ErrorService } from "../../helpers/error.service";
@@ -32,15 +32,13 @@ export class ModuloController {
   constructor(private readonly modulos: ModuloService) {}
 
   /** Without `page`/`limit` the whole list; with them, a page. */
-  getModulos = async (req: Request, res: Response) => this.list(req, res, req.query as Record<string, unknown>);
+  getModulos = async (req: Request, res: Response) => this.list(req, res, req.query as ModuloListQueryDto);
 
   getModulosByProyecto = async (req: Request, res: Response) =>
-    this.list(req, res, { ...(req.query as Record<string, unknown>), proyecto: String(req.params.proyectoId) });
+    this.list(req, res, { ...(req.query as ModuloListQueryDto), proyecto: String(req.params.proyectoId) });
 
-  private async list(req: Request, res: Response, rawQuery: Record<string, unknown>) {
+  private async list(req: Request, res: Response, query: ModuloListQueryDto) {
     try {
-      const [error, query] = ModuloListQueryDto.create(rawQuery);
-      if (error || !query) return ErrorService.send(res, 400, error ?? "Los datos de la solicitud son inválidos", "BAD_REQUEST");
       const { page, limit } = parsePaginationDateQuery(req.query);
       const modulos = (await this.modulos.listModulos(query, projectAccessFromRequest(req))).map(serializeModulo);
       if (req.query.page === undefined && req.query.limit === undefined) return res.status(200).json({ modulos });

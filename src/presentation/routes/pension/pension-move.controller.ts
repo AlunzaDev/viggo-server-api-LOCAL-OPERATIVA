@@ -1,6 +1,5 @@
 import { Request, Response } from "express";
-import { CreatePensionMoveDto } from "../../../domain/dtos/pension/create-pension-move.dto";
-import { UpdatePensionMoveDto } from "../../../domain/dtos/pension/update-pension-move.dto";
+import type { CreatePensionMoveDto, UpdatePensionMoveDto } from "../../../domain/dtos";
 import { ErrorService } from "../../helpers/error.service";
 import {
   canAccessProjectFromRequest,
@@ -26,14 +25,13 @@ export class PensionMoveController {
 
   createPensionMove = async (req: Request, res: Response) => {
     try {
-      const [error, createPensionMoveDto] = CreatePensionMoveDto.create(req.body);
-      if (error) return ErrorService.send(res, 400, error, "BAD_REQUEST");
-      if (!canAccessProjectFromRequest(req, createPensionMoveDto!.proyecto)) {
+      const createPensionMoveDto = req.body as CreatePensionMoveDto;
+      if (!canAccessProjectFromRequest(req, createPensionMoveDto.proyecto)) {
         return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }
 
       const pensionMove = await this.pensionMoveService.createPensionMove(
-        createPensionMoveDto!,
+        createPensionMoveDto,
       );
       return res.status(201).json({ pensionMove });
     } catch (error) {
@@ -157,10 +155,9 @@ export class PensionMoveController {
       if (!canAccessProjectFromRequest(req, currentPensionMove.proyecto)) {
         return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }
-      const [error, updatePensionMoveDto] = UpdatePensionMoveDto.create(req.body);
-      if (error) return ErrorService.send(res, 400, error, "BAD_REQUEST");
+      const updatePensionMoveDto = req.body as UpdatePensionMoveDto;
       if (
-        updatePensionMoveDto?.proyecto &&
+        updatePensionMoveDto.proyecto &&
         !canAccessProjectFromRequest(req, updatePensionMoveDto.proyecto)
       ) {
         return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
@@ -168,7 +165,7 @@ export class PensionMoveController {
 
       const pensionMove = await this.pensionMoveService.updatePensionMove(
         id,
-        updatePensionMoveDto!,
+        updatePensionMoveDto,
       );
       return res.status(200).json({ pensionMove });
     } catch (error) {

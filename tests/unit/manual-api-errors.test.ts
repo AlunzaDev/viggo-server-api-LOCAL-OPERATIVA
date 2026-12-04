@@ -1,17 +1,17 @@
 import type { Request, Response } from "express";
 import { randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AuthService } from "../../src/application/services/auth/auth.service";
 import { InstallationIdentityService } from "../../src/application/services/installation/installation-identity.service";
 import type { InstallationLinkService } from "../../src/application/services/installation/installation-link.service";
 import type { ModuloService } from "../../src/application/services/parking/modulo.service";
 import type { LocalInstallationService } from "../../src/application/services/installation/local-installation.service";
 import type { HealthRepository } from "../../src/domain/repositories/system/health.repository";
 import { CustomError } from "../../src/domain/errors/custom.error";
+import { LoginCorreoSchema } from "../../src/domain/dtos";
 import { AuthMiddleware } from "../../src/presentation/middlewares/auth.middleware";
+import { validate } from "../../src/presentation/middlewares/validate.middleware";
 import { rateLimitMiddleware } from "../../src/presentation/middlewares/rate-limit.middleware";
 import { requireSyncAuth } from "../../src/presentation/middlewares/sync-auth.middleware";
-import { AuthController } from "../../src/presentation/routes/auth/auth.controller";
 import { InstallationController } from "../../src/presentation/routes/installation/installation.controller";
 import { ModuloController } from "../../src/presentation/routes/parking/modulo.controller";
 import { HealthController } from "../../src/presentation/routes/health/health.controller";
@@ -54,13 +54,18 @@ describe("manual API error responses", () => {
     expect(next).not.toHaveBeenCalled();
   });
 
-  it("rejects invalid login data with contractual 400 before calling the service", async () => {
-    const loginCorreo = vi.fn();
-    const controller = new AuthController({ loginCorreo } as unknown as AuthService);
+  it("rejects invalid login data with contractual 400 before reaching the controller", () => {
+    const next = vi.fn();
     const result = response();
-    await controller.loginCorreo(request({ body: {} }), result.res);
-    expectError(result, 400, "'correo' es requerido", "BAD_REQUEST");
-    expect(loginCorreo).not.toHaveBeenCalled();
+    validate({ body: LoginCorreoSchema })(request({ body: {} }), result.res, next);
+    expectError(result, 400, "'correo' es requerido", "VALIDATION_ERROR", {
+      fields: [
+        { field: "correo", message: "'correo' es requerido" },
+        { field: "password", message: "'password' es requerido" },
+        { field: "app", message: "'app' es requerida" },
+      ],
+    });
+    expect(next).not.toHaveBeenCalled();
   });
 
   it("returns contractual 429 and preserves Retry-After", () => {

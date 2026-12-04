@@ -1,7 +1,8 @@
 import { Router } from "express";
 
 import { buildAuthController } from "../../dependencies";
-import { AuthMiddleware } from "../../middlewares";
+import { LoginCorreoSchema, LoginTelefonoSchema, UpdateBarrierBlasterHighScoreSchema } from "../../../domain/dtos";
+import { AuthMiddleware, validate } from "../../middlewares";
 
 export class AuthRoutes {
   static get routes(): Router {
@@ -12,15 +13,16 @@ export class AuthRoutes {
     // Reactivar antes de producción:
     // const authRateLimit = rateLimitMiddleware({ windowMs: 15 * 60 * 1000, maxRequests: 12 });
     // router.post("/login-correo", authRateLimit, controller.loginCorreo);
-    router.post("/login-correo", controller.loginCorreo);
+    router.post("/login-correo", validate({ body: LoginCorreoSchema }), controller.loginCorreo);
 
     // router.post("/login-telefono", authRateLimit, controller.loginTelefono);
-    router.post("/login-telefono", controller.loginTelefono);
+    router.post("/login-telefono", validate({ body: LoginTelefonoSchema }), controller.loginTelefono);
 
     router.post("/renew", AuthMiddleware.requireAuth, controller.renewToken);
     router.patch(
       "/me/barrier-blaster-high-score",
       AuthMiddleware.requireAuth,
+      validate({ body: UpdateBarrierBlasterHighScoreSchema }),
       controller.updateBarrierBlasterHighScore,
     );
 

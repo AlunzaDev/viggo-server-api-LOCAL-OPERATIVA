@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TicketListQueryDto } from "../../../../src/domain/dtos/parking/ticket-list-query.dto";
+import { TicketListQuerySchema } from "../../../../src/domain/dtos/parking/ticket-list-query.dto";
 import { TicketEntity } from "../../../../src/domain/entities/parking/ticket.entity";
 import { assertPaidTicketForExit, filterTickets, isInDateRange, normalizeIdempotencyKey } from "../../../../src/domain/policies/parking/ticket-policy";
 
@@ -10,9 +10,7 @@ const ticket = (id: string, proyecto: string, horaInicio: number, pagado = false
 });
 
 const query = (input: Record<string, unknown>, period: { from?: number; to?: number } = {}) => {
-  const [error, result] = TicketListQueryDto.create(input, period);
-  if (!result) throw new Error(error);
-  return result;
+  return { ...TicketListQuerySchema.parse(input), ...period };
 };
 
 describe("ticket policy", () => {

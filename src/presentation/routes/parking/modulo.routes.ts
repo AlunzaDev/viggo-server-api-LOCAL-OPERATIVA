@@ -1,7 +1,8 @@
 import { Router } from "express";
 import { AUTH_ROLES } from "../../../domain/constants";
 import { buildModuloController } from "../../dependencies";
-import { AuthMiddleware } from "../../middlewares";
+import { ModuloListQuerySchema } from "../../../domain/dtos";
+import { AuthMiddleware, validate } from "../../middlewares";
 
 export class ModuloRoutes {
   static get routes(): Router {
@@ -13,7 +14,7 @@ export class ModuloRoutes {
     );
     const moduleAccess = AuthMiddleware.requireModules("modules");
 
-    router.get("/", AuthMiddleware.requireAuth, controller.getModulos);
+    router.get("/", AuthMiddleware.requireAuth, validate({ query: ModuloListQuerySchema }), controller.getModulos);
     router.get(
       "/pending-device-bindings",
       AuthMiddleware.requireAuth,
@@ -24,6 +25,7 @@ export class ModuloRoutes {
     router.get(
       "/proyecto/:proyectoId",
       AuthMiddleware.requireAuth,
+      validate({ query: ModuloListQuerySchema }),
       controller.getModulosByProyecto,
     );
     router.get(

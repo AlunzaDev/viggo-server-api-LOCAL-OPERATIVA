@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { buildPensionMoveController } from "../../dependencies";
-import { AuthMiddleware } from "../../middlewares";
+import { CreatePensionMoveSchema, UpdatePensionMoveSchema } from "../../../domain/dtos";
+import { AuthMiddleware, validate } from "../../middlewares";
 import { AUTH_ROLES } from "../../../domain/constants";
 
 export class PensionMoveRoutes {
@@ -19,6 +20,7 @@ export class PensionMoveRoutes {
       "/",
       AuthMiddleware.requireAuth,
       pensionMoveModuleAccess,
+      validate({ body: CreatePensionMoveSchema }),
       controller.createPensionMove,
     );
     router.get("/", AuthMiddleware.requireAuth, controller.getPensionMoves);
@@ -38,6 +40,7 @@ export class PensionMoveRoutes {
       AuthMiddleware.requireAuth,
       adminRoles,
       pensionMoveModuleAccess,
+      validate({ body: UpdatePensionMoveSchema }),
       controller.updatePensionMove,
     );
     return router;

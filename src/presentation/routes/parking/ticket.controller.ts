@@ -1,7 +1,5 @@
 import type { Request, Response } from "express";
-import { CreateTicketDto } from "../../../domain/dtos/parking/create-ticket.dto";
-import { TicketListQueryDto } from "../../../domain/dtos/parking/ticket-list-query.dto";
-import { UpdateTicketDto } from "../../../domain/dtos/parking/update-ticket.dto";
+import type { CreateTicketDto, TicketListQueryDto, UpdateTicketDto } from "../../../domain/dtos";
 import type { TicketEntity } from "../../../domain/entities/parking/ticket.entity";
 import { projectAccessFromRequest } from "../../middlewares";
 import { ErrorService } from "../../helpers/error.service";
@@ -18,10 +16,10 @@ const idempotencyKeyOf = (req: Request): string | undefined => {
   return typeof body.idempotencyKey === "string" ? body.idempotencyKey.trim() : undefined;
 };
 
-/** The ticket list filters of the query, or the problem. */
-const listQuery = (req: Request) => {
+/** The ticket list filters (already validated) plus the entry period. */
+const listQuery = (req: Request): TicketListQueryDto => {
   const { from, to } = parsePaginationDateQuery(req.query);
-  return TicketListQueryDto.create(req.query as Record<string, unknown>, { from, to });
+  return { ...(req.query as unknown as TicketListQueryDto), from, to };
 };
 
 /** Without `page`/`limit` the whole list; with them, a page. */
@@ -37,9 +35,7 @@ export class TicketController {
 
   createTicket = async (req: Request, res: Response) => {
     try {
-      const [error, dto] = CreateTicketDto.create(req.body);
-      if (error || !dto) return ErrorService.send(res, 400, error ?? "Los datos de la solicitud son inválidos", "BAD_REQUEST");
-      return res.status(201).json({ ticket: await this.tickets.createAccessibleTicket(dto, projectAccessFromRequest(req)) });
+      return res.status(201).json({ ticket: await this.tickets.createAccessibleTicket(req.body as CreateTicketDto, projectAccessFromRequest(req)) });
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }
@@ -75,8 +71,7 @@ export class TicketController {
 
   getTickets = async (req: Request, res: Response) => {
     try {
-      const [error, query] = listQuery(req);
-      if (error || !query) return ErrorService.send(res, 400, error ?? "Los datos de la solicitud son inválidos", "BAD_REQUEST");
+      const query = listQuery(req);
       return listResponse(req, res, await this.tickets.listTickets(query, projectAccessFromRequest(req)));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
@@ -85,8 +80,7 @@ export class TicketController {
 
   getTicketsByUsuario = async (req: Request, res: Response) => {
     try {
-      const [error, query] = listQuery(req);
-      if (error || !query) return ErrorService.send(res, 400, error ?? "Los datos de la solicitud son inválidos", "BAD_REQUEST");
+      const query = listQuery(req);
       return listResponse(req, res, await this.tickets.listTicketsByUsuario(String(req.params.usuarioId), query, projectAccessFromRequest(req)));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
@@ -133,9 +127,7 @@ export class TicketController {
 
   updateTicket = async (req: Request, res: Response) => {
     try {
-      const [error, dto] = UpdateTicketDto.create(req.body);
-      if (error || !dto) return ErrorService.send(res, 400, error ?? "Los datos de la solicitud son inválidos", "BAD_REQUEST");
-      return res.status(200).json({ ticket: await this.tickets.updateAccessibleTicket(String(req.params.id), dto, projectAccessFromRequest(req)) });
+      return res.status(200).json({ ticket: await this.tickets.updateAccessibleTicket(String(req.params.id), req.body as UpdateTicketDto, projectAccessFromRequest(req)) });
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }

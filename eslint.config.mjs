@@ -110,7 +110,7 @@ export default defineConfig(
   {
     files: ["src/domain/**/*.ts"],
     ignores: ["**/*.test.ts"],
-    rules: { "no-restricted-imports": externalImportsRule([sharedContracts]) },
+    rules: { "no-restricted-imports": externalImportsRule([sharedContracts, "zod"]) },
   },
   {
     files: ["src/application/**/*.ts"],

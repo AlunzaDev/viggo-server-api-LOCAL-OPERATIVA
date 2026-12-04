@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { buildTicketController } from "../../dependencies";
-import { AuthMiddleware } from "../../middlewares";
+import { CreateTicketSchema, TicketListQuerySchema, UpdateTicketSchema } from "../../../domain/dtos";
+import { AuthMiddleware, validate } from "../../middlewares";
 
 export class TicketRoutes {
   static get routes(): Router {
@@ -13,6 +14,7 @@ export class TicketRoutes {
       "/",
       AuthMiddleware.requireAuth,
       ticketModuleAccess,
+      validate({ body: CreateTicketSchema }),
       controller.createTicket,
     );
     router.post(
@@ -21,7 +23,7 @@ export class TicketRoutes {
       ticketModuleAccess,
       controller.createTicketLegacy,
     );
-    router.get("/", AuthMiddleware.requireAuth, controller.getTickets);
+    router.get("/", AuthMiddleware.requireAuth, validate({ query: TicketListQuerySchema }), controller.getTickets);
     router.get(
       "/usuario/:usuarioId/activo",
       AuthMiddleware.requireAuth,
@@ -42,6 +44,7 @@ export class TicketRoutes {
     router.get(
       "/usuario/:usuarioId",
       AuthMiddleware.requireAuth,
+      validate({ query: TicketListQuerySchema }),
       controller.getTicketsByUsuario,
     );
     router.post(
@@ -55,6 +58,7 @@ export class TicketRoutes {
       "/:id",
       AuthMiddleware.requireAuth,
       ticketModuleAccess,
+      validate({ body: UpdateTicketSchema }),
       controller.updateTicket,
     );
     return router;

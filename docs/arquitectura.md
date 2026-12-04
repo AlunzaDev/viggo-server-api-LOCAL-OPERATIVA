@@ -28,7 +28,11 @@ presentation -> application -> domain <- infrastructure
 | `presentation/middlewares`, `presentation/helpers` | Autenticación, permisos, alcance del proyecto y utilidades del transporte HTTP. | Consultas directas a Prisma o casos de uso independientes. |
 | `config`, `data` | Variables operativas y plugins técnicos; conexión PostgreSQL/Prisma. | Dependencias de application o presentation. |
 
-### Services, policies y ports
+### Validación de entrada
+
+Cada DTO de `domain/dtos/<módulo>/` es un esquema zod (`XSchema`) con su tipo (`XDto = z.infer<typeof XSchema>`); los helpers comunes están en `domain/dtos/shared/zod.ts`. Las rutas conectan `validate({ params, query, body })` después de la autenticación; si falla responde 400 `VALIDATION_ERROR` con `details.fields`. El controlador recibe los datos ya validados y no vuelve a validar.
+
+## Services, policies y ports
 
 - Un service obtiene datos por contratos del dominio, decide cuándo evaluar una policy y coordina operaciones persistentes o externas. También controla los efectos de los schedulers: temporizadores, lotes, reintentos y presupuesto de ejecución.
 - Una policy recibe los datos, configuración, zona horaria y tiempo que necesita como argumentos. No accede por sí misma a repositorios ni al reloj del sistema. Las policies actuales cubren tickets, tarifas, acceso de pensiones, acceso operativo, caja y retención.
