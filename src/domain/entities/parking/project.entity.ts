@@ -5,16 +5,16 @@ import {
     RemoteSupportProvider,
 } from "./remote-support.entity";
 
-export type ProyectoRemoteSupportProvider = RemoteSupportProvider;
+export type ProjectRemoteSupportProvider = RemoteSupportProvider;
 
-export interface ProyectoRemoteSupport {
-    provider: ProyectoRemoteSupportProvider;
+export interface ProjectRemoteSupport {
+    provider: ProjectRemoteSupportProvider;
     enabled: boolean;
     baseUrl?: string;
     groupId?: string;
 }
 
-export interface ProyectoEntityOptions {
+export interface ProjectEntityOptions {
     id: string;
     nombre: string;
     coordinates: number[] | number[][];
@@ -25,7 +25,7 @@ export interface ProyectoEntityOptions {
     serverIp?: string;
     serverMac?: string;
     localApiBaseUrl?: string;
-    remoteSupport?: ProyectoRemoteSupport | null;
+    remoteSupport?: ProjectRemoteSupport | null;
     img?: string;
     descripcion?: string;
     /** IANA zone; schedules are checked in the parking's local time. */
@@ -35,7 +35,7 @@ export interface ProyectoEntityOptions {
     estado: boolean;
 }
 
-export class ProyectoEntity {
+export class ProjectEntity {
     public id: string;
     public nombre: string;
     public coordinates: number[] | number[][];
@@ -46,14 +46,14 @@ export class ProyectoEntity {
     public serverIp?: string;
     public serverMac?: string;
     public localApiBaseUrl?: string;
-    public remoteSupport?: ProyectoRemoteSupport | null;
+    public remoteSupport?: ProjectRemoteSupport | null;
     public img?: string;
     public descripcion?: string;
     public zonaHoraria?: string;
     public capacidad?: number | null;
     public estado: boolean;
 
-    constructor(options: ProyectoEntityOptions) {
+    constructor(options: ProjectEntityOptions) {
         const { id, nombre, coordinates, ciudad, direccion, identificador, codigoProyecto, serverIp, serverMac, localApiBaseUrl, remoteSupport, img, descripcion, zonaHoraria, capacidad, estado } =
             options;
 
@@ -75,7 +75,7 @@ export class ProyectoEntity {
         this.estado = estado;
     }
 
-    static fromObject(object: { [key: string]: unknown }): ProyectoEntity {
+    static fromObject(object: { [key: string]: unknown }): ProjectEntity {
         const { _id, id, nombre, coordinates, ciudad, direccion, identificador, codigoProyecto, serverIp, serverMac, localApiBaseUrl, remoteSupport, img, descripcion, zonaHoraria, capacidad, estado } =
             object;
 
@@ -90,10 +90,10 @@ export class ProyectoEntity {
             throw CustomError.badRequest("Missing estado");
         }
 
-        return new ProyectoEntity({
+        return new ProjectEntity({
             id: String(proyectoId),
             nombre: String(nombre).trim(),
-            coordinates: ProyectoEntity.parseCoordinates(coordinates),
+            coordinates: ProjectEntity.parseCoordinates(coordinates),
             ciudad: String(ciudad).trim(),
             direccion:
                 typeof direccion === "string" && direccion.trim().length > 0
@@ -116,7 +116,7 @@ export class ProyectoEntity {
                 typeof localApiBaseUrl === "string" && localApiBaseUrl.trim().length > 0
                     ? localApiBaseUrl.trim()
                     : undefined,
-            remoteSupport: ProyectoEntity.parseRemoteSupport(remoteSupport),
+            remoteSupport: ProjectEntity.parseRemoteSupport(remoteSupport),
             // An unknown or missing zone (older cloud) keeps the one every parking used.
             zonaHoraria: isValidTimeZone(zonaHoraria) ? zonaHoraria : DEFAULT_TIME_ZONE,
             // Missing (older cloud) or invalid: not captured.
@@ -127,7 +127,7 @@ export class ProyectoEntity {
         });
     }
 
-    private static parseRemoteSupport(value: unknown): ProyectoRemoteSupport | null {
+    private static parseRemoteSupport(value: unknown): ProjectRemoteSupport | null {
         if (!value || typeof value !== "object" || Array.isArray(value)) return null;
 
         const source = value as Record<string, unknown>;

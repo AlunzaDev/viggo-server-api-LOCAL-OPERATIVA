@@ -1,6 +1,6 @@
 import { Server as SocketServer, Socket } from "socket.io";
 import { JwtPlugin } from "../../config/plugins/jwt.plugin";
-import { ModuloService } from "../../application/services/parking/modulo.service";
+import { ModuleService } from "../../application/services/parking/module.service";
 import { TicketRepository } from "../../domain/repositories/parking/ticket.repository";
 import { DeviceRuntimeAccessEventService } from "./device-runtime-access-event.service";
 import { DeviceSessionRegistry } from "./device-session-registry";
@@ -20,19 +20,19 @@ export class DeviceSocketService {
   private readonly runtimeAccessEventService: DeviceRuntimeAccessEventService;
 
   constructor(
-    private readonly moduloService: ModuloService,
+    private readonly moduleService: ModuleService,
     private readonly registry: DeviceSessionRegistry,
     ticketRepository: TicketRepository,
   ) {
     this.registrationService = new DeviceSocketRegistrationService(
-      this.moduloService,
+      this.moduleService,
       this.registry,
-      this.getModuloIdFromToken.bind(this),
+      this.getModuleIdFromToken.bind(this),
       this.getRemoteAddress.bind(this),
       this.normalizeFingerprint.bind(this),
     );
     this.runtimeService = new DeviceSocketRuntimeService(
-      this.moduloService,
+      this.moduleService,
       this.registry,
     );
     this.runtimeAccessEventService = new DeviceRuntimeAccessEventService(
@@ -40,7 +40,7 @@ export class DeviceSocketService {
     );
   }
 
-  async getModuloIdFromToken(moduleToken: string): Promise<string> {
+  async getModuleIdFromToken(moduleToken: string): Promise<string> {
     const payload = await JwtPlugin.validateToken(moduleToken);
 
     if (!payload || typeof payload !== "object") {

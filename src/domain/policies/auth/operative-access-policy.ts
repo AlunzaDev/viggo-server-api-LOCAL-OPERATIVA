@@ -1,6 +1,6 @@
 import type { PermissionProfileEntity } from "../../entities/auth/permission-profile.entity";
 import { isRoleAllowedForOperativeWeb, isWebOperativeApp, type WebOperativeApp } from "../../constants";
-import type { UsuarioEntity, UserAppPermission } from "../../entities/auth/usuario.entity";
+import type { UserEntity, UserAppPermission } from "../../entities/auth/user.entity";
 import { CustomError } from "../../errors/custom.error";
 
 export function ensureWebOperativeApp(app: unknown): asserts app is WebOperativeApp {
@@ -12,7 +12,7 @@ export function ensureWebOperativeApp(app: unknown): asserts app is WebOperative
 }
 
 export function ensureUserCanOperate(
-  usuario: Pick<UsuarioEntity, "estado" | "emailValidated" | "allowedApps" | "rol">,
+  usuario: Pick<UserEntity, "estado" | "emailValidated" | "allowedApps" | "rol">,
   app: WebOperativeApp,
 ): void {
   ensureWebOperativeApp(app);

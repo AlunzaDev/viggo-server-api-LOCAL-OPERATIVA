@@ -33,12 +33,12 @@ export class TicketRepositoryImpl implements TicketRepository {
         return this.ticketDatasource.getAll();
     }
 
-    getByUsuario(usuarioId: string): Promise<TicketEntity[]> {
-        return this.ticketDatasource.getByUsuario(usuarioId);
+    getByUser(usuarioId: string): Promise<TicketEntity[]> {
+        return this.ticketDatasource.getByUser(usuarioId);
     }
 
-    getActiveByUsuario(usuarioId: string): Promise<TicketEntity | null> {
-        return this.ticketDatasource.getActiveByUsuario(usuarioId);
+    getActiveByUser(usuarioId: string): Promise<TicketEntity | null> {
+        return this.ticketDatasource.getActiveByUser(usuarioId);
     }
 
     update(

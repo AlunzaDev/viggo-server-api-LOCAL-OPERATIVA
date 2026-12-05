@@ -33,7 +33,7 @@ export class PensionPostgresDatasource extends PensionDatasource {
     return rows.map(toPensionEntity);
   }
 
-  async getByProyecto(proyectoId: string): Promise<PensionEntity[]> {
+  async getByProject(proyectoId: string): Promise<PensionEntity[]> {
     if (!isUuid(proyectoId)) return [];
     const rows = await this.db.pension.findMany({ where: { proyectoId }, include: pensionInclude, orderBy: order });
     return rows.map(toPensionEntity);

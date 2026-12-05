@@ -37,7 +37,7 @@ export class PensionMoveRoutes {
     router.get(
       "/proyecto/:proyectoId",
       AuthMiddleware.requireAuth,
-      controller.getPensionMovesByProyecto,
+      controller.getPensionMovesByProject,
     );
     router.get("/:id", AuthMiddleware.requireAuth, controller.getPensionMoveById);
     router.patch(

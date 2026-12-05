@@ -13,7 +13,7 @@ export abstract class CashRegisterShiftRepository extends CashRegisterShiftDatas
     id: string,
   ): Promise<CashRegisterShiftEntity | null>;
 
-  abstract override findOpenByModuloId(
+  abstract override findOpenByModuleId(
     moduloId: string,
   ): Promise<CashRegisterShiftEntity | null>;
 

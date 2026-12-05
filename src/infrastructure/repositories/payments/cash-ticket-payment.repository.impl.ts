@@ -10,8 +10,8 @@ import { CashTicketPaymentRepository } from "../../../domain/repositories/paymen
 export class CashTicketPaymentRepositoryImpl implements CashTicketPaymentRepository {
   constructor(private readonly datasource: CashTicketPaymentDatasource) {}
 
-  findModuloById(id: string) {
-    return this.datasource.findModuloById(id);
+  findModuleById(id: string) {
+    return this.datasource.findModuleById(id);
   }
 
   findSessionById(id: string, tx: TransactionContext) {

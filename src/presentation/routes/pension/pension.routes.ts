@@ -18,7 +18,7 @@ export class PensionRoutes {
     router.get(
       "/proyecto/:proyectoId",
       AuthMiddleware.requireAuth,
-      controller.getPensionesByProyecto,
+      controller.getPensionesByProject,
     );
     router.get("/:id", AuthMiddleware.requireAuth, controller.getPensionById);
 

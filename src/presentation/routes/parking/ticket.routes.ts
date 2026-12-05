@@ -28,7 +28,7 @@ export class TicketRoutes {
     router.get(
       "/usuario/:usuarioId/activo",
       AuthMiddleware.requireAuth,
-      controller.getActiveTicketByUsuario,
+      controller.getActiveTicketByUser,
     );
     router.get(
       "/userHistoryTickets",
@@ -46,7 +46,7 @@ export class TicketRoutes {
       "/usuario/:usuarioId",
       AuthMiddleware.requireAuth,
       validate({ query: TicketListQuerySchema }),
-      controller.getTicketsByUsuario,
+      controller.getTicketsByUser,
     );
     router.post(
       "/killTicket",

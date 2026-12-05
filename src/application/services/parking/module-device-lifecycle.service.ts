@@ -1,10 +1,10 @@
 import type { PasswordHasher } from "../../../domain/ports/auth/password-hasher";
 import {
-  ModuloDeviceBinding,
-  ModuloEntity,
-} from "../../../domain/entities/parking/modulo.entity";
+  ModuleDeviceBinding,
+  ModuleEntity,
+} from "../../../domain/entities/parking/module.entity";
 import { CustomError } from "../../../domain/errors/custom.error";
-import { ModuloRepository } from "../../../domain/repositories/parking/modulo.repository";
+import { ModuleRepository } from "../../../domain/repositories/parking/module.repository";
 import {
   buildDeviceRuntimePayload,
   buildNextDeviceBinding,
@@ -17,22 +17,22 @@ import {
   replaceRequest,
   resolveRequest,
   upsertDeviceBindingRequest,
-} from "./modulo-device-binding.helpers";
+} from "./module-device-binding.helpers";
 import {
   DeviceConnectionAuditPayload,
   DeviceRegistrationPayload,
   DeviceRuntimePayload,
   ResolveDeviceBindingRequestPayload,
-} from "./modulo-device-binding.types";
+} from "./module-device-binding.types";
 
-export class ModuloDeviceLifecycleService {
-  constructor(private readonly moduloRepository: ModuloRepository, private readonly passwordHasher: PasswordHasher) {}
+export class ModuleDeviceLifecycleService {
+  constructor(private readonly moduleRepository: ModuleRepository, private readonly passwordHasher: PasswordHasher) {}
 
   async validateDeviceRegistration(
     id: string,
     device: DeviceRegistrationPayload,
-  ): Promise<{ modulo: ModuloEntity; issuedDeviceSecret?: string }> {
-    const modulo = await this.getModuloById(id);
+  ): Promise<{ modulo: ModuleEntity; issuedDeviceSecret?: string }> {
+    const modulo = await this.getModuleById(id);
 
     if (!modulo.estado) {
       throw CustomError.forbidden("El modulo esta inactivo");
@@ -69,7 +69,7 @@ export class ModuloDeviceLifecycleService {
     }
 
     if (normalizedDevice.hasActiveConnection) {
-      const moduloUpdated = await this.moduloRepository.update(id, {
+      const moduloUpdated = await this.moduleRepository.update(id, {
         deviceBindingRequests: upsertDeviceBindingRequest(
           modulo.deviceBindingRequests,
           normalizedDevice,
@@ -128,8 +128,8 @@ export class ModuloDeviceLifecycleService {
   async approveDeviceBindingRequest(
     id: string,
     payload: ResolveDeviceBindingRequestPayload,
-  ): Promise<ModuloEntity> {
-    const modulo = await this.getModuloById(id);
+  ): Promise<ModuleEntity> {
+    const modulo = await this.getModuleById(id);
     const pendingRequest = findPendingRequest(
       modulo.deviceBindingRequests,
       payload.fingerprint,
@@ -147,7 +147,7 @@ export class ModuloDeviceLifecycleService {
       payload.notes,
     );
 
-    const moduloUpdated = await this.moduloRepository.update(id, {
+    const moduloUpdated = await this.moduleRepository.update(id, {
       deviceBinding: buildNextDeviceBinding(
         modulo.deviceBinding,
         {
@@ -178,8 +178,8 @@ export class ModuloDeviceLifecycleService {
   async rejectDeviceBindingRequest(
     id: string,
     payload: ResolveDeviceBindingRequestPayload,
-  ): Promise<ModuloEntity> {
-    const modulo = await this.getModuloById(id);
+  ): Promise<ModuleEntity> {
+    const modulo = await this.getModuleById(id);
     const pendingRequest = findPendingRequest(
       modulo.deviceBindingRequests,
       payload.fingerprint,
@@ -197,7 +197,7 @@ export class ModuloDeviceLifecycleService {
       payload.notes,
     );
 
-    const moduloUpdated = await this.moduloRepository.update(id, {
+    const moduloUpdated = await this.moduleRepository.update(id, {
       deviceBindingRequests: replaceRequest(
         modulo.deviceBindingRequests,
         resolvedRequest,
@@ -214,8 +214,8 @@ export class ModuloDeviceLifecycleService {
   async reopenDeviceBindingRequest(
     id: string,
     payload: ResolveDeviceBindingRequestPayload,
-  ): Promise<ModuloEntity> {
-    const modulo = await this.getModuloById(id);
+  ): Promise<ModuleEntity> {
+    const modulo = await this.getModuleById(id);
     const request = findRequest(modulo.deviceBindingRequests, payload.fingerprint);
 
     if (!request) {
@@ -228,7 +228,7 @@ export class ModuloDeviceLifecycleService {
     const shouldClearBinding =
       modulo.deviceBinding?.fingerprint === reopenedRequest.fingerprint;
 
-    const moduloUpdated = await this.moduloRepository.update(id, {
+    const moduloUpdated = await this.moduleRepository.update(id, {
       deviceBinding: shouldClearBinding ? null : modulo.deviceBinding,
       deviceBindingRequests: replaceRequest(
         modulo.deviceBindingRequests,
@@ -246,9 +246,9 @@ export class ModuloDeviceLifecycleService {
   async recordDeviceConnectionAudit(
     id: string,
     payload: DeviceConnectionAuditPayload,
-  ): Promise<ModuloEntity> {
+  ): Promise<ModuleEntity> {
     const now = new Date();
-    const moduloUpdated = await this.moduloRepository.update(id, {
+    const moduloUpdated = await this.moduleRepository.update(id, {
       deviceConnectionAudit: {
         fingerprint: String(payload.fingerprint ?? "").trim() || undefined,
         cpuSerial: String(payload.cpuSerial ?? "").trim() || undefined,
@@ -273,8 +273,8 @@ export class ModuloDeviceLifecycleService {
   async updateDeviceRuntime(
     id: string,
     payload: DeviceRuntimePayload,
-  ): Promise<ModuloEntity> {
-    const moduloUpdated = await this.moduloRepository.update(id, {
+  ): Promise<ModuleEntity> {
+    const moduloUpdated = await this.moduleRepository.update(id, {
       deviceRuntime: buildDeviceRuntimePayload(payload),
     });
 
@@ -291,8 +291,8 @@ export class ModuloDeviceLifecycleService {
       socketId?: string;
       message?: string;
     },
-  ): Promise<ModuloEntity> {
-    const modulo = await this.getModuloById(id);
+  ): Promise<ModuleEntity> {
+    const modulo = await this.getModuleById(id);
     const normalizedDevice = normalizeDeviceRegistration(payload);
     const currentBinding = modulo.deviceBinding;
 
@@ -340,7 +340,7 @@ export class ModuloDeviceLifecycleService {
     }
 
     const now = new Date();
-    const moduloUpdated = await this.moduloRepository.update(id, {
+    const moduloUpdated = await this.moduleRepository.update(id, {
       deviceBinding: buildNextDeviceBinding(currentBinding, {
         fingerprint: currentBinding.fingerprint,
         cpuSerial: currentBinding.cpuSerial,
@@ -371,9 +371,9 @@ export class ModuloDeviceLifecycleService {
     return moduloUpdated;
   }
 
-  async resetDeviceBinding(id: string): Promise<ModuloEntity> {
-    const modulo = await this.getModuloById(id);
-    const moduloUpdated = await this.moduloRepository.update(id, {
+  async resetDeviceBinding(id: string): Promise<ModuleEntity> {
+    const modulo = await this.getModuleById(id);
+    const moduloUpdated = await this.moduleRepository.update(id, {
       deviceBinding: null,
       deviceBindingRequests: modulo.deviceBindingRequests,
       deviceRuntime: null,
@@ -386,8 +386,8 @@ export class ModuloDeviceLifecycleService {
     return moduloUpdated;
   }
 
-  private async getModuloById(id: string): Promise<ModuloEntity> {
-    const modulo = await this.moduloRepository.findById(id);
+  private async getModuleById(id: string): Promise<ModuleEntity> {
+    const modulo = await this.moduleRepository.findById(id);
 
     if (!modulo) {
       throw CustomError.notFound("Modulo no encontrado");
@@ -398,10 +398,10 @@ export class ModuloDeviceLifecycleService {
 
   private async createPendingRequest(
     id: string,
-    modulo: ModuloEntity,
+    modulo: ModuleEntity,
     normalizedDevice: ReturnType<typeof normalizeDeviceRegistration>,
   ): Promise<void> {
-    const moduloUpdated = await this.moduloRepository.update(id, {
+    const moduloUpdated = await this.moduleRepository.update(id, {
       deviceBindingRequests: upsertDeviceBindingRequest(
         modulo.deviceBindingRequests,
         normalizedDevice,
@@ -416,9 +416,9 @@ export class ModuloDeviceLifecycleService {
 
   private async validateCurrentAuthorizedDevice(
     id: string,
-    currentBinding: ModuloDeviceBinding,
+    currentBinding: ModuleDeviceBinding,
     normalizedDevice: ReturnType<typeof normalizeDeviceRegistration>,
-  ): Promise<{ modulo: ModuloEntity; issuedDeviceSecret?: string }> {
+  ): Promise<{ modulo: ModuleEntity; issuedDeviceSecret?: string }> {
     if (currentBinding.deviceSecretHash && !normalizedDevice.deviceSecret) {
       throw CustomError.forbidden(
         "Este dispositivo requiere un secreto local valido",
@@ -446,7 +446,7 @@ export class ModuloDeviceLifecycleService {
       ? undefined
       : generateDeviceSecret();
 
-    const moduloUpdated = await this.moduloRepository.update(id, {
+    const moduloUpdated = await this.moduleRepository.update(id, {
       deviceBinding: buildNextDeviceBinding(currentBinding, normalizedDevice, {
         deviceSecretHash: issuedDeviceSecret
           ? this.passwordHasher.hash(issuedDeviceSecret)

@@ -51,14 +51,14 @@ export class TicketPostgresDatasource extends TicketDatasource {
     return rows.map(toTicketEntity);
   }
 
-  async getByUsuario(usuarioId: string): Promise<TicketEntity[]> {
+  async getByUser(usuarioId: string): Promise<TicketEntity[]> {
     if (!isUuid(usuarioId)) return [];
     const rows = await this.db.ticket.findMany({ where: { usuarioId }, orderBy: order });
     return rows.map(toTicketEntity);
   }
 
   /** "Active" = not exited yet (was horaSalida -1). */
-  getActiveByUsuario(usuarioId: string): Promise<TicketEntity | null> {
+  getActiveByUser(usuarioId: string): Promise<TicketEntity | null> {
     if (!isUuid(usuarioId)) return Promise.resolve(null);
     return this.findFirst({ usuarioId, horaSalida: null });
   }

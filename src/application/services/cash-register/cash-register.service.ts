@@ -8,7 +8,7 @@ import {
 } from "../../../domain/policies/cash-register/cash-movement-policy";
 import { CustomError } from "../../../domain/errors/custom.error";
 import { UniqueConstraintError } from "../../../domain/errors/unique-constraint.error";
-import type { CashRegisterModuloProjection } from "../../../domain/datasources/cash-register/cash-register-module.datasource";
+import type { CashRegisterModuleProjection } from "../../../domain/datasources/cash-register/cash-register-module.datasource";
 import {
   CashRegisterMovementDirection,
   CashRegisterMovementType,
@@ -20,8 +20,8 @@ import { CashRegisterCutRepository } from "../../../domain/repositories/cash-reg
 import { CashRegisterMovementRepository } from "../../../domain/repositories/cash-register/cash-register-movement.repository";
 import { CashRegisterModuleRepository } from "../../../domain/repositories/cash-register/cash-register-module.repository";
 import { CashRegisterShiftRepository } from "../../../domain/repositories/cash-register/cash-register-shift.repository";
-import { getModuloTypeCapabilities } from "../../../domain/entities/parking/module-type-capabilities.entity";
-import { parseModuloTipo } from "../../../domain/entities/parking/module-type.entity";
+import { getModuleTypeCapabilities } from "../../../domain/entities/parking/module-type-capabilities.entity";
+import { parseModuleType } from "../../../domain/entities/parking/module-type.entity";
 
 export interface CashRegisterActorContext {
   userId: string;
@@ -65,15 +65,15 @@ export class CashRegisterService {
   ) {}
 
   async openShift(input: OpenShiftInput, actor: CashRegisterActorContext) {
-    const modulo = await this.resolveModulo(input.moduloId);
+    const modulo = await this.resolveModule(input.moduloId);
     this.ensureProjectAccess(modulo.proyectoId, actor);
 
-    const [openShiftForModulo, openShiftForUser] = await Promise.all([
-      this.shiftRepository.findOpenByModuloId(modulo.id),
+    const [openShiftForModule, openShiftForUser] = await Promise.all([
+      this.shiftRepository.findOpenByModuleId(modulo.id),
       this.shiftRepository.findOpenByUserId(actor.userId),
     ]);
 
-    if (openShiftForModulo) {
+    if (openShiftForModule) {
       throw CustomError.badRequest("La caja ya tiene un turno abierto");
     }
 
@@ -122,11 +122,11 @@ export class CashRegisterService {
     return this.getShiftDetail(shift.id, actor);
   }
 
-  async getActiveShiftByModulo(
+  async getActiveShiftByModule(
     moduloId: string,
     actor: CashRegisterActorContext,
   ) {
-    const shift = await this.shiftRepository.findOpenByModuloId(moduloId);
+    const shift = await this.shiftRepository.findOpenByModuleId(moduloId);
     if (!shift) return null;
 
     this.ensureProjectAccess(shift.proyectoId, actor);
@@ -426,15 +426,15 @@ export class CashRegisterService {
     return shift;
   }
 
-  private async resolveModulo(moduloId: string): Promise<CashRegisterModuloProjection> {
+  private async resolveModule(moduloId: string): Promise<CashRegisterModuleProjection> {
     const modulo = await this.moduleRepository.findById(moduloId);
 
     if (!modulo) {
       throw CustomError.notFound("Caja no encontrada");
     }
 
-    const moduloTipo = parseModuloTipo(modulo.tipo);
-    if (!moduloTipo || !getModuloTypeCapabilities(moduloTipo).canChargePayments) {
+    const moduloTipo = parseModuleType(modulo.tipo);
+    if (!moduloTipo || !getModuleTypeCapabilities(moduloTipo).canChargePayments) {
       throw CustomError.badRequest("El modulo seleccionado no es una caja POS");
     }
 

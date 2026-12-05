@@ -4,7 +4,7 @@ export type ConfigSyncStatus = "success" | "success_with_warnings" | "failed";
 
 /** Local copy of the configuration synced from ADMINISTRATIVO, as needed to check its integrity. */
 export interface ConfigIntegritySnapshot {
-  proyectoExists: boolean;
+  projectExists: boolean;
   modulos: {
     id: string;
     tipo: string;

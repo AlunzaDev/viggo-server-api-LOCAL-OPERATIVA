@@ -5,12 +5,12 @@ import type {
 } from "../../datasources/payments/cash-ticket-payment.datasource";
 import type { TransactionContext } from "../../datasources/system/transaction";
 import type { CashRegisterShiftEntity } from "../../entities/cash-register/cash-register-shift.entity";
-import type { ModuloEntity } from "../../entities/parking/modulo.entity";
+import type { ModuleEntity } from "../../entities/parking/module.entity";
 import type { TicketEntity } from "../../entities/parking/ticket.entity";
 import type { CashPaymentSessionEntity } from "../../entities/payments/cash-payment-session.entity";
 
 export abstract class CashTicketPaymentRepository {
-  abstract findModuloById(id: string): Promise<ModuloEntity | null>;
+  abstract findModuleById(id: string): Promise<ModuleEntity | null>;
   abstract findSessionById(id: string, tx: TransactionContext): Promise<CashPaymentSessionEntity | null>;
   abstract findTicketById(id: string, tx: TransactionContext): Promise<TicketEntity | null>;
   abstract findShiftById(id: string, tx: TransactionContext): Promise<CashRegisterShiftEntity | null>;

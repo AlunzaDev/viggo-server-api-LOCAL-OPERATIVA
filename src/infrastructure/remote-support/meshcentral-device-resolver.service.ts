@@ -1,9 +1,9 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { envs } from "../../config";
-import { ModuloEntity } from "../../domain/entities/parking/modulo.entity";
-import { ModuloRepository } from "../../domain/repositories/parking/modulo.repository";
-import { ProyectoRepository } from "../../domain/repositories/parking/proyecto.repository";
+import { ModuleEntity } from "../../domain/entities/parking/module.entity";
+import { ModuleRepository } from "../../domain/repositories/parking/module.repository";
+import { ProjectRepository } from "../../domain/repositories/parking/project.repository";
 
 const execFileAsync = promisify(execFile);
 
@@ -114,17 +114,17 @@ const buildMeshCtrlCommand = (meshCtrlArgs: string[]) => {
 
 export class MeshCentralDeviceResolverService {
   constructor(
-    private readonly moduloRepository: ModuloRepository,
-    private readonly proyectoRepository: ProyectoRepository,
+    private readonly moduleRepository: ModuleRepository,
+    private readonly projectRepository: ProjectRepository,
   ) {}
 
   async resolveModuleDevice(moduleId: string) {
-    const modulo = await this.moduloRepository.findById(moduleId);
+    const modulo = await this.moduleRepository.findById(moduleId);
     if (!modulo) {
       throw new Error("Modulo no encontrado");
     }
 
-    const proyecto = await this.proyectoRepository.findById(modulo.proyecto);
+    const proyecto = await this.projectRepository.findById(modulo.proyecto);
     const projectSupport = proyecto?.remoteSupport ?? null;
     const moduleSupport = modulo.remoteSupport ?? null;
     const provider = moduleSupport?.provider || projectSupport?.provider || "MESHCENTRAL";
@@ -186,9 +186,9 @@ export class MeshCentralDeviceResolverService {
       updatedAt: new Date(),
     };
 
-    const updated = await this.moduloRepository.update(moduleId, {
+    const updated = await this.moduleRepository.update(moduleId, {
       remoteSupport: updatedRemoteSupport,
-    } as Partial<Omit<ModuloEntity, "id">>);
+    } as Partial<Omit<ModuleEntity, "id">>);
 
     return {
       resolved: true,

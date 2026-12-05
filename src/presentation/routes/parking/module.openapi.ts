@@ -1,17 +1,17 @@
-import { ModuloListQueryInputSchema } from "../../../domain/dtos/parking/modulo-list-query.dto";
+import { ModuleListQueryInputSchema } from "../../../domain/dtos/parking/module-list-query.dto";
 import type { ApiDocs } from "../../openapi/document";
 import {
   ACCESS, defineRoute, idParams, jsonBody, jsonResponse as json, sessionWith,
 } from "../../openapi/common";
 import {
-  ModuloRemoteSupportSchema, ModuloSchema, ModuloSubmoduloSchema, PaginationSchema,
+  ModuleRemoteSupportSchema, ModuleSchema, ModuleSubmoduleSchema, PaginationSchema,
 } from "../../openapi/parking-schemas";
 import { z } from "../../openapi/zod";
 
 const tags = ["Módulos"];
 const adminModules = sessionWith(["ADMIN_ROLE", "SUPER_ROLE"], ["modules"]);
-const moduleResponse = z.strictObject({ modulo: ModuloSchema });
-const modules = z.array(ModuloSchema);
+const moduleResponse = z.strictObject({ modulo: ModuleSchema });
+const modules = z.array(ModuleSchema);
 const moduleList = z.union([
   z.strictObject({ modulos: modules }),
   z.strictObject({
@@ -43,15 +43,15 @@ const resolveResult = z.union([
     candidates: z.array(candidate),
   }),
   z.strictObject({
-    resolved: z.literal(true), modulo: ModuloSchema.nullable(), remoteSupport: ModuloRemoteSupportSchema,
+    resolved: z.literal(true), modulo: ModuleSchema.nullable(), remoteSupport: ModuleRemoteSupportSchema,
     matchedDevice,
   }),
 ]);
 
-export const moduloDocs: ApiDocs = (registry) => {
+export const moduleDocs: ApiDocs = (registry) => {
   registry.registerPath(defineRoute({
     method: "get", path: "/api/modulos", tags, summary: "Listar módulos",
-    access: ACCESS.session, request: { query: ModuloListQueryInputSchema },
+    access: ACCESS.session, request: { query: ModuleListQueryInputSchema },
     responses: { 200: json(moduleList, "Módulos visibles") },
   }));
   registry.registerPath(defineRoute({
@@ -62,7 +62,7 @@ export const moduloDocs: ApiDocs = (registry) => {
   registry.registerPath(defineRoute({
     method: "get", path: "/api/modulos/proyecto/{proyectoId}", tags, summary: "Listar módulos del proyecto",
     access: ACCESS.session,
-    request: { params: idParams("proyectoId"), query: ModuloListQueryInputSchema },
+    request: { params: idParams("proyectoId"), query: ModuleListQueryInputSchema },
     responses: { 200: json(moduleList, "Módulos del proyecto") },
   }));
   registry.registerPath(defineRoute({
@@ -74,7 +74,7 @@ export const moduloDocs: ApiDocs = (registry) => {
   registry.registerPath(defineRoute({
     method: "get", path: "/api/modulos/{id}/submodulos", tags, summary: "Listar submódulos",
     access: ACCESS.session, request: { params: idParams("id") }, errors: [404],
-    responses: { 200: json(z.strictObject({ submodulos: z.array(ModuloSubmoduloSchema) }), "Submódulos") },
+    responses: { 200: json(z.strictObject({ submodulos: z.array(ModuleSubmoduleSchema) }), "Submódulos") },
   }));
   registry.registerPath(defineRoute({
     method: "get", path: "/api/modulos/{id}", tags, summary: "Consultar un módulo",

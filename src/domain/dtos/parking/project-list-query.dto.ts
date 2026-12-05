@@ -12,14 +12,14 @@ const parseBoolean = (value: unknown, ctx: z.RefinementCtx) => {
   return z.NEVER;
 };
 
-export const ProyectoListQueryInputSchema = z.looseObject({
+export const ProjectListQueryInputSchema = z.looseObject({
   estado: z.union([z.string(), z.boolean()]).optional(), ciudad: z.string().optional(), search: z.string().optional(),
   page: z.coerce.number().int().optional(), limit: z.coerce.number().int().optional(),
 }).meta({ id: "ProyectoListQueryInput" });
 
-export const ProyectoListQuerySchema = z.looseObject({}).transform((query, ctx) => ({
+export const ProjectListQuerySchema = z.looseObject({}).transform((query, ctx) => ({
   ...query, estado: parseBoolean(query.estado, ctx),
   ciudad: typeof query.ciudad === "string" ? query.ciudad.trim() : "",
   search: typeof query.search === "string" ? query.search.trim() : "",
 }));
-export type ProyectoListQueryDto = z.infer<typeof ProyectoListQuerySchema>;
+export type ProjectListQueryDto = z.infer<typeof ProjectListQuerySchema>;

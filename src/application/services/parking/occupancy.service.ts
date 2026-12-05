@@ -2,7 +2,7 @@ import { occupancyFigures, ticketIsForgotten } from "@alunzadev/viggo-contracts"
 import { DEFAULT_TIME_ZONE } from "../../../domain/entities/parking/time-zone";
 import { CustomError } from "../../../domain/errors/custom.error";
 import type { OccupancyRepository } from "../../../domain/repositories/parking/occupancy.repository";
-import type { ProyectoRepository } from "../../../domain/repositories/parking/proyecto.repository";
+import type { ProjectRepository } from "../../../domain/repositories/parking/project.repository";
 
 /** Open tickets listed (the oldest ones, the ones worth checking). */
 const OPEN_TICKETS_LIMIT = 100;
@@ -14,7 +14,7 @@ const OPEN_TICKETS_LIMIT = 100;
 export class OccupancyService {
   constructor(
     private readonly occupancy: OccupancyRepository,
-    private readonly proyectos: ProyectoRepository,
+    private readonly proyectos: ProjectRepository,
   ) {}
 
   async get(proyectoId: string, now = Date.now()) {

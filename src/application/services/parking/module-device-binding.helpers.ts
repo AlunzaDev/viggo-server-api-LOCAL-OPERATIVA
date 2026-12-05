@@ -1,12 +1,12 @@
 import { randomBytes } from "crypto";
 import {
-  ModuloDeviceBinding,
-  ModuloDeviceBindingRequest,
-} from "../../../domain/entities/parking/modulo.entity";
+  ModuleDeviceBinding,
+  ModuleDeviceBindingRequest,
+} from "../../../domain/entities/parking/module.entity";
 import {
   DeviceRegistrationPayload,
   DeviceRuntimePayload,
-} from "./modulo-device-binding.types";
+} from "./module-device-binding.types";
 
 export function normalizeDeviceRegistration(
   device: DeviceRegistrationPayload,
@@ -40,13 +40,13 @@ export function buildDeviceRuntimePayload(payload: DeviceRuntimePayload) {
 }
 
 export function buildNextDeviceBinding(
-  currentBinding: ModuloDeviceBinding | null | undefined,
+  currentBinding: ModuleDeviceBinding | null | undefined,
   device: DeviceRegistrationPayload,
   overrides?: {
     deviceSecretHash?: string | null;
     deviceSecretIssuedAt?: Date | null;
   },
-): ModuloDeviceBinding {
+): ModuleDeviceBinding {
   const now = new Date();
 
   return {
@@ -74,13 +74,13 @@ export function generateDeviceSecret(): string {
 }
 
 export function upsertDeviceBindingRequest(
-  requests: ModuloDeviceBindingRequest[],
+  requests: ModuleDeviceBindingRequest[],
   device: DeviceRegistrationPayload,
   status: "PENDING",
   notes?: string,
-): ModuloDeviceBindingRequest[] {
+): ModuleDeviceBindingRequest[] {
   const now = new Date();
-  const nextRequest: ModuloDeviceBindingRequest = {
+  const nextRequest: ModuleDeviceBindingRequest = {
     fingerprint: device.fingerprint,
     cpuSerial: device.cpuSerial,
     machineId: device.machineId,
@@ -100,9 +100,9 @@ export function upsertDeviceBindingRequest(
 }
 
 export function findPendingRequest(
-  requests: ModuloDeviceBindingRequest[],
+  requests: ModuleDeviceBindingRequest[],
   fingerprint?: string,
-): ModuloDeviceBindingRequest | null {
+): ModuleDeviceBindingRequest | null {
   const pendingRequests = requests.filter((request) => request.status === "PENDING");
 
   if (!pendingRequests.length) {
@@ -121,9 +121,9 @@ export function findPendingRequest(
 }
 
 export function findRejectedRequest(
-  requests: ModuloDeviceBindingRequest[],
+  requests: ModuleDeviceBindingRequest[],
   fingerprint?: string,
-): ModuloDeviceBindingRequest | null {
+): ModuleDeviceBindingRequest | null {
   if (!fingerprint) {
     return null;
   }
@@ -137,9 +137,9 @@ export function findRejectedRequest(
 }
 
 export function findRequest(
-  requests: ModuloDeviceBindingRequest[],
+  requests: ModuleDeviceBindingRequest[],
   fingerprint?: string,
-): ModuloDeviceBindingRequest | null {
+): ModuleDeviceBindingRequest | null {
   if (!fingerprint) {
     return null;
   }
@@ -148,10 +148,10 @@ export function findRequest(
 }
 
 export function resolveRequest(
-  request: ModuloDeviceBindingRequest,
+  request: ModuleDeviceBindingRequest,
   status: "APPROVED" | "REJECTED",
   notes?: string,
-): ModuloDeviceBindingRequest {
+): ModuleDeviceBindingRequest {
   return {
     ...request,
     status,
@@ -161,9 +161,9 @@ export function resolveRequest(
 }
 
 export function reopenRequest(
-  request: ModuloDeviceBindingRequest,
+  request: ModuleDeviceBindingRequest,
   notes?: string,
-): ModuloDeviceBindingRequest {
+): ModuleDeviceBindingRequest {
   return {
     ...request,
     status: "PENDING",
@@ -173,9 +173,9 @@ export function reopenRequest(
 }
 
 export function replaceRequest(
-  requests: ModuloDeviceBindingRequest[],
-  nextRequest: ModuloDeviceBindingRequest,
-): ModuloDeviceBindingRequest[] {
+  requests: ModuleDeviceBindingRequest[],
+  nextRequest: ModuleDeviceBindingRequest,
+): ModuleDeviceBindingRequest[] {
   return requests.map((request) =>
     request.fingerprint === nextRequest.fingerprint ? nextRequest : request,
   );

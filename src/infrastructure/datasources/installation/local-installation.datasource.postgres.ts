@@ -6,9 +6,9 @@ import {
   type LocalInstallationSyncStatePayload,
 } from "../../../domain/datasources/installation/local-installation.datasource";
 import type { LocalInstallationRecord } from "../../../domain/entities/installation/local-installation.entity";
-import { ProyectoEntity } from "../../../domain/entities/parking/proyecto.entity";
+import { ProjectEntity } from "../../../domain/entities/parking/project.entity";
 import { CustomError } from "../../../domain/errors/custom.error";
-import { PROYECTO_KEYS, proyectoInclude, toProyectoEntity, writeProyecto } from "../parking/parking.prisma-mapper";
+import { PROJECT_KEYS, projectInclude, toProjectEntity, writeProject } from "../parking/parking.prisma-mapper";
 import { isUuid } from "../postgres/prisma-errors";
 
 const KEY = "default";
@@ -80,16 +80,16 @@ export class LocalInstallationPostgresDatasource implements LocalInstallationDat
   /** Stores the project approved by the cloud before the first configuration sync. */
   async upsertProject(id: string, payload: Record<string, unknown>) {
     if (!isUuid(id)) throw CustomError.badRequest("El proyecto aprobado no tiene un id valido");
-    const { id: _id, ...proyecto } = ProyectoEntity.fromObject({ estado: true, ...payload, id });
+    const { id: _id, ...proyecto } = ProjectEntity.fromObject({ estado: true, ...payload, id });
     const exists = (await this.db.proyecto.count({ where: { id } })) > 0;
-    await this.db.$transaction((tx) => writeProyecto(tx, id, proyecto, { create: !exists, replace: PROYECTO_KEYS }));
+    await this.db.$transaction((tx) => writeProject(tx, id, proyecto, { create: !exists, replace: PROJECT_KEYS }));
     return this.findProjectById(id);
   }
 
   async findProjectById(id: string) {
     if (!isUuid(id)) return null;
-    const row = await this.db.proyecto.findUnique({ where: { id }, include: proyectoInclude });
-    return row ? toProyectoEntity(row) : null;
+    const row = await this.db.proyecto.findUnique({ where: { id }, include: projectInclude });
+    return row ? toProjectEntity(row) : null;
   }
 
   linkProject(payload: LinkLocalProjectPayload) {

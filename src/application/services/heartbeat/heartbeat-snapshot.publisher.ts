@@ -38,7 +38,7 @@ const DEFAULTS: HeartbeatSnapshotPublisherOptions = {
  * Decides when OPERATIVO tells ADMINISTRATIVO the state of its modules (LOCAL-OPERATIVA#27).
  * Every device heartbeat used to send the whole project (about 30 sends a minute with 10
  * modules); now a status change goes out after a short batch, and otherwise once a minute.
- * One instance is shared: several ModuloService objects report to it.
+ * One instance is shared: several ModuleService objects report to it.
  */
 export class HeartbeatSnapshotPublisher {
   static readonly shared = new HeartbeatSnapshotPublisher();

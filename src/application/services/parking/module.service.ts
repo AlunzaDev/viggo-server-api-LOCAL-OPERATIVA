@@ -1,19 +1,19 @@
 import type { DeviceBindingPublisher } from "../../../domain/ports/parking/device-gateway";
-import type { ModuloListQueryDto } from "../../../domain/dtos/parking/modulo-list-query.dto";
+import type { ModuleListQueryDto } from "../../../domain/dtos/parking/module-list-query.dto";
 import { canAccessProject, type ProjectAccess } from "../../../domain/entities/auth/project-access";
-import { ModuloEntity } from "../../../domain/entities/parking/modulo.entity";
+import { ModuleEntity } from "../../../domain/entities/parking/module.entity";
 import { CustomError } from "../../../domain/errors/custom.error";
 import {
   DeviceConnectionAuditPayload,
   DeviceRegistrationPayload,
   DeviceRuntimePayload,
-  ModuloFilters,
+  ModuleFilters,
   ResolveDeviceBindingRequestPayload,
-} from "./modulo-device-binding.types";
+} from "./module-device-binding.types";
 import { HeartbeatSnapshotService } from "../heartbeat/heartbeat-snapshot.service";
 import { HeartbeatSnapshotPublisher } from "../heartbeat/heartbeat-snapshot.publisher";
-import { ModuloCrudService } from "./modulo-crud.service";
-import { ModuloDeviceLifecycleService } from "./modulo-device-lifecycle.service";
+import { ModuleCrudService } from "./module-crud.service";
+import { ModuleDeviceLifecycleService } from "./module-device-lifecycle.service";
 import type { RemoteSupportService } from "../remote-support/remote-support.service";
 
 /** Lowercase without accents, for the free-text search. */
@@ -22,10 +22,10 @@ const normalizeText = (value: string) =>
 
 export type DeviceBindingResolution = "RESET" | "APPROVED" | "REJECTED" | "PENDING";
 
-export class ModuloService {
+export class ModuleService {
   constructor(
-    private readonly queryService: ModuloCrudService,
-    private readonly deviceLifecycleService: ModuloDeviceLifecycleService,
+    private readonly queryService: ModuleCrudService,
+    private readonly deviceLifecycleService: ModuleDeviceLifecycleService,
     private readonly heartbeatSnapshotService: HeartbeatSnapshotService,
     private readonly bindingPublisher: DeviceBindingPublisher,
     private readonly snapshots: HeartbeatSnapshotPublisher,
@@ -34,41 +34,41 @@ export class ModuloService {
     this.snapshots.useSender((proyectoId) => this.heartbeatSnapshotService.syncSnapshot(proyectoId));
   }
 
-  getModulos(): Promise<ModuloEntity[]> {
-    return this.queryService.getModulos();
+  getModules(): Promise<ModuleEntity[]> {
+    return this.queryService.getModules();
   }
 
-  getModulosWithPendingDeviceBindingRequests(): Promise<ModuloEntity[]> {
-    return this.queryService.getModulosWithPendingDeviceBindingRequests();
+  getModulesWithPendingDeviceBindingRequests(): Promise<ModuleEntity[]> {
+    return this.queryService.getModulesWithPendingDeviceBindingRequests();
   }
 
-  getModulosFiltered(filters: ModuloFilters): Promise<ModuloEntity[]> {
-    return this.queryService.getModulosFiltered(filters);
+  getModulesFiltered(filters: ModuleFilters): Promise<ModuleEntity[]> {
+    return this.queryService.getModulesFiltered(filters);
   }
 
-  getModuloById(id: string): Promise<ModuloEntity> {
-    return this.queryService.getModuloById(id);
+  getModuleById(id: string): Promise<ModuleEntity> {
+    return this.queryService.getModuleById(id);
   }
 
-  getModuloByIdentificador(identificador: string): Promise<ModuloEntity> {
-    return this.queryService.getModuloByIdentificador(identificador);
+  getModuleByIdentificador(identificador: string): Promise<ModuleEntity> {
+    return this.queryService.getModuleByIdentificador(identificador);
   }
 
-  getSubmodulos(id: string) {
-    return this.queryService.getSubmodulos(id);
+  getSubmodules(id: string) {
+    return this.queryService.getSubmodules(id);
   }
 
   validateDeviceRegistration(
     id: string,
     device: DeviceRegistrationPayload,
-  ): Promise<{ modulo: ModuloEntity; issuedDeviceSecret?: string }> {
+  ): Promise<{ modulo: ModuleEntity; issuedDeviceSecret?: string }> {
     return this.deviceLifecycleService.validateDeviceRegistration(id, device);
   }
 
   approveDeviceBindingRequest(
     id: string,
     payload: ResolveDeviceBindingRequestPayload,
-  ): Promise<ModuloEntity> {
+  ): Promise<ModuleEntity> {
     return this.withHeartbeatSync(
       this.deviceLifecycleService.approveDeviceBindingRequest(id, payload),
       true,
@@ -78,7 +78,7 @@ export class ModuloService {
   rejectDeviceBindingRequest(
     id: string,
     payload: ResolveDeviceBindingRequestPayload,
-  ): Promise<ModuloEntity> {
+  ): Promise<ModuleEntity> {
     return this.withHeartbeatSync(
       this.deviceLifecycleService.rejectDeviceBindingRequest(id, payload),
       true,
@@ -88,7 +88,7 @@ export class ModuloService {
   reopenDeviceBindingRequest(
     id: string,
     payload: ResolveDeviceBindingRequestPayload,
-  ): Promise<ModuloEntity> {
+  ): Promise<ModuleEntity> {
     return this.withHeartbeatSync(
       this.deviceLifecycleService.reopenDeviceBindingRequest(id, payload),
       true,
@@ -98,14 +98,14 @@ export class ModuloService {
   recordDeviceConnectionAudit(
     id: string,
     payload: DeviceConnectionAuditPayload,
-  ): Promise<ModuloEntity> {
+  ): Promise<ModuleEntity> {
     return this.deviceLifecycleService.recordDeviceConnectionAudit(id, payload);
   }
 
   updateDeviceRuntime(
     id: string,
     payload: DeviceRuntimePayload,
-  ): Promise<ModuloEntity> {
+  ): Promise<ModuleEntity> {
     return this.withHeartbeatSync(
       this.deviceLifecycleService.updateDeviceRuntime(id, payload),
     );
@@ -114,13 +114,13 @@ export class ModuloService {
   recordAuthorizedHeartbeat(
     id: string,
     payload: DeviceRegistrationPayload & { socketId?: string; message?: string },
-  ): Promise<ModuloEntity> {
+  ): Promise<ModuleEntity> {
     return this.withHeartbeatSync(
       this.deviceLifecycleService.recordAuthorizedHeartbeat(id, payload),
     );
   }
 
-  resetDeviceBinding(id: string): Promise<ModuloEntity> {
+  resetDeviceBinding(id: string): Promise<ModuleEntity> {
     return this.withHeartbeatSync(this.deviceLifecycleService.resetDeviceBinding(id), true);
   }
 
@@ -129,38 +129,38 @@ export class ModuloService {
   }
 
   /** Modules of the user's parkings matching the filters and the free text. */
-  async listModulos(query: ModuloListQueryDto, access: ProjectAccess): Promise<ModuloEntity[]> {
+  async listModules(query: ModuleListQueryDto, access: ProjectAccess): Promise<ModuleEntity[]> {
     if (query.proyecto) this.ensureAccess(access, query.proyecto);
     const scope = access.all ? undefined : access.allowed;
     // With one parking in scope the parking must exist (as when it is asked explicitly).
     const proyecto = query.proyecto || (scope?.length === 1 ? scope[0] : undefined);
-    const modulos = await this.queryService.getModulosFiltered({ proyecto, proyectos: scope, tipos: query.tipos, estado: query.estado });
+    const modulos = await this.queryService.getModulesFiltered({ proyecto, proyectos: scope, tipos: query.tipos, estado: query.estado });
     if (!query.search) return modulos;
     const search = normalizeText(query.search);
     return modulos.filter((modulo) =>
       [modulo.nombre, modulo.identificador, modulo.descripcion ?? "", modulo.tipo].some((value) => normalizeText(String(value ?? "")).includes(search)));
   }
 
-  async pendingBindings(access: ProjectAccess): Promise<ModuloEntity[]> {
-    return (await this.queryService.getModulosWithPendingDeviceBindingRequests()).filter((modulo) => canAccessProject(access, modulo.proyecto));
+  async pendingBindings(access: ProjectAccess): Promise<ModuleEntity[]> {
+    return (await this.queryService.getModulesWithPendingDeviceBindingRequests()).filter((modulo) => canAccessProject(access, modulo.proyecto));
   }
 
   /** A module of a parking the user can see (404 if it does not exist, 403 if not theirs). */
-  async getAccessibleModulo(id: string, access: ProjectAccess): Promise<ModuloEntity> {
-    const modulo = await this.queryService.getModuloById(id);
+  async getAccessibleModule(id: string, access: ProjectAccess): Promise<ModuleEntity> {
+    const modulo = await this.queryService.getModuleById(id);
     this.ensureAccess(access, modulo.proyecto);
     return modulo;
   }
 
-  async getAccessibleByIdentificador(identificador: string, access: ProjectAccess): Promise<ModuloEntity> {
-    const modulo = await this.queryService.getModuloByIdentificador(identificador);
+  async getAccessibleByIdentificador(identificador: string, access: ProjectAccess): Promise<ModuleEntity> {
+    const modulo = await this.queryService.getModuleByIdentificador(identificador);
     this.ensureAccess(access, modulo.proyecto);
     return modulo;
   }
 
-  async getAccessibleSubmodulos(id: string, access: ProjectAccess) {
-    const modulo = await this.getAccessibleModulo(id, access);
-    return this.queryService.getSubmodulos(modulo.id);
+  async getAccessibleSubmodules(id: string, access: ProjectAccess) {
+    const modulo = await this.getAccessibleModule(id, access);
+    return this.queryService.getSubmodules(modulo.id);
   }
 
   /**
@@ -168,7 +168,7 @@ export class ModuloService {
    * device is also looked up in remote support (in the background).
    */
   async resolveDeviceBinding(id: string, status: DeviceBindingResolution, payload: { fingerprint?: string; notes?: string }, access: ProjectAccess) {
-    await this.getAccessibleModulo(id, access);
+    await this.getAccessibleModule(id, access);
     const modulo = status === "RESET"
       ? await this.resetDeviceBinding(id)
       : status === "APPROVED"
@@ -204,7 +204,7 @@ export class ModuloService {
   /** Finds the module's device in remote support; on success ADMIN gets the new state. */
   async resolveRemoteSupportDevice(id: string, access: ProjectAccess) {
     const remoteSupport = this.requireRemoteSupport();
-    await this.getAccessibleModulo(id, access);
+    await this.getAccessibleModule(id, access);
     const result = await remoteSupport.resolveModuleDevice(id);
     if (result.resolved && result.modulo) this.snapshots.moduleUpdated(result.modulo, true);
     return result;
@@ -212,7 +212,7 @@ export class ModuloService {
 
   async createRemoteSupportSessionUrl(id: string, viewMode: unknown, access: ProjectAccess) {
     const remoteSupport = this.requireRemoteSupport();
-    await this.getAccessibleModulo(id, access);
+    await this.getAccessibleModule(id, access);
     return remoteSupport.createModuleSessionUrl(id, viewMode);
   }
 
@@ -233,7 +233,7 @@ export class ModuloService {
   }
 
   /** Tells the snapshot publisher; it decides when ADMINISTRATIVO hears about it (LOCAL-OPERATIVA#27). */
-  private async withHeartbeatSync(promise: Promise<ModuloEntity>, force = false) {
+  private async withHeartbeatSync(promise: Promise<ModuleEntity>, force = false) {
     const modulo = await promise;
     this.snapshots.moduleUpdated(modulo, force);
     return modulo;

@@ -7,7 +7,7 @@ import {
 } from "../../../domain/datasources/payments/cash-ticket-payment.datasource";
 import type { TransactionContext } from "../../../domain/datasources/system/transaction";
 import { toShiftEntity } from "../cash-register/cash-register.prisma-mapper";
-import { moduloInclude, toModuloEntity } from "../parking/parking.prisma-mapper";
+import { moduleInclude, toModuleEntity } from "../parking/parking.prisma-mapper";
 import { toTicketEntity } from "../parking/ticket.prisma-mapper";
 import { isUuid, withPrismaErrors } from "../postgres/prisma-errors";
 import { lockRow } from "../postgres/row-locks";
@@ -25,10 +25,10 @@ import {
  * run one after the other and the second sees the first one's result.
  */
 export class CashTicketPaymentPostgresDatasource implements CashTicketPaymentDatasource {
-  async findModuloById(id: string) {
+  async findModuleById(id: string) {
     if (!isUuid(id)) return null;
-    const row = await prismaDb().modulo.findUnique({ where: { id }, include: moduloInclude });
-    return row ? toModuloEntity(row) : null;
+    const row = await prismaDb().modulo.findUnique({ where: { id }, include: moduleInclude });
+    return row ? toModuleEntity(row) : null;
   }
 
   async findSessionById(id: string, tx: TransactionContext) {

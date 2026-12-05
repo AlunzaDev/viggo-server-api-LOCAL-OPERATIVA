@@ -1,4 +1,4 @@
-import { UsuarioEntity } from "../../entities/auth/usuario.entity";
+import { UserEntity } from "../../entities/auth/user.entity";
 
 export type UserSyncMetadata = {
   syncSource: "administrativo" | "local";
@@ -12,11 +12,11 @@ export type LocalUserSummary = {
   apellido: string;
   correo: string;
   telefono: string;
-  rol: UsuarioEntity["rol"];
+  rol: UserEntity["rol"];
   estado: boolean;
   parkings: string[];
-  allowedApps: UsuarioEntity["allowedApps"];
-  appPermissions: UsuarioEntity["appPermissions"];
+  allowedApps: UserEntity["allowedApps"];
+  appPermissions: UserEntity["appPermissions"];
 };
 
 export type LocalUserList = {
@@ -27,15 +27,15 @@ export type LocalUserList = {
 };
 
 export abstract class AuthDatasource {
-  abstract findByCorreo(correo: string): Promise<UsuarioEntity | null>;
-  abstract findByTelefono(telefono: string): Promise<UsuarioEntity | null>;
-  abstract findById(id: string): Promise<UsuarioEntity | null>;
+  abstract findByCorreo(correo: string): Promise<UserEntity | null>;
+  abstract findByTelefono(telefono: string): Promise<UserEntity | null>;
+  abstract findById(id: string): Promise<UserEntity | null>;
   abstract updateBarrierBlasterHighScore(
     id: string,
     score: number,
-  ): Promise<UsuarioEntity | null>;
-  abstract upsert(usuario: UsuarioEntity): Promise<UsuarioEntity>;
-  abstract upsertFromAdministrativo(usuario: UsuarioEntity): Promise<UsuarioEntity>;
+  ): Promise<UserEntity | null>;
+  abstract upsert(usuario: UserEntity): Promise<UserEntity>;
+  abstract upsertFromAdministrativo(usuario: UserEntity): Promise<UserEntity>;
   abstract getSyncMetadataById(id: string): Promise<UserSyncMetadata | null>;
   abstract listLocalUsers(options: {
     page: number;

@@ -3,7 +3,7 @@ import {
 } from "../../../domain/dtos";
 import type { ApiDocs } from "../../openapi/document";
 import { ACCESS, defineRoute, idParams, jsonBody, jsonResponse as json } from "../../openapi/common";
-import { ModuloEntitySchema } from "../../openapi/parking-schemas";
+import { ModuleEntitySchema } from "../../openapi/parking-schemas";
 import { z } from "../../openapi/zod";
 
 const tags = ["Sincronización"];
@@ -37,7 +37,7 @@ export const syncDocs: ApiDocs = (registry) => {
       method: "patch", path: `/api/sync/modules/{id}/device-binding/${action}`, tags,
       summary: action === "approve" ? "Aprobar una vinculación" : "Rechazar una vinculación", access: ACCESS.sync,
       request: { params: idParams("id"), ...jsonBody(SyncBindingInputSchema) }, errors: [404],
-      responses: { 200: json(z.strictObject({ modulo: ModuloEntitySchema }), "Vinculación resuelta") },
+      responses: { 200: json(z.strictObject({ modulo: ModuleEntitySchema }), "Vinculación resuelta") },
     }));
   }
 };

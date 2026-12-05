@@ -1,5 +1,5 @@
-import { ModuloCrudService } from "../../application/services/parking/modulo-crud.service";
-import { ModuloDeviceLifecycleService } from "../../application/services/parking/modulo-device-lifecycle.service";
+import { ModuleCrudService } from "../../application/services/parking/module-crud.service";
+import { ModuleDeviceLifecycleService } from "../../application/services/parking/module-device-lifecycle.service";
 import { HeartbeatSnapshotService } from "../../application/services/heartbeat/heartbeat-snapshot.service";
 import { HeartbeatSnapshotPublisher } from "../../application/services/heartbeat/heartbeat-snapshot.publisher";
 import { MeshCentralDeviceResolverService } from "../../infrastructure/remote-support/meshcentral-device-resolver.service";
@@ -9,21 +9,21 @@ import { tokenSigner } from "../../infrastructure/auth/token-signer";
 import { adminHttpClient } from "../../infrastructure/admin/admin-http-client";
 import { barrierGateway, deviceBindingPublisher } from "./technical.dependencies";
 import { buildOperationalLogsService } from "./operational-logs.dependencies";
-import { buildModuloRepository, buildParkingRateRepository, buildProyectoRepository, buildTicketRepository } from "./repositories.dependencies";
+import { buildModuleRepository, buildParkingRateRepository, buildProjectRepository, buildTicketRepository } from "./repositories.dependencies";
 import { RemoteSupportService } from "../../application/services/remote-support/remote-support.service";
-import { ModuloController } from "../routes/parking/modulo.controller";
-import { ProyectoController } from "../routes/parking/proyecto.controller";
+import { ModuleController } from "../routes/parking/module.controller";
+import { ProjectController } from "../routes/parking/project.controller";
 import { TicketController } from "../routes/parking/ticket.controller";
-import { ModuloService } from "../../application/services/parking/modulo.service";
-import { ProyectoService } from "../../application/services/parking/proyecto.service";
+import { ModuleService } from "../../application/services/parking/module.service";
+import { ProjectService } from "../../application/services/parking/project.service";
 import { TicketService } from "../../application/services/parking/ticket.service";
 import { ParkingFeeService } from "../../application/services/parking/parking-fee.service";
 import { ParkingRateService } from "../../application/services/parking/parking-rate.service";
 import { buildLocalInstallationService } from "./installation.dependencies";
 
-export const buildModuloService = (withRemoteSupport = false): ModuloService => {
-  const modules = buildModuloRepository();
-  const projects = buildProyectoRepository();
+export const buildModuleService = (withRemoteSupport = false): ModuleService => {
+  const modules = buildModuleRepository();
+  const projects = buildProjectRepository();
   const installations = buildLocalInstallationService();
   const resolver = withRemoteSupport ? new MeshCentralDeviceResolverService(modules, projects) : undefined;
   const sessions = withRemoteSupport ? new MeshCentralSessionUrlService(modules, projects) : undefined;
@@ -32,9 +32,9 @@ export const buildModuloService = (withRemoteSupport = false): ModuloService => 
     createModuleSessionUrl: (id, viewMode) => sessions.createModuleSessionUrl(id, viewMode),
     createProjectSessionUrl: (id) => sessions.createProjectSessionUrl(id),
   }) : undefined;
-  return new ModuloService(
-    new ModuloCrudService(modules, projects),
-    new ModuloDeviceLifecycleService(modules, passwordHasher),
+  return new ModuleService(
+    new ModuleCrudService(modules, projects),
+    new ModuleDeviceLifecycleService(modules, passwordHasher),
     new HeartbeatSnapshotService(modules, projects, installations, adminHttpClient),
     deviceBindingPublisher,
     HeartbeatSnapshotPublisher.shared,
@@ -42,13 +42,13 @@ export const buildModuloService = (withRemoteSupport = false): ModuloService => 
   );
 };
 
-export const buildModuloController = (): ModuloController =>
-  new ModuloController(buildModuloService(true));
+export const buildModuleController = (): ModuleController =>
+  new ModuleController(buildModuleService(true));
 
-export const buildProyectoController = (): ProyectoController => {
-  const service = new ProyectoService(buildProyectoRepository());
+export const buildProjectController = (): ProjectController => {
+  const service = new ProjectService(buildProjectRepository());
 
-  return new ProyectoController(service);
+  return new ProjectController(service);
 };
 
 export const buildTicketController = (): TicketController => {
@@ -64,8 +64,8 @@ export const buildParkingFeeService = (): ParkingFeeService =>
 export const buildTicketService = (): TicketService => {
   return new TicketService(
     buildTicketRepository(),
-    buildProyectoRepository(),
-    buildModuloRepository(),
+    buildProjectRepository(),
+    buildModuleRepository(),
     buildParkingFeeService(),
     tokenSigner,
     barrierGateway,

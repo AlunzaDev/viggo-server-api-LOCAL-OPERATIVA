@@ -1,12 +1,12 @@
 import type { Request, Response } from "express";
-import type { ModuloListQueryDto } from "../../../domain/dtos";
-import type { ModuloEntity } from "../../../domain/entities/parking/modulo.entity";
+import type { ModuleListQueryDto } from "../../../domain/dtos";
+import type { ModuleEntity } from "../../../domain/entities/parking/module.entity";
 import { projectAccessFromRequest } from "../../middlewares";
 import { ErrorService } from "../../helpers/error.service";
-import type { DeviceBindingResolution, ModuloService } from "../../../application/services/parking/modulo.service";
+import type { DeviceBindingResolution, ModuleService } from "../../../application/services/parking/module.service";
 import { buildPaginatedResponse, paginateArray, parsePaginationDateQuery } from "../../../application/services/shared/pagination-query";
 
-const serializeModulo = (modulo: ModuloEntity) => ({
+const serializeModule = (modulo: ModuleEntity) => ({
   id: modulo.id,
   nombre: modulo.nombre,
   proyecto: modulo.proyecto,
@@ -27,20 +27,20 @@ const serializeModulo = (modulo: ModuloEntity) => ({
   submodulos: modulo.submodulos,
 });
 
-/** HTTP for the installation's modules; the rules and the user's scope live in ModuloService. */
-export class ModuloController {
-  constructor(private readonly modulos: ModuloService) {}
+/** HTTP for the installation's modules; the rules and the user's scope live in ModuleService. */
+export class ModuleController {
+  constructor(private readonly modulos: ModuleService) {}
 
   /** Without `page`/`limit` the whole list; with them, a page. */
-  getModulos = async (req: Request, res: Response) => this.list(req, res, req.query as ModuloListQueryDto);
+  getModules = async (req: Request, res: Response) => this.list(req, res, req.query as ModuleListQueryDto);
 
-  getModulosByProyecto = async (req: Request, res: Response) =>
-    this.list(req, res, { ...(req.query as ModuloListQueryDto), proyecto: String(req.params.proyectoId) });
+  getModulesByProject = async (req: Request, res: Response) =>
+    this.list(req, res, { ...(req.query as ModuleListQueryDto), proyecto: String(req.params.proyectoId) });
 
-  private async list(req: Request, res: Response, query: ModuloListQueryDto) {
+  private async list(req: Request, res: Response, query: ModuleListQueryDto) {
     try {
       const { page, limit } = parsePaginationDateQuery(req.query);
-      const modulos = (await this.modulos.listModulos(query, projectAccessFromRequest(req))).map(serializeModulo);
+      const modulos = (await this.modulos.listModules(query, projectAccessFromRequest(req))).map(serializeModule);
       if (req.query.page === undefined && req.query.limit === undefined) return res.status(200).json({ modulos });
       return res.status(200).json(buildPaginatedResponse("modulos", paginateArray(modulos, page, limit), modulos.length, page, limit));
     } catch (error) {
@@ -50,32 +50,32 @@ export class ModuloController {
 
   getPendingBindings = async (req: Request, res: Response) => {
     try {
-      return res.status(200).json({ modulos: (await this.modulos.pendingBindings(projectAccessFromRequest(req))).map(serializeModulo) });
+      return res.status(200).json({ modulos: (await this.modulos.pendingBindings(projectAccessFromRequest(req))).map(serializeModule) });
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }
   };
 
-  getModuloById = async (req: Request, res: Response) => {
+  getModuleById = async (req: Request, res: Response) => {
     try {
-      return res.status(200).json({ modulo: serializeModulo(await this.modulos.getAccessibleModulo(String(req.params.id), projectAccessFromRequest(req))) });
+      return res.status(200).json({ modulo: serializeModule(await this.modulos.getAccessibleModule(String(req.params.id), projectAccessFromRequest(req))) });
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }
   };
 
-  getSubmodulos = async (req: Request, res: Response) => {
+  getSubmodules = async (req: Request, res: Response) => {
     try {
-      return res.status(200).json({ submodulos: await this.modulos.getAccessibleSubmodulos(String(req.params.id), projectAccessFromRequest(req)) });
+      return res.status(200).json({ submodulos: await this.modulos.getAccessibleSubmodules(String(req.params.id), projectAccessFromRequest(req)) });
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }
   };
 
-  getModuloByIdentificador = async (req: Request, res: Response) => {
+  getModuleByIdentificador = async (req: Request, res: Response) => {
     try {
       const modulo = await this.modulos.getAccessibleByIdentificador(String(req.params.identificador).trim(), projectAccessFromRequest(req));
-      return res.status(200).json({ modulo: serializeModulo(modulo) });
+      return res.status(200).json({ modulo: serializeModule(modulo) });
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }
@@ -125,7 +125,7 @@ export class ModuloController {
           notes: typeof body.notes === "string" ? body.notes.trim() : undefined,
         };
         const modulo = await this.modulos.resolveDeviceBinding(String(req.params.id), status, payload, projectAccessFromRequest(req));
-        return res.status(200).json({ modulo: serializeModulo(modulo) });
+        return res.status(200).json({ modulo: serializeModule(modulo) });
       } catch (error) {
         return ErrorService.handleApiError(error, res);
       }

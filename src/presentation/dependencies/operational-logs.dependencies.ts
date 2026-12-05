@@ -1,4 +1,4 @@
-import { buildModuloRepository, buildMonthlyFlushRepository, buildOperationalLogRepository, buildProyectoRepository } from "./repositories.dependencies";
+import { buildModuleRepository, buildMonthlyFlushRepository, buildOperationalLogRepository, buildProjectRepository } from "./repositories.dependencies";
 import { OperationalLogsController } from "../routes/operational-logs/operational-logs.controller";
 import { OperationalLogsService } from "../../application/services/operational-logs/operational-logs.service";
 
@@ -12,8 +12,8 @@ export const buildOperationalLogsService = (): OperationalLogsService => {
   cachedOperationalLogsService = new OperationalLogsService(
     buildOperationalLogRepository(),
     buildMonthlyFlushRepository(),
-    buildModuloRepository(),
-    buildProyectoRepository(),
+    buildModuleRepository(),
+    buildProjectRepository(),
   );
 
   return cachedOperationalLogsService;

@@ -6,8 +6,8 @@ import {
   summarizeHeartbeat,
 } from "@alunzadev/viggo-contracts";
 import { envs } from "../../../config";
-import { ModuloRepository } from "../../../domain/repositories/parking/modulo.repository";
-import { ProyectoRepository } from "../../../domain/repositories/parking/proyecto.repository";
+import { ModuleRepository } from "../../../domain/repositories/parking/module.repository";
+import { ProjectRepository } from "../../../domain/repositories/parking/project.repository";
 import { InstallationIdentityService } from "../installation/installation-identity.service";
 import { LocalInstallationService } from "../installation/local-installation.service";
 
@@ -17,15 +17,15 @@ const buildCloudUrl = (path: string) =>
 
 export class HeartbeatSnapshotService {
   constructor(
-    private readonly moduloRepository: ModuloRepository,
-    private readonly proyectoRepository: ProyectoRepository,
+    private readonly moduleRepository: ModuleRepository,
+    private readonly projectRepository: ProjectRepository,
     private readonly installations: LocalInstallationService,
     private readonly adminHttp: AdminHttpClient,
   ) {}
 
   async buildSnapshot(proyectoId: string) {
-    const proyecto = await this.proyectoRepository.findById(proyectoId);
-    const modulos = await this.moduloRepository.getByProyecto(proyectoId);
+    const proyecto = await this.projectRepository.findById(proyectoId);
+    const modulos = await this.moduleRepository.getByProject(proyectoId);
     const now = Date.now();
     const installationId = await InstallationIdentityService.getInstallationId();
 

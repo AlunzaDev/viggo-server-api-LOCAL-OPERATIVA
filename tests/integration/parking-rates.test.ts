@@ -50,7 +50,7 @@ describe("parking rates", () => {
 
   it("keeps the legacy fixed rate while none is configured", async () => {
     expect(await rates.findCurrent(proyectoId)).toBeNull();
-    const quoted = await tickets.getActiveTicketByUsuario(await ticketSince(90));
+    const quoted = await tickets.getActiveTicketByUser(await ticketSince(90));
     expect(quoted).toMatchObject({ monto: 20, tarifaVersion: null });
   });
 
@@ -75,7 +75,7 @@ describe("parking rates", () => {
   it("quotes with the current rate and records its version on the ticket", async () => {
     const current = (await rates.findCurrent(proyectoId))!;
     // 1 h 20 min: first hour $20 + 2 fractions of $5.
-    const quoted = await tickets.getActiveTicketByUsuario(await ticketSince(80));
+    const quoted = await tickets.getActiveTicketByUser(await ticketSince(80));
     expect(quoted).toMatchObject({ monto: 30, duracion: 80, tarifaVersion: current.version });
     expect((await db().ticket.findUniqueOrThrow({ where: { id: quoted!.id } })).tarifaVersion).toBe(current.version);
   });

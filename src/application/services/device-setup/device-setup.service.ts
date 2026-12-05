@@ -1,7 +1,7 @@
-import { getModuloTypesRequiringDeviceBinding } from "../../../domain/entities/parking/module-type-capabilities.entity";
+import { getModuleTypesRequiringDeviceBinding } from "../../../domain/entities/parking/module-type-capabilities.entity";
 import { CustomError } from "../../../domain/errors/custom.error";
-import type { ModuloRepository } from "../../../domain/repositories/parking/modulo.repository";
-import type { ProyectoRepository } from "../../../domain/repositories/parking/proyecto.repository";
+import type { ModuleRepository } from "../../../domain/repositories/parking/module.repository";
+import type { ProjectRepository } from "../../../domain/repositories/parking/project.repository";
 
 // The device setup app (expendedora) reads the ids from `_id`, so both keys are sent.
 const serializeEntity = (entity: { id: string }): Record<string, unknown> => ({
@@ -18,8 +18,8 @@ const byText = (a: string | undefined, b: string | undefined) => {
 /** What the device setup app offers: active parkings and the modules a device can bind to. */
 export class DeviceSetupService {
   constructor(
-    private readonly proyectos: ProyectoRepository,
-    private readonly modulos: ModuloRepository,
+    private readonly proyectos: ProjectRepository,
+    private readonly modulos: ModuleRepository,
   ) {}
 
   /** Active parkings, and the modules of the first one so the form starts filled. */
@@ -36,8 +36,8 @@ export class DeviceSetupService {
   }
 
   private async bindableModules(projectId: string) {
-    const bindableTypes = new Set<string>(getModuloTypesRequiringDeviceBinding());
-    const projectModules = await this.modulos.getByProyecto(projectId);
+    const bindableTypes = new Set<string>(getModuleTypesRequiringDeviceBinding());
+    const projectModules = await this.modulos.getByProject(projectId);
     return projectModules
       .filter((modulo) => modulo.estado !== false && bindableTypes.has(modulo.tipo))
       .sort((a, b) => byText(a.identificador, b.identificador) || byText(a.nombre, b.nombre));

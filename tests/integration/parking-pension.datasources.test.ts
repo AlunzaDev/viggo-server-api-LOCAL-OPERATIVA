@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PostgresDatabase } from "../../src/data/postgres";
-import { ModuloPostgresDatasource } from "../../src/infrastructure/datasources/parking/modulo.datasource.postgres";
-import { ProyectoPostgresDatasource } from "../../src/infrastructure/datasources/parking/proyecto.datasource.postgres";
+import { ModulePostgresDatasource } from "../../src/infrastructure/datasources/parking/module.datasource.postgres";
+import { ProjectPostgresDatasource } from "../../src/infrastructure/datasources/parking/project.datasource.postgres";
 import { PensionPassPostgresDatasource } from "../../src/infrastructure/datasources/pension/pension-pass.datasource.postgres";
 import { PensionPostgresDatasource } from "../../src/infrastructure/datasources/pension/pension.datasource.postgres";
 
-const proyectos = new ProyectoPostgresDatasource();
-const modulos = new ModuloPostgresDatasource();
+const proyectos = new ProjectPostgresDatasource();
+const modulos = new ModulePostgresDatasource();
 const pensiones = new PensionPostgresDatasource();
 const passes = new PensionPassPostgresDatasource();
 const tag = randomUUID().slice(0, 8);
@@ -118,7 +118,7 @@ describe("parking and pension datasources (Postgres)", () => {
     const contracted = await passes.update(free.id, { usuario: usuarioId, vigent: true, from, to: from + 30 * 86_400_000 });
     expect(contracted?.from).toBe(from);
     expect(await passes.findAvailableByPension(pension.id)).toBeNull();
-    expect((await passes.findByUsuarioAndPension(usuarioId, pension.id))?.id).toBe(free.id);
+    expect((await passes.findByUserAndPension(usuarioId, pension.id))?.id).toBe(free.id);
     expect((await passes.findByIdPass(`PASS-${tag}`))?.usuario).toBe(usuarioId);
 
     const inside = await passes.update(free.id, { inParking: true });

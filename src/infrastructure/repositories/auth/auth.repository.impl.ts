@@ -4,36 +4,36 @@ import {
   AuthDatasource,
   type UserSyncMetadata,
 } from "../../../domain/datasources/auth/auth.datasource";
-import { UsuarioEntity } from "../../../domain/entities/auth/usuario.entity";
+import { UserEntity } from "../../../domain/entities/auth/user.entity";
 import { AuthRepository } from "../../../domain/repositories/auth/auth.repository";
 
 export class AuthRepositoryImpl implements AuthRepository {
   constructor(private readonly authDatasource: AuthDatasource) {}
 
-  findByCorreo(correo: string): Promise<UsuarioEntity | null> {
+  findByCorreo(correo: string): Promise<UserEntity | null> {
     return this.authDatasource.findByCorreo(correo);
   }
 
-  findByTelefono(telefono: string): Promise<UsuarioEntity | null> {
+  findByTelefono(telefono: string): Promise<UserEntity | null> {
     return this.authDatasource.findByTelefono(telefono);
   }
 
-  findById(id: string): Promise<UsuarioEntity | null> {
+  findById(id: string): Promise<UserEntity | null> {
     return this.authDatasource.findById(id);
   }
 
   updateBarrierBlasterHighScore(
     id: string,
     score: number,
-  ): Promise<UsuarioEntity | null> {
+  ): Promise<UserEntity | null> {
     return this.authDatasource.updateBarrierBlasterHighScore(id, score);
   }
 
-  upsert(usuario: UsuarioEntity): Promise<UsuarioEntity> {
+  upsert(usuario: UserEntity): Promise<UserEntity> {
     return this.authDatasource.upsert(usuario);
   }
 
-  upsertFromAdministrativo(usuario: UsuarioEntity): Promise<UsuarioEntity> {
+  upsertFromAdministrativo(usuario: UserEntity): Promise<UserEntity> {
     return this.authDatasource.upsertFromAdministrativo(usuario);
   }
 

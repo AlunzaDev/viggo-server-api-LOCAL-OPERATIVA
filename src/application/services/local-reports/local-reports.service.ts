@@ -1,11 +1,11 @@
 import type { LocalReportsSnapshotPayload } from "../../../domain/datasources/local-reports/local-reports.datasource";
 import { LocalReportsRepository } from "../../../domain/repositories/local-reports/local-reports.repository";
-import { ModuloService } from "../parking/modulo.service";
+import { ModuleService } from "../parking/module.service";
 
 export class LocalReportsService {
   constructor(
     private readonly repository: LocalReportsRepository,
-    private readonly moduloService: ModuloService,
+    private readonly moduleService: ModuleService,
   ) {}
 
   getInstallation() {
@@ -21,6 +21,6 @@ export class LocalReportsService {
   }
 
   getHeartbeatSnapshot(proyectoId: string) {
-    return this.moduloService.getHeartbeatSnapshot(proyectoId);
+    return this.moduleService.getHeartbeatSnapshot(proyectoId);
   }
 }

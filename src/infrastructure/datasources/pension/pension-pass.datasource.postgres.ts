@@ -55,7 +55,7 @@ export class PensionPassPostgresDatasource extends PensionPassDatasource {
     return this.findFirst({ pensionId, usuarioId: null, validFrom: null, validTo: null, estado: true });
   }
 
-  findByUsuarioAndPension(usuarioId: string, pensionId: string): Promise<PensionPassEntity | null> {
+  findByUserAndPension(usuarioId: string, pensionId: string): Promise<PensionPassEntity | null> {
     if (!isUuid(usuarioId) || !isUuid(pensionId)) return Promise.resolve(null);
     return this.findFirst({ usuarioId, pensionId, estado: true });
   }
@@ -69,7 +69,7 @@ export class PensionPassPostgresDatasource extends PensionPassDatasource {
     return this.findMany({ pensionId });
   }
 
-  getByUsuario(usuarioId: string): Promise<PensionPassEntity[]> {
+  getByUser(usuarioId: string): Promise<PensionPassEntity[]> {
     if (!isUuid(usuarioId)) return Promise.resolve([]);
     return this.findMany({ usuarioId });
   }

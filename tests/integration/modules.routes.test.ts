@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { JwtPlugin } from "../../src/config/plugins/jwt.plugin";
 import { PostgresDatabase } from "../../src/data/postgres";
-import { ModuloRoutes } from "../../src/presentation/routes/parking/modulo.routes";
+import { ModuleRoutes } from "../../src/presentation/routes/parking/module.routes";
 import { fetchContract } from "../support/contract";
 
 // /api/modulos from OPERATIVO's web: the installation's devices and their binding.
@@ -53,7 +53,7 @@ describe("/api/modulos (OPERATIVO)", () => {
     app.use(express.json());
     // What requireLocalProject sets for a linked installation.
     app.use((req, _res, next) => { (req as express.Request & { localProjectId: string }).localProjectId = projects.own; next(); });
-    app.use("/api/modulos", ModuloRoutes.routes);
+    app.use("/api/modulos", ModuleRoutes.routes);
     server = app.listen(0);
     await new Promise((resolve) => server.once("listening", resolve));
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;

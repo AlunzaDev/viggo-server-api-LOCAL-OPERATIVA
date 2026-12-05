@@ -14,7 +14,7 @@ export abstract class PensionMoveDatasource {
     abstract findById(id: string): Promise<PensionMoveEntity | null>;
     abstract getAll(): Promise<PensionMoveEntity[]>;
     abstract getByPensionPass(pensionPassId: string): Promise<PensionMoveEntity[]>;
-    abstract getByProyecto(proyectoId: string): Promise<PensionMoveEntity[]>;
+    abstract getByProject(proyectoId: string): Promise<PensionMoveEntity[]>;
     abstract update(
         id: string,
         pensionMove: Partial<Omit<PensionMoveEntity, "id">>,

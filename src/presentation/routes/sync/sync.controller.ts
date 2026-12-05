@@ -2,14 +2,14 @@ import { Request, Response } from "express";
 import { ErrorService } from "../../helpers/error.service";
 import { SyncRequest } from "../../middlewares";
 import { SyncService } from "../../../application/services/sync/sync.service";
-import { ModuloService } from "../../../application/services/parking/modulo.service";
+import { ModuleService } from "../../../application/services/parking/module.service";
 
 type SnapshotItem = Record<string, unknown> & { id?: unknown; _id?: unknown };
 
 export class SyncController {
   constructor(
     private readonly service: SyncService,
-    private readonly moduloService: ModuloService,
+    private readonly moduleService: ModuleService,
   ) {}
 
   status = async (req: Request, res: Response) => {
@@ -84,7 +84,7 @@ export class SyncController {
         resolvedByUserName?: unknown;
         notes?: unknown;
       };
-      const modulo = await this.moduloService.approveDeviceBindingRequest(
+      const modulo = await this.moduleService.approveDeviceBindingRequest(
         String(req.params.id ?? "").trim(),
         {
           fingerprint:
@@ -115,7 +115,7 @@ export class SyncController {
         rejectionReason?: unknown;
         notes?: unknown;
       };
-      const modulo = await this.moduloService.rejectDeviceBindingRequest(
+      const modulo = await this.moduleService.rejectDeviceBindingRequest(
         String(req.params.id ?? "").trim(),
         {
           fingerprint:

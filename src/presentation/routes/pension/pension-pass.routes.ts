@@ -18,7 +18,7 @@ export class PensionPassRoutes {
     router.get(
       "/usuario/:usuarioId",
       AuthMiddleware.requireAuth,
-      controller.getPensionPassesByUsuario,
+      controller.getPensionPassesByUser,
     );
     router.get(
       "/getPensionsPassByUser",

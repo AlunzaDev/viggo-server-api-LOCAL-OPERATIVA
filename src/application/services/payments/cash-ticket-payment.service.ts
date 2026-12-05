@@ -11,8 +11,8 @@ import type { TransactionRunner } from "../../../domain/datasources/system/trans
 import { UniqueConstraintError } from "../../../domain/errors/unique-constraint.error";
 import { CashRegisterService } from "../cash-register/cash-register.service";
 import { OperationalLogsService } from "../operational-logs/operational-logs.service";
-import { getModuloTypeCapabilities } from "../../../domain/entities/parking/module-type-capabilities.entity";
-import { parseModuloTipo } from "../../../domain/entities/parking/module-type.entity";
+import { getModuleTypeCapabilities } from "../../../domain/entities/parking/module-type-capabilities.entity";
+import { parseModuleType } from "../../../domain/entities/parking/module-type.entity";
 
 export interface CashPaymentActorContext {
   userId: string;
@@ -152,20 +152,20 @@ export class CashTicketPaymentService {
       throw CustomError.badRequest("El ticket no tiene monto por cobrar");
     }
 
-    const modulo = await this.cashPayments.findModuloById(moduloId);
+    const modulo = await this.cashPayments.findModuleById(moduloId);
     if (!modulo) {
       throw CustomError.notFound("Caja no encontrada");
     }
 
-    const moduloProjectId = String(modulo.proyecto ?? "");
-    if (!moduloProjectId || moduloProjectId !== ticket.proyecto) {
+    const moduleProjectId = String(modulo.proyecto ?? "");
+    if (!moduleProjectId || moduleProjectId !== ticket.proyecto) {
       throw CustomError.badRequest(
         "La caja seleccionada no pertenece al proyecto del ticket",
       );
     }
 
-    const moduloTipo = parseModuloTipo(modulo.tipo);
-    if (!moduloTipo || !getModuloTypeCapabilities(moduloTipo).canChargePayments) {
+    const moduloTipo = parseModuleType(modulo.tipo);
+    if (!moduloTipo || !getModuleTypeCapabilities(moduloTipo).canChargePayments) {
       throw CustomError.badRequest("El modulo seleccionado no es un POS");
     }
 
@@ -200,7 +200,7 @@ export class CashTicketPaymentService {
     }
 
     const activeShift =
-      await this.cashRegisterShiftRepository.findOpenByModuloId(modulo.id);
+      await this.cashRegisterShiftRepository.findOpenByModuleId(modulo.id);
 
     if (!activeShift) {
       throw CustomError.badRequest(

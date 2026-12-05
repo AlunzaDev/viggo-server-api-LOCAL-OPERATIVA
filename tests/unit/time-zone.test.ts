@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ProyectoEntity } from "../../src/domain/entities/parking/proyecto.entity";
+import { ProjectEntity } from "../../src/domain/entities/parking/project.entity";
 import { DEFAULT_TIME_ZONE, isValidTimeZone, localClock } from "../../src/domain/entities/parking/time-zone";
 
 describe("parking time zone", () => {
@@ -21,15 +21,15 @@ describe("parking time zone", () => {
 
   it("keeps the zone that arrives with the project, or the default for older clouds", () => {
     const base = { _id: "p1", nombre: "Plaza", coordinates: [0, 0], ciudad: "TIJ", identificador: "P-1", estado: true };
-    expect(ProyectoEntity.fromObject({ ...base, zonaHoraria: "America/Tijuana" }).zonaHoraria).toBe("America/Tijuana");
-    expect(ProyectoEntity.fromObject(base).zonaHoraria).toBe(DEFAULT_TIME_ZONE);
-    expect(ProyectoEntity.fromObject({ ...base, zonaHoraria: "no-existe" }).zonaHoraria).toBe(DEFAULT_TIME_ZONE);
+    expect(ProjectEntity.fromObject({ ...base, zonaHoraria: "America/Tijuana" }).zonaHoraria).toBe("America/Tijuana");
+    expect(ProjectEntity.fromObject(base).zonaHoraria).toBe(DEFAULT_TIME_ZONE);
+    expect(ProjectEntity.fromObject({ ...base, zonaHoraria: "no-existe" }).zonaHoraria).toBe(DEFAULT_TIME_ZONE);
   });
 
   it("keeps the capacity that arrives with the project, or none", () => {
     const base = { _id: "p1", nombre: "Plaza", coordinates: [0, 0], ciudad: "TIJ", identificador: "P-1", estado: true };
-    expect(ProyectoEntity.fromObject({ ...base, capacidad: 120 }).capacidad).toBe(120);
-    expect(ProyectoEntity.fromObject(base).capacidad).toBeNull();
-    for (const capacidad of [0, -3, 2.5, "120", null]) expect(ProyectoEntity.fromObject({ ...base, capacidad }).capacidad).toBeNull();
+    expect(ProjectEntity.fromObject({ ...base, capacidad: 120 }).capacidad).toBe(120);
+    expect(ProjectEntity.fromObject(base).capacidad).toBeNull();
+    for (const capacidad of [0, -3, 2.5, "120", null]) expect(ProjectEntity.fromObject({ ...base, capacidad }).capacidad).toBeNull();
   });
 });

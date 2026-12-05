@@ -1,7 +1,7 @@
-import { parseModuloTipo, type ModuloTipo } from "../../entities/parking/module-type.entity";
+import { parseModuleType, type ModuleType } from "../../entities/parking/module-type.entity";
 import { z } from "../shared/zod";
 
-export const ModuloListQueryInputSchema = z.looseObject({
+export const ModuleListQueryInputSchema = z.looseObject({
   proyecto: z.string().optional(),
   tipo: z.union([z.string(), z.array(z.string())]).optional(),
   tipos: z.union([z.string(), z.array(z.string())]).optional(),
@@ -12,10 +12,10 @@ export const ModuloListQueryInputSchema = z.looseObject({
 }).meta({ id: "ModuloListQueryInput" });
 
 /** Filters of the module list: parking, types (`tipos=ENTRADA,SALIDA`), state and free text. Other keys (page, limit) pass through. */
-export const ModuloListQuerySchema = z.looseObject({}).transform((query, ctx) => {
+export const ModuleListQuerySchema = z.looseObject({}).transform((query, ctx) => {
   const rawTipos = query.tipos ?? query.tipo;
   const values = rawTipos === undefined ? [] : Array.isArray(rawTipos) ? rawTipos : String(rawTipos).split(",").map((item) => item.trim()).filter(Boolean);
-  const tipos = values.map((value) => parseModuloTipo(value));
+  const tipos = values.map((value) => parseModuleType(value));
   if (tipos.some((tipo) => tipo === null)) {
     ctx.addIssue({ code: "custom", message: "'tipo' no es valido", path: ["tipo"] });
     return z.NEVER;
@@ -32,10 +32,10 @@ export const ModuloListQuerySchema = z.looseObject({}).transform((query, ctx) =>
   return {
     ...query,
     proyecto: typeof query.proyecto === "string" ? query.proyecto.trim() : undefined,
-    tipos: tipos.filter((tipo): tipo is ModuloTipo => Boolean(tipo)),
+    tipos: tipos.filter((tipo): tipo is ModuleType => Boolean(tipo)),
     estado,
     search: typeof query.search === "string" ? query.search.trim() : "",
   };
 });
 
-export type ModuloListQueryDto = z.infer<typeof ModuloListQuerySchema>;
+export type ModuleListQueryDto = z.infer<typeof ModuleListQuerySchema>;

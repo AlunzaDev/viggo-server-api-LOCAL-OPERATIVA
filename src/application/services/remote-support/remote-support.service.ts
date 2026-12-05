@@ -1,12 +1,12 @@
 import { RemoteSupportProvider } from "../../../domain/entities/parking/remote-support.entity";
-import { ModuloRepository } from "../../../domain/repositories/parking/modulo.repository";
-import { ProyectoRepository } from "../../../domain/repositories/parking/proyecto.repository";
+import { ModuleRepository } from "../../../domain/repositories/parking/module.repository";
+import { ProjectRepository } from "../../../domain/repositories/parking/project.repository";
 import type { RemoteSupportProviderAdapter, RemoteSupportProjectSessionProvider } from "../../../domain/ports/remote-support/remote-support-provider-adapter";
 
 export class RemoteSupportService {
   constructor(
-    private readonly moduloRepository: ModuloRepository,
-    private readonly proyectoRepository: ProyectoRepository,
+    private readonly moduleRepository: ModuleRepository,
+    private readonly projectRepository: ProjectRepository,
     private readonly meshCentral: RemoteSupportProviderAdapter & RemoteSupportProjectSessionProvider,
   ) {}
 
@@ -27,12 +27,12 @@ export class RemoteSupportService {
   private async getAdapterForModule(
     moduleId: string,
   ): Promise<RemoteSupportProviderAdapter> {
-    const modulo = await this.moduloRepository.findById(moduleId);
+    const modulo = await this.moduleRepository.findById(moduleId);
     if (!modulo) {
       throw new Error("Modulo no encontrado");
     }
 
-    const proyecto = await this.proyectoRepository.findById(modulo.proyecto);
+    const proyecto = await this.projectRepository.findById(modulo.proyecto);
     const provider = (modulo.remoteSupport?.provider ||
       proyecto?.remoteSupport?.provider ||
       "MESHCENTRAL") as RemoteSupportProvider;

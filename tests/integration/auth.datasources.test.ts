@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PostgresDatabase } from "../../src/data/postgres";
-import { UsuarioEntity } from "../../src/domain/entities/auth/usuario.entity";
+import { UserEntity } from "../../src/domain/entities/auth/user.entity";
 import { PermissionProfileEntity } from "../../src/domain/entities/auth/permission-profile.entity";
 import { AuthPostgresDatasource } from "../../src/infrastructure/datasources/auth/auth.datasource.postgres";
 import { PermissionProfilePostgresDatasource } from "../../src/infrastructure/datasources/auth/permission-profile.datasource.postgres";
@@ -15,7 +15,7 @@ const profileIds: string[] = [];
 const cloudUser = (overrides: Record<string, unknown> = {}) => {
   const id = randomUUID();
   userIds.push(id);
-  return UsuarioEntity.fromObject({
+  return UserEntity.fromObject({
     id,
     nombre: "Ana",
     apellido: `Cajera ${tag}`,
@@ -69,7 +69,7 @@ describe("auth datasources (Postgres)", () => {
     expect((await auth.updateBarrierBlasterHighScore(user.id, 50))?.barrierBlasterHighScore).toBe(50);
     expect((await auth.updateBarrierBlasterHighScore(user.id, 10))?.barrierBlasterHighScore).toBe(50);
 
-    const renamed = UsuarioEntity.fromObject({ ...user, nombre: "Ana Maria", barrierBlasterHighScore: 0 });
+    const renamed = UserEntity.fromObject({ ...user, nombre: "Ana Maria", barrierBlasterHighScore: 0 });
     const saved = await auth.upsertFromAdministrativo(renamed);
     expect(saved.nombre).toBe("Ana Maria");
     expect(saved.barrierBlasterHighScore).toBe(50);
@@ -80,7 +80,7 @@ describe("auth datasources (Postgres)", () => {
     await auth.upsert(user);
     const newProfile = randomUUID();
     const saved = await auth.upsert(
-      UsuarioEntity.fromObject({ ...user, appPermissions: [{ app: "OPERATIVE_WEB", permissionProfileId: newProfile }] }),
+      UserEntity.fromObject({ ...user, appPermissions: [{ app: "OPERATIVE_WEB", permissionProfileId: newProfile }] }),
     );
     expect(saved.appPermissions).toEqual([{ app: "OPERATIVE_WEB", permissionProfileId: newProfile }]);
   });

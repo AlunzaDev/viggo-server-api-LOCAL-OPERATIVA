@@ -5,7 +5,7 @@ const CoordinatesSchema = z.union([
   z.array(z.array(z.number())),
 ]);
 
-export const ProyectoSchema = z.strictObject({
+export const ProjectSchema = z.strictObject({
   id: z.string(),
   nombre: z.string(),
   coordinates: CoordinatesSchema,
@@ -26,7 +26,7 @@ export const ProyectoSchema = z.strictObject({
   estado: z.boolean(),
 }).meta({ id: "Proyecto" });
 
-export const DeviceSetupProyectoSchema = ProyectoSchema.extend({ _id: z.string() })
+export const DeviceSetupProjectSchema = ProjectSchema.extend({ _id: z.string() })
   .meta({ id: "DeviceSetupProyecto" });
 
 const DateTimeSchema = z.string().datetime();
@@ -34,39 +34,39 @@ const optionalDeviceText = {
   fingerprint: z.string().optional(), cpuSerial: z.string().optional(), machineId: z.string().optional(),
   primaryMac: z.string().optional(), ipAddress: z.string().optional(), locationLabel: z.string().optional(),
 };
-export const ModuloSubmoduloSchema = z.strictObject({
+export const ModuleSubmoduleSchema = z.strictObject({
   submoduloId: z.string(), nombre: z.string(), tipo: z.string(), identificador: z.string().optional(),
   ip: z.string().optional(), mac: z.string().optional(), ubicacion: z.string().optional(),
   coordinates: z.tuple([z.number(), z.number()]).optional(), descripcion: z.string().optional(), estado: z.boolean(),
 });
-export const ModuloDeviceBindingSchema = z.strictObject({
+export const ModuleDeviceBindingSchema = z.strictObject({
   fingerprint: z.string(), cpuSerial: z.string().optional(), machineId: z.string().optional(),
   primaryMac: z.string().optional(),
   deviceSecretHash: z.string().optional().meta({ description: "Hash técnico que la respuesta actual expone; nunca es el secreto en texto plano" }),
   deviceSecretIssuedAt: DateTimeSchema.optional(), boundAt: DateTimeSchema, lastSeenAt: DateTimeSchema,
 });
-export const ModuloDeviceBindingRequestSchema = z.strictObject({
+export const ModuleDeviceBindingRequestSchema = z.strictObject({
   ...optionalDeviceText, fingerprint: z.string(), status: z.enum(["PENDING", "APPROVED", "REJECTED"]),
   requestedAt: DateTimeSchema, resolvedAt: DateTimeSchema.optional(), notes: z.string().optional(),
 });
-export const ModuloDeviceConnectionAuditSchema = z.strictObject({
+export const ModuleDeviceConnectionAuditSchema = z.strictObject({
   ...optionalDeviceText, socketId: z.string().optional(), status: z.enum(["APPROVED", "PENDING", "REJECTED"]),
   reason: z.string().optional(), attemptedAt: DateTimeSchema,
 });
-export const ModuloDeviceRuntimeSchema = z.strictObject({
+export const ModuleDeviceRuntimeSchema = z.strictObject({
   fingerprint: z.string().optional(), socketId: z.string().optional(), ipAddress: z.string().optional(),
   locationLabel: z.string().optional(),
   connectionStatus: z.enum(["CONNECTED", "DISCONNECTED", "PENDING", "REJECTED", "MISMATCH"]),
   isConnected: z.boolean(), isAuthorized: z.boolean(), connectedAt: DateTimeSchema.optional(),
   lastHeartbeatAt: DateTimeSchema.optional(), lastDisconnectAt: DateTimeSchema.optional(), message: z.string().optional(),
 });
-export const ModuloRemoteSupportSchema = z.strictObject({
+export const ModuleRemoteSupportSchema = z.strictObject({
   provider: z.enum(["MESHCENTRAL", "RUSTDESK", "VIGGO_REMOTE", "CUSTOM"]), enabled: z.boolean(),
   deviceName: z.string().optional(), deviceId: z.string().optional(), groupId: z.string().optional(),
   baseUrl: z.string().optional(), supportUrl: z.string().optional(), desktopUrl: z.string().optional(),
   terminalUrl: z.string().optional(), linkedAt: DateTimeSchema.optional(), updatedAt: DateTimeSchema.optional(),
 });
-export const ModuloEntitySchema = z.strictObject({
+export const ModuleEntitySchema = z.strictObject({
   id: z.string(),
   nombre: z.string(),
   proyecto: z.string(),
@@ -78,20 +78,20 @@ export const ModuloEntitySchema = z.strictObject({
   ubicacion: z.string().optional(),
   coordinates: z.tuple([z.number(), z.number()]).optional(),
   descripcion: z.string().optional(),
-  deviceBinding: ModuloDeviceBindingSchema.nullable().optional(),
-  deviceBindingRequests: z.array(ModuloDeviceBindingRequestSchema),
-  deviceConnectionAudit: ModuloDeviceConnectionAuditSchema.nullable().optional(),
-  deviceRuntime: ModuloDeviceRuntimeSchema.nullable().optional(),
-  remoteSupport: ModuloRemoteSupportSchema.nullable().optional(),
-  submodulos: z.array(ModuloSubmoduloSchema),
+  deviceBinding: ModuleDeviceBindingSchema.nullable().optional(),
+  deviceBindingRequests: z.array(ModuleDeviceBindingRequestSchema),
+  deviceConnectionAudit: ModuleDeviceConnectionAuditSchema.nullable().optional(),
+  deviceRuntime: ModuleDeviceRuntimeSchema.nullable().optional(),
+  remoteSupport: ModuleRemoteSupportSchema.nullable().optional(),
+  submodulos: z.array(ModuleSubmoduleSchema),
 });
-export const ModuloSchema = ModuloEntitySchema.extend({
+export const ModuleSchema = ModuleEntitySchema.extend({
   capabilities: z.strictObject({
     canIssueTickets: z.boolean(), canValidateExit: z.boolean(), canChargePayments: z.boolean(),
     requiresDeviceBinding: z.boolean(), supportsRemoteSupport: z.boolean(),
   }),
 }).meta({ id: "Modulo" });
-export const DeviceSetupModuloSchema = ModuloEntitySchema.extend({ _id: z.string() })
+export const DeviceSetupModuleSchema = ModuleEntitySchema.extend({ _id: z.string() })
   .meta({ id: "DeviceSetupModulo" });
 
 export const PaginationSchema = z.strictObject({

@@ -10,8 +10,8 @@ import {
   type OperationalLogSeverity,
   type OperationalLogSource,
 } from "../../../domain/entities/system/operational-log.entity";
-import type { ModuloRepository } from "../../../domain/repositories/parking/modulo.repository";
-import type { ProyectoRepository } from "../../../domain/repositories/parking/proyecto.repository";
+import type { ModuleRepository } from "../../../domain/repositories/parking/module.repository";
+import type { ProjectRepository } from "../../../domain/repositories/parking/project.repository";
 import { InstallationIdentityService } from "../installation/installation-identity.service";
 
 export interface CreateOperationalLogInput {
@@ -59,8 +59,8 @@ export class OperationalLogsService {
   constructor(
     private readonly repository: OperationalLogRepository,
     private readonly monthlyFlushRepository: MonthlyFlushRepository,
-    private readonly moduloRepository: ModuloRepository,
-    private readonly proyectoRepository: ProyectoRepository,
+    private readonly moduleRepository: ModuleRepository,
+    private readonly projectRepository: ProjectRepository,
   ) {}
 
   async logEvent(input: Omit<CreateOperationalLogInput, "kind">): Promise<void> {
@@ -179,30 +179,30 @@ export class OperationalLogsService {
   }
 
   private async resolveContext(input: CreateOperationalLogInput) {
-    const explicitModuloId = normalizeText(input.moduloId);
+    const explicitModuleId = normalizeText(input.moduloId);
     const explicitProjectId = normalizeText(input.projectId);
     const explicitInstallationId = normalizeText(input.installationId);
 
-    const [installationId, moduloDocument] = await Promise.all([
+    const [installationId, moduleDocument] = await Promise.all([
       explicitInstallationId
         ? Promise.resolve(explicitInstallationId)
         : InstallationIdentityService.getInstallationId().catch(() => ""),
-      explicitModuloId ? this.moduloRepository.findById(explicitModuloId) : Promise.resolve(null),
+      explicitModuleId ? this.moduleRepository.findById(explicitModuleId) : Promise.resolve(null),
     ]);
 
     const moduloNombre =
       normalizeText(input.moduloNombre) ||
-      normalizeText(moduloDocument?.nombre);
+      normalizeText(moduleDocument?.nombre);
 
     const projectId =
       explicitProjectId ||
-      normalizeText(moduloDocument?.proyecto);
+      normalizeText(moduleDocument?.proyecto);
 
     const projectNameInput = normalizeText(input.projectName);
     let projectName = projectNameInput;
 
     if (!projectName && projectId) {
-      const projectDocument = await this.proyectoRepository.findById(projectId);
+      const projectDocument = await this.projectRepository.findById(projectId);
       projectName = normalizeText(projectDocument?.nombre);
     }
 
@@ -210,7 +210,7 @@ export class OperationalLogsService {
       installationId,
       projectId,
       projectName,
-      moduloId: explicitModuloId,
+      moduloId: explicitModuleId,
       moduloNombre,
     };
   }

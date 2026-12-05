@@ -2,7 +2,7 @@ import { Server as SocketServer, Socket } from "socket.io";
 import { envs } from "../../config";
 import { CustomError } from "../../domain/errors/custom.error";
 import { buildOperationalLogsService } from "../dependencies/operational-logs.dependencies";
-import { ModuloService } from "../../application/services/parking/modulo.service";
+import { ModuleService } from "../../application/services/parking/module.service";
 import { DeviceSessionRegistry } from "./device-session-registry";
 import {
   DEVICE_HEARTBEAT_TIMEOUT_MS,
@@ -16,7 +16,7 @@ const operationalLogsService = buildOperationalLogsService();
 
 export class DeviceSocketRuntimeService {
   constructor(
-    private readonly moduloService: ModuloService,
+    private readonly moduleService: ModuleService,
     private readonly registry: DeviceSessionRegistry,
   ) {}
 
@@ -44,7 +44,7 @@ export class DeviceSocketRuntimeService {
     if (moduloId) {
       this.registry.deleteAuthorizedConnectionIfMatches(moduloId, socket.id);
       this.registry.deleteSession(socket.id);
-      await this.moduloService.updateDeviceRuntime(moduloId, {
+      await this.moduleService.updateDeviceRuntime(moduloId, {
         fingerprint: disconnectFingerprint || undefined,
         socketId: socket.id,
         connectionStatus: runtimeStatus,
@@ -279,7 +279,7 @@ export class DeviceSocketRuntimeService {
         session.socketId,
       );
 
-      await this.moduloService.updateDeviceRuntime(session.moduloId, {
+      await this.moduleService.updateDeviceRuntime(session.moduloId, {
         fingerprint: session.fingerprint,
         socketId: session.socketId,
         connectionStatus: "DISCONNECTED",
@@ -323,7 +323,7 @@ export class DeviceSocketRuntimeService {
     socketId: string,
     fingerprint: string,
   ): Promise<void> {
-    const modulo = await this.moduloService.getModuloById(moduloId);
+    const modulo = await this.moduleService.getModuleById(moduloId);
     const approvedFingerprint = String(
       modulo.deviceBinding?.fingerprint ?? "",
     ).trim().toLowerCase();
@@ -392,7 +392,7 @@ export class DeviceSocketRuntimeService {
     ) {
       this.registry.deleteAuthorizedConnection(moduloId);
       this.registry.deleteSession(socketId);
-      await this.moduloService.updateDeviceRuntime(moduloId, {
+      await this.moduleService.updateDeviceRuntime(moduloId, {
         fingerprint,
         socketId,
         connectionStatus: "DISCONNECTED",
@@ -450,7 +450,7 @@ export class DeviceSocketRuntimeService {
     approvedFingerprint: string,
     payload?: OpenBarrierCommandPayload,
   ): Promise<void> {
-    const socketModuloId =
+    const socketModuleId =
       typeof socket.data.moduloId === "string" ? socket.data.moduloId : "";
     const socketFingerprint =
       typeof socket.data.deviceFingerprint === "string"
@@ -460,7 +460,7 @@ export class DeviceSocketRuntimeService {
 
     if (
       !socketApproved ||
-      socketModuloId !== moduloId ||
+      socketModuleId !== moduloId ||
       socketFingerprint !== approvedFingerprint
     ) {
       this.registry.deleteAuthorizedConnection(moduloId);
@@ -476,7 +476,7 @@ export class DeviceSocketRuntimeService {
         message: "Se rechazo apertura de barrera porque el socket no coincide con la sesion autorizada.",
         metadata: {
           socketId: socket.id,
-          socketModuloId,
+          socketModuloId: socketModuleId,
           expectedModuloId: moduloId,
           socketFingerprint,
           expectedFingerprint: approvedFingerprint,
@@ -489,7 +489,7 @@ export class DeviceSocketRuntimeService {
         {
           moduloId,
           socketId: socket.id,
-          socketModuloId,
+          socketModuloId: socketModuleId,
           socketFingerprint,
           approvedFingerprint,
           socketApproved,

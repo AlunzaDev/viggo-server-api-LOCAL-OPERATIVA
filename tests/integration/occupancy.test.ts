@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { JwtPlugin } from "../../src/config/plugins/jwt.plugin";
 import { PostgresDatabase } from "../../src/data/postgres";
-import { buildOccupancyRepository, buildProyectoRepository } from "../../src/presentation/dependencies/repositories.dependencies";
+import { buildOccupancyRepository, buildProjectRepository } from "../../src/presentation/dependencies/repositories.dependencies";
 import { OccupancyRoutes } from "../../src/presentation/routes/parking/occupancy.routes";
 import { OccupancyService } from "../../src/application/services/parking/occupancy.service";
 import { fetchContract } from "../support/contract";
@@ -19,7 +19,7 @@ const pensionId = randomUUID();
 const passes = { inside: randomUUID(), outside: randomUUID() };
 const clients: string[] = [];
 const staff = { tickets: { id: randomUUID(), profile: randomUUID(), modules: ["tickets" as const], token: "" }, cashier: { id: randomUUID(), profile: randomUUID(), modules: ["cashPayments" as const], token: "" } };
-const service = new OccupancyService(buildOccupancyRepository(), buildProyectoRepository());
+const service = new OccupancyService(buildOccupancyRepository(), buildProjectRepository());
 // 12:30 in Mexico City (UTC-6): today's hours are 00:00 to 12:00.
 const now = Date.parse("2026-10-22T18:30:00Z");
 const minutes = (n: number) => new Date(now - n * 60_000);

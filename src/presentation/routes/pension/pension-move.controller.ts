@@ -48,7 +48,7 @@ export class PensionMoveController {
       const { page, limit, from, to } = parsePaginationDateQuery(req.query);
       const pensionMoves =
         !isSuperAdminRequest(req) && allowedProjectIds.length === 1
-          ? await this.pensionMoveService.getPensionMovesByProyecto(
+          ? await this.pensionMoveService.getPensionMovesByProject(
               allowedProjectIds[0],
             )
           : await this.pensionMoveService.getPensionMoves();
@@ -127,14 +127,14 @@ export class PensionMoveController {
     }
   };
 
-  getPensionMovesByProyecto = async (req: Request, res: Response) => {
+  getPensionMovesByProject = async (req: Request, res: Response) => {
     try {
       const proyectoId = String(req.params.proyectoId);
       if (!canAccessProjectFromRequest(req, proyectoId)) {
         return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }
       const pensionMoves =
-        await this.pensionMoveService.getPensionMovesByProyecto(proyectoId);
+        await this.pensionMoveService.getPensionMovesByProject(proyectoId);
       return res.status(200).json({ pensionMoves });
     } catch (error) {
       return ErrorService.handleApiError(error, res);

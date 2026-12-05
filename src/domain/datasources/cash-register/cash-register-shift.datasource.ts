@@ -17,7 +17,7 @@ export abstract class CashRegisterShiftDatasource {
 
   abstract findById(id: string): Promise<CashRegisterShiftEntity | null>;
 
-  abstract findOpenByModuloId(
+  abstract findOpenByModuleId(
     moduloId: string,
   ): Promise<CashRegisterShiftEntity | null>;
 

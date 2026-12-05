@@ -12,8 +12,8 @@ import type { TicketListQueryDto } from "../../../domain/dtos/parking/ticket-lis
 import { canAccessProject, type ProjectAccess } from "../../../domain/entities/auth/project-access";
 import { TicketEntity } from "../../../domain/entities/parking/ticket.entity";
 import { CustomError } from "../../../domain/errors/custom.error";
-import { ModuloRepository } from "../../../domain/repositories/parking/modulo.repository";
-import { ProyectoRepository } from "../../../domain/repositories/parking/proyecto.repository";
+import { ModuleRepository } from "../../../domain/repositories/parking/module.repository";
+import { ProjectRepository } from "../../../domain/repositories/parking/project.repository";
 import { TicketRepository } from "../../../domain/repositories/parking/ticket.repository";
 import {
   buildPaginatedResponse,
@@ -50,8 +50,8 @@ interface LegacyTicketResponse {
 export class TicketService {
   constructor(
     private readonly ticketRepository: TicketRepository,
-    private readonly proyectoRepository: ProyectoRepository,
-    private readonly moduloRepository: ModuloRepository,
+    private readonly projectRepository: ProjectRepository,
+    private readonly moduleRepository: ModuleRepository,
     private readonly fees: ParkingFeeService,
     private readonly tokenSigner: TokenSigner,
     private readonly barriers: BarrierGateway,
@@ -59,13 +59,13 @@ export class TicketService {
   ) {}
 
   async createTicket(ticket: Omit<TicketEntity, "id">): Promise<TicketEntity> {
-    const proyecto = await this.proyectoRepository.findById(ticket.proyecto);
+    const proyecto = await this.projectRepository.findById(ticket.proyecto);
 
     if (!proyecto) {
       throw CustomError.badRequest("El proyecto asociado no existe");
     }
 
-    const moduloEntrada = await this.moduloRepository.findById(ticket.entrada);
+    const moduloEntrada = await this.moduleRepository.findById(ticket.entrada);
 
     if (!moduloEntrada) {
       throw CustomError.badRequest("El modulo de entrada no existe");
@@ -81,7 +81,7 @@ export class TicketService {
       );
     }
 
-    const activeTicket = await this.ticketRepository.getActiveByUsuario(
+    const activeTicket = await this.ticketRepository.getActiveByUser(
       ticket.usuario,
     );
 
@@ -108,14 +108,14 @@ export class TicketService {
       if (existingTicket) return existingTicket;
     }
 
-    const moduloId = await this.getModuloIdFromToken(moduleToken);
-    const modulo = await this.moduloRepository.findById(moduloId);
+    const moduloId = await this.getModuleIdFromToken(moduleToken);
+    const modulo = await this.moduleRepository.findById(moduloId);
 
     if (!modulo) {
       throw CustomError.badRequest("El modulo de entrada no existe");
     }
 
-    const proyecto = await this.proyectoRepository.findById(modulo.proyecto);
+    const proyecto = await this.projectRepository.findById(modulo.proyecto);
 
     if (!proyecto) {
       throw CustomError.badRequest("El proyecto asociado no existe");
@@ -226,7 +226,7 @@ export class TicketService {
       if (existingTicket) return existingTicket;
     }
 
-    let ticket = await this.ticketRepository.getActiveByUsuario(usuarioId);
+    let ticket = await this.ticketRepository.getActiveByUser(usuarioId);
 
     // Inside the tolerance the stay costs $0: nothing to pay, so the exit settles it.
     if (ticket && !ticket.pagado) {
@@ -242,8 +242,8 @@ export class TicketService {
 
     assertPaidTicketForExit(ticket);
 
-    const moduloId = await this.getModuloIdFromToken(moduleToken);
-    const modulo = await this.moduloRepository.findById(moduloId);
+    const moduloId = await this.getModuleIdFromToken(moduleToken);
+    const modulo = await this.moduleRepository.findById(moduloId);
 
     if (!modulo) {
       throw CustomError.badRequest("El modulo de salida no existe");
@@ -299,16 +299,16 @@ export class TicketService {
     return ticket;
   }
 
-  async getTicketsByUsuario(usuarioId: string): Promise<TicketEntity[]> {
-    return this.ticketRepository.getByUsuario(usuarioId);
+  async getTicketsByUser(usuarioId: string): Promise<TicketEntity[]> {
+    return this.ticketRepository.getByUser(usuarioId);
   }
 
-  async getHistoryTicketsByUsuario(
+  async getHistoryTicketsByUser(
     usuarioId: string,
     query: PaginationDateQuery,
   ) {
     const { page, limit, from, to } = parsePaginationDateQuery(query);
-    const tickets = await this.ticketRepository.getByUsuario(usuarioId);
+    const tickets = await this.ticketRepository.getByUser(usuarioId);
     const filteredTickets = tickets
       .filter((ticket) => isInDateRange(ticket.horaInicio, from, to))
       .sort((a, b) => b.horaInicio - a.horaInicio);
@@ -324,10 +324,10 @@ export class TicketService {
     );
   }
 
-  async getActiveTicketByUsuario(
+  async getActiveTicketByUser(
     usuarioId: string,
   ): Promise<TicketEntity | null> {
-    const ticket = await this.ticketRepository.getActiveByUsuario(usuarioId);
+    const ticket = await this.ticketRepository.getActiveByUser(usuarioId);
 
     if (!ticket || ticket.pagado) {
       return ticket;
@@ -372,8 +372,8 @@ export class TicketService {
     return filterTickets(await this.ticketRepository.getAll(), query, access);
   }
 
-  async listTicketsByUsuario(usuarioId: string, query: TicketListQueryDto, access: ProjectAccess): Promise<TicketEntity[]> {
-    return filterTickets(await this.ticketRepository.getByUsuario(usuarioId), query, access);
+  async listTicketsByUser(usuarioId: string, query: TicketListQueryDto, access: ProjectAccess): Promise<TicketEntity[]> {
+    return filterTickets(await this.ticketRepository.getByUser(usuarioId), query, access);
   }
 
   /** A ticket of a parking the user can see (404 if it does not exist, 403 if not theirs). */
@@ -385,10 +385,10 @@ export class TicketService {
 
   /** A client's active ticket, with its amount quoted now, if it is in the user's parkings. */
   async getAccessibleActiveTicket(usuarioId: string, access: ProjectAccess): Promise<TicketEntity | null> {
-    const ticket = await this.ticketRepository.getActiveByUsuario(usuarioId);
+    const ticket = await this.ticketRepository.getActiveByUser(usuarioId);
     if (!ticket) return null;
     this.ensureAccess(access, ticket.proyecto);
-    return this.getActiveTicketByUsuario(usuarioId);
+    return this.getActiveTicketByUser(usuarioId);
   }
 
   async createAccessibleTicket(ticket: Omit<TicketEntity, "id">, access: ProjectAccess): Promise<TicketEntity> {
@@ -411,8 +411,8 @@ export class TicketService {
     ticket: TicketEntity,
   ): Promise<LegacyTicketResponse> {
     const [proyecto, entrada] = await Promise.all([
-      this.proyectoRepository.findById(ticket.proyecto),
-      this.moduloRepository.findById(ticket.entrada),
+      this.projectRepository.findById(ticket.proyecto),
+      this.moduleRepository.findById(ticket.entrada),
     ]);
 
     return {
@@ -447,7 +447,7 @@ export class TicketService {
     );
   }
 
-  private async getModuloIdFromToken(moduleToken: string): Promise<string> {
+  private async getModuleIdFromToken(moduleToken: string): Promise<string> {
     const payload = await this.tokenSigner.validateToken(moduleToken);
 
     if (!payload || typeof payload !== "object") {

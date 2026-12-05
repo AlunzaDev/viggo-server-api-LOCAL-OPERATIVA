@@ -16,8 +16,8 @@ import { ParkingRateRepositoryImpl } from "../../infrastructure/repositories/par
 import { LocalInstallationPostgresDatasource } from "../../infrastructure/datasources/installation/local-installation.datasource.postgres";
 import { LocalReportsPostgresDatasource } from "../../infrastructure/datasources/local-reports/local-reports.datasource.postgres";
 import { MobileCommandPostgresDatasource } from "../../infrastructure/datasources/mobile/mobile-command.datasource.postgres";
-import { ModuloPostgresDatasource } from "../../infrastructure/datasources/parking/modulo.datasource.postgres";
-import { ProyectoPostgresDatasource } from "../../infrastructure/datasources/parking/proyecto.datasource.postgres";
+import { ModulePostgresDatasource } from "../../infrastructure/datasources/parking/module.datasource.postgres";
+import { ProjectPostgresDatasource } from "../../infrastructure/datasources/parking/project.datasource.postgres";
 import { TicketPostgresDatasource } from "../../infrastructure/datasources/parking/ticket.datasource.postgres";
 import { CashPaymentSessionPostgresDatasource } from "../../infrastructure/datasources/payments/cash-payment-session.datasource.postgres";
 import { CashTicketPaymentPostgresDatasource } from "../../infrastructure/datasources/payments/cash-ticket-payment.datasource.postgres";
@@ -42,8 +42,8 @@ import { ConfigSyncRepositoryImpl } from "../../infrastructure/repositories/conf
 import { LocalInstallationRepositoryImpl } from "../../infrastructure/repositories/installation/local-installation.repository.impl";
 import { LocalReportsRepositoryImpl } from "../../infrastructure/repositories/local-reports/local-reports.repository.impl";
 import { MobileCommandRepositoryImpl } from "../../infrastructure/repositories/mobile/mobile-command.repository.impl";
-import { ModuloRepositoryImpl } from "../../infrastructure/repositories/parking/modulo.repository.impl";
-import { ProyectoRepositoryImpl } from "../../infrastructure/repositories/parking/proyecto.repository.impl";
+import { ModuleRepositoryImpl } from "../../infrastructure/repositories/parking/module.repository.impl";
+import { ProjectRepositoryImpl } from "../../infrastructure/repositories/parking/project.repository.impl";
 import { TicketRepositoryImpl } from "../../infrastructure/repositories/parking/ticket.repository.impl";
 import { CashPaymentSessionRepositoryImpl } from "../../infrastructure/repositories/payments/cash-payment-session.repository.impl";
 import { CashTicketPaymentRepositoryImpl } from "../../infrastructure/repositories/payments/cash-ticket-payment.repository.impl";
@@ -68,8 +68,8 @@ export const buildAuthRepository = () => new AuthRepositoryImpl(new AuthPostgres
 export const buildPermissionProfileRepository = () =>
   new PermissionProfileRepositoryImpl(new PermissionProfilePostgresDatasource());
 
-export const buildProyectoRepository = () => new ProyectoRepositoryImpl(new ProyectoPostgresDatasource());
-export const buildModuloRepository = () => new ModuloRepositoryImpl(new ModuloPostgresDatasource());
+export const buildProjectRepository = () => new ProjectRepositoryImpl(new ProjectPostgresDatasource());
+export const buildModuleRepository = () => new ModuleRepositoryImpl(new ModulePostgresDatasource());
 export const buildTicketRepository = () => new TicketRepositoryImpl(new TicketPostgresDatasource());
 export const buildOccupancyRepository = () => new OccupancyRepositoryImpl(new OccupancyPostgresDatasource());
 export const buildParkingRateRepository = () => new ParkingRateRepositoryImpl(new ParkingRatePostgresDatasource());

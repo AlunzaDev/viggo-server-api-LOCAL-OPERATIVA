@@ -22,10 +22,10 @@ export class CashRegisterShiftRepositoryImpl
     return this.datasource.findById(id);
   }
 
-  findOpenByModuloId(
+  findOpenByModuleId(
     moduloId: string,
   ): Promise<CashRegisterShiftEntity | null> {
-    return this.datasource.findOpenByModuloId(moduloId);
+    return this.datasource.findOpenByModuleId(moduloId);
   }
 
   findOpenByUserId(userId: string): Promise<CashRegisterShiftEntity | null> {

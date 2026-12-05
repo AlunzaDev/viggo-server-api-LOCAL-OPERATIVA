@@ -76,10 +76,10 @@ export class TicketController {
     }
   };
 
-  getTicketsByUsuario = async (req: Request, res: Response) => {
+  getTicketsByUser = async (req: Request, res: Response) => {
     try {
       const query = listQuery(req);
-      return listResponse(req, res, await this.tickets.listTicketsByUsuario(String(req.params.usuarioId), query, projectAccessFromRequest(req)));
+      return listResponse(req, res, await this.tickets.listTicketsByUser(String(req.params.usuarioId), query, projectAccessFromRequest(req)));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }
@@ -97,7 +97,7 @@ export class TicketController {
     try {
       const usuarioId = userIdOf(req);
       if (!usuarioId) return ErrorService.send(res, 401, "No autorizado", "UNAUTHORIZED");
-      return res.status(200).json(await this.tickets.getHistoryTicketsByUsuario(usuarioId, req.query));
+      return res.status(200).json(await this.tickets.getHistoryTicketsByUser(usuarioId, req.query));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }
@@ -107,7 +107,7 @@ export class TicketController {
     try {
       const usuarioId = userIdOf(req);
       if (!usuarioId) return ErrorService.send(res, 401, "No autorizado", "UNAUTHORIZED");
-      const ticket = await this.tickets.getActiveTicketByUsuario(usuarioId);
+      const ticket = await this.tickets.getActiveTicketByUser(usuarioId);
       if (!ticket) return res.status(204).send();
       return res.status(200).json({ ticket: await this.tickets.toLegacyTicketResponse(ticket) });
     } catch (error) {
@@ -115,7 +115,7 @@ export class TicketController {
     }
   };
 
-  getActiveTicketByUsuario = async (req: Request, res: Response) => {
+  getActiveTicketByUser = async (req: Request, res: Response) => {
     try {
       return res.status(200).json({ ticket: await this.tickets.getAccessibleActiveTicket(String(req.params.usuarioId), projectAccessFromRequest(req)) });
     } catch (error) {

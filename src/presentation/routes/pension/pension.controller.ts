@@ -84,13 +84,13 @@ export class PensionController {
     }
   };
 
-  getPensionesByProyecto = async (req: Request, res: Response) => {
+  getPensionesByProject = async (req: Request, res: Response) => {
     try {
       const proyectoId = String(req.params.proyectoId);
       if (!canAccessProjectFromRequest(req, proyectoId)) {
         return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }
-      const pensiones = await this.pensionService.getPensionesByProyecto(proyectoId);
+      const pensiones = await this.pensionService.getPensionesByProject(proyectoId);
       return res.status(200).json({ pensiones });
     } catch (error) {
       return ErrorService.handleApiError(error, res);

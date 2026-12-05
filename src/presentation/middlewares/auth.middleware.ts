@@ -7,13 +7,13 @@ import { JwtPlugin } from "../../config/plugins/jwt.plugin";
 import {
   hasUserModuleAccess,
   isRoleAllowedForOperativeWeb,
-  isUsuarioRol,
+  isUserRole,
   isWebOperativeApp,
   normalizeUserApps,
   normalizeUserParkings,
   type UserAppAccess,
   type UserModuleAccess,
-  type UsuarioRol,
+  type UserRole,
   type WebOperativeApp,
 } from "../../domain/constants";
 
@@ -25,7 +25,7 @@ type AuthenticatedUser = {
   id: string;
   nombre?: string;
   apellido?: string;
-  rol: UsuarioRol;
+  rol: UserRole;
   parkings: string[];
   modules: UserModuleAccess[];
   allowedApps: UserAppAccess[];
@@ -81,8 +81,8 @@ const parseAuthTokenPayload = (payload: unknown): AuthTokenPayload | null => {
   };
 };
 
-const normalizeRole = (value: unknown): UsuarioRol | null => {
-  return isUsuarioRol(value) ? value : null;
+const normalizeRole = (value: unknown): UserRole | null => {
+  return isUserRole(value) ? value : null;
 };
 
 export const getAuthenticatedRequestUser = (
@@ -249,7 +249,7 @@ export class AuthMiddleware {
     }
   };
 
-  static requireRoles = (...allowedRoles: UsuarioRol[]) => {
+  static requireRoles = (...allowedRoles: UserRole[]) => {
     return Object.assign((req: Request, res: Response, next: NextFunction) => {
       const authRequest = req as AuthenticatedRequest;
 

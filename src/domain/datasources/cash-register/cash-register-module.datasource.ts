@@ -1,4 +1,4 @@
-export type CashRegisterModuloProjection = {
+export type CashRegisterModuleProjection = {
   id: string;
   proyectoId: string;
   tipo: string;
@@ -8,5 +8,5 @@ export type CashRegisterModuloProjection = {
 };
 
 export abstract class CashRegisterModuleDatasource {
-  abstract findById(moduloId: string): Promise<CashRegisterModuloProjection | null>;
+  abstract findById(moduloId: string): Promise<CashRegisterModuleProjection | null>;
 }

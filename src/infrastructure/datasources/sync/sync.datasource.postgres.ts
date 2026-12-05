@@ -10,22 +10,22 @@ import {
 } from "../../../domain/datasources/sync/sync.datasource";
 import type { TransactionContext } from "../../../domain/datasources/system/transaction";
 import { PermissionProfileEntity } from "../../../domain/entities/auth/permission-profile.entity";
-import { UsuarioEntity } from "../../../domain/entities/auth/usuario.entity";
-import { ModuloEntity } from "../../../domain/entities/parking/modulo.entity";
-import { ProyectoEntity } from "../../../domain/entities/parking/proyecto.entity";
+import { UserEntity } from "../../../domain/entities/auth/user.entity";
+import { ModuleEntity } from "../../../domain/entities/parking/module.entity";
+import { ProjectEntity } from "../../../domain/entities/parking/project.entity";
 import { PensionEntity } from "../../../domain/entities/pension/pension.entity";
 import { PensionPassEntity } from "../../../domain/entities/pension/pension-pass.entity";
 import { CustomError } from "../../../domain/errors/custom.error";
 import { permissionProfileColumns, toPermissionProfileEntity } from "../auth/permission-profile.datasource.postgres";
-import { toUsuarioEntity, usuarioInclude, writeUsuario } from "../auth/usuario.prisma-mapper";
+import { toUserEntity, userInclude, writeUser } from "../auth/user.prisma-mapper";
 import {
-  MODULO_CLOUD_KEYS,
-  PROYECTO_KEYS,
-  proyectoInclude,
-  toModuloEntity,
-  toProyectoEntity,
-  writeModulo,
-  writeProyecto,
+  MODULE_CLOUD_KEYS,
+  PROJECT_KEYS,
+  projectInclude,
+  toModuleEntity,
+  toProjectEntity,
+  writeModule,
+  writeProject,
 } from "../parking/parking.prisma-mapper";
 import {
   pensionInclude,
@@ -96,19 +96,19 @@ const applyProjection = async <E extends { id: string }>(
   return results;
 };
 
-const proyectoSpec: ProjectionSpec<ProyectoEntity> = {
+const proyectoSpec: ProjectionSpec<ProjectEntity> = {
   kind: "proyecto",
-  parse: (item) => ProyectoEntity.fromObject(normalizeSnapshotItem(item)),
+  parse: (item) => ProjectEntity.fromObject(normalizeSnapshotItem(item)),
   findExisting: async (db, ids) =>
-    (await db.proyecto.findMany({ where: { id: { in: ids } }, include: proyectoInclude })).map(toProyectoEntity),
+    (await db.proyecto.findMany({ where: { id: { in: ids } }, include: projectInclude })).map(toProjectEntity),
   cloudView: (proyecto) => proyecto,
-  write: (db, { id, ...proyecto }, create) => writeProyecto(db, id, proyecto, { create, replace: PROYECTO_KEYS }),
+  write: (db, { id, ...proyecto }, create) => writeProject(db, id, proyecto, { create, replace: PROJECT_KEYS }),
 };
 
-const moduloSpec: ProjectionSpec<ModuloEntity> = {
+const moduloSpec: ProjectionSpec<ModuleEntity> = {
   kind: "modulo",
   // The cloud sends the configuration only; the device state stays as stored here.
-  parse: (item) => ModuloEntity.fromObject(item),
+  parse: (item) => ModuleEntity.fromObject(item),
   // Only the cloud fields are compared, loaded one query at a time: inside the sync
   // transaction an `include` of several relations runs them in parallel on its single
   // connection, which pg@9 will reject (#12).
@@ -117,7 +117,7 @@ const moduloSpec: ProjectionSpec<ModuloEntity> = {
     const submodulos = await db.submodulo.findMany({ where: { moduloId: { in: ids } }, orderBy: { position: "asc" } });
     const remoteSupports = await db.moduloRemoteSupport.findMany({ where: { moduloId: { in: ids } } });
     return rows.map((row) =>
-      toModuloEntity({
+      toModuleEntity({
         ...row,
         submodulos: submodulos.filter((submodulo) => submodulo.moduloId === row.id),
         remoteSupport: remoteSupports.find((support) => support.moduloId === row.id) ?? null,
@@ -128,9 +128,9 @@ const moduloSpec: ProjectionSpec<ModuloEntity> = {
       }),
     );
   },
-  cloudView: (modulo) => pick(modulo, MODULO_CLOUD_KEYS),
+  cloudView: (modulo) => pick(modulo, MODULE_CLOUD_KEYS),
   write: (db, modulo, create) =>
-    writeModulo(db, modulo.id, pick(modulo, MODULO_CLOUD_KEYS), { create, replace: MODULO_CLOUD_KEYS }),
+    writeModule(db, modulo.id, pick(modulo, MODULE_CLOUD_KEYS), { create, replace: MODULE_CLOUD_KEYS }),
 };
 
 const pensionSpec: ProjectionSpec<PensionEntity> = {
@@ -156,14 +156,14 @@ const pensionPassSpec: ProjectionSpec<PensionPassEntity> = {
   },
 };
 
-const usuarioSpec: ProjectionSpec<UsuarioEntity> = {
+const usuarioSpec: ProjectionSpec<UserEntity> = {
   kind: "usuario",
-  parse: (item) => UsuarioEntity.fromObject(item),
+  parse: (item) => UserEntity.fromObject(item),
   findExisting: async (db, ids) =>
-    (await db.usuario.findMany({ where: { id: { in: ids } }, include: usuarioInclude })).map(toUsuarioEntity),
+    (await db.usuario.findMany({ where: { id: { in: ids } }, include: userInclude })).map(toUserEntity),
   // The high score is local; everything else comes from the cloud.
   cloudView: ({ barrierBlasterHighScore: _local, ...usuario }) => usuario,
-  write: (db, usuario) => writeUsuario(db, usuario),
+  write: (db, usuario) => writeUser(db, usuario),
 };
 
 const permissionProfileSpec: ProjectionSpec<PermissionProfileEntity> = {

@@ -4,7 +4,7 @@ import { CashRegisterCountDatasource } from "../../../domain/datasources/cash-re
 import { CashRegisterCutDatasource } from "../../../domain/datasources/cash-register/cash-register-cut.datasource";
 import {
   CashRegisterModuleDatasource,
-  type CashRegisterModuloProjection,
+  type CashRegisterModuleProjection,
 } from "../../../domain/datasources/cash-register/cash-register-module.datasource";
 import { CashRegisterMovementDatasource } from "../../../domain/datasources/cash-register/cash-register-movement.datasource";
 import {
@@ -49,7 +49,7 @@ export class CashRegisterShiftPostgresDatasource implements CashRegisterShiftDat
     return row ? toShiftEntity(row) : null;
   }
 
-  async findOpenByModuloId(moduloId: string): Promise<CashRegisterShiftEntity | null> {
+  async findOpenByModuleId(moduloId: string): Promise<CashRegisterShiftEntity | null> {
     if (!isUuid(moduloId)) return null;
     const row = await db().cashRegisterShift.findFirst({ where: { moduloId, status: "open" }, orderBy: { openedAt: "desc" } });
     return row ? toShiftEntity(row) : null;
@@ -180,7 +180,7 @@ export class CashRegisterCutPostgresDatasource implements CashRegisterCutDatasou
 }
 
 export class CashRegisterModulePostgresDatasource implements CashRegisterModuleDatasource {
-  async findById(moduloId: string): Promise<CashRegisterModuloProjection | null> {
+  async findById(moduloId: string): Promise<CashRegisterModuleProjection | null> {
     if (!isUuid(moduloId)) return null;
     const modulo = await db().modulo.findUnique({
       where: { id: moduloId },

@@ -8,8 +8,8 @@ import { authDocs } from "../routes/auth/auth.openapi";
 import { localUserDocs } from "../routes/auth/local-user.openapi";
 import { installationDocs } from "../routes/installation/installation.openapi";
 import { deviceSetupDocs } from "../routes/device-setup/device-setup.openapi";
-import { proyectoDocs } from "../routes/parking/proyecto.openapi";
-import { moduloDocs } from "../routes/parking/modulo.openapi";
+import { projectDocs } from "../routes/parking/project.openapi";
+import { moduleDocs } from "../routes/parking/module.openapi";
 import { pensionDocs } from "../routes/pension/pension.openapi";
 import { pensionPassDocs } from "../routes/pension/pension-pass.openapi";
 import { ticketDocs } from "../routes/parking/ticket.openapi";
@@ -33,8 +33,8 @@ const MODULE_DOCS: ApiDocs[] = [
   localUserDocs,
   installationDocs,
   deviceSetupDocs,
-  proyectoDocs,
-  moduloDocs,
+  projectDocs,
+  moduleDocs,
   pensionDocs,
   pensionPassDocs,
   ticketDocs,

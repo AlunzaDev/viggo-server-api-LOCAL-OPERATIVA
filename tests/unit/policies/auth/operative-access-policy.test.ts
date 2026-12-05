@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { AUTH_ROLES, USER_APPS } from "../../../../src/domain/constants";
-import type { UsuarioEntity } from "../../../../src/domain/entities/auth/usuario.entity";
+import type { UserEntity } from "../../../../src/domain/entities/auth/user.entity";
 import { assertOperativePermissionProfile, ensureUserCanOperate, ensureWebOperativeApp, requireOperativePermissionAssignment } from "../../../../src/domain/policies/auth/operative-access-policy";
 
 const app = USER_APPS.OPERATIVE_WEB;
-const user: Pick<UsuarioEntity, "estado" | "emailValidated" | "allowedApps" | "rol"> = {
+const user: Pick<UserEntity, "estado" | "emailValidated" | "allowedApps" | "rol"> = {
   estado: true, emailValidated: true, allowedApps: [app], rol: AUTH_ROLES.ADMIN,
 };
 

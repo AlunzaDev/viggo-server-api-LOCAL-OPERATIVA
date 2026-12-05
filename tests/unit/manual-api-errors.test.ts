@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { InstallationIdentityService } from "../../src/application/services/installation/installation-identity.service";
 import type { InstallationLinkService } from "../../src/application/services/installation/installation-link.service";
-import type { ModuloService } from "../../src/application/services/parking/modulo.service";
+import type { ModuleService } from "../../src/application/services/parking/module.service";
 import type { LocalInstallationService } from "../../src/application/services/installation/local-installation.service";
 import type { HealthRepository } from "../../src/domain/repositories/system/health.repository";
 import { CustomError } from "../../src/domain/errors/custom.error";
@@ -13,7 +13,7 @@ import { validate } from "../../src/presentation/middlewares/validate.middleware
 import { rateLimitMiddleware } from "../../src/presentation/middlewares/rate-limit.middleware";
 import { requireSyncAuth } from "../../src/presentation/middlewares/sync-auth.middleware";
 import { InstallationController } from "../../src/presentation/routes/installation/installation.controller";
-import { ModuloController } from "../../src/presentation/routes/parking/modulo.controller";
+import { ModuleController } from "../../src/presentation/routes/parking/module.controller";
 import { HealthController } from "../../src/presentation/routes/health/health.controller";
 
 vi.mock("../../src/presentation/dependencies/repositories.dependencies", () => ({
@@ -113,7 +113,7 @@ describe("manual API error responses", () => {
   it("returns contractual 404 for unresolved remote support without losing resolution details", async () => {
     const resolution = { resolved: false, reason: "DEVICE_NOT_FOUND", targetIp: "192.0.2.1", candidates: [] };
     const resolveRemoteSupportDevice = vi.fn().mockResolvedValue(resolution);
-    const controller = new ModuloController({ resolveRemoteSupportDevice } as unknown as ModuloService);
+    const controller = new ModuleController({ resolveRemoteSupportDevice } as unknown as ModuleService);
     const result = response();
     await controller.resolveRemoteSupportDevice(request({ params: { id: "module" } }), result.res);
     expectError(result, 404, "Dispositivo de soporte remoto no encontrado", "NOT_FOUND", resolution);

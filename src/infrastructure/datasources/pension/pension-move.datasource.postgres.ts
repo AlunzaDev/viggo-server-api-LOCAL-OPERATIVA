@@ -70,7 +70,7 @@ export class PensionMovePostgresDatasource extends PensionMoveDatasource {
     return (await this.db.pensionMove.findMany({ where: { pensionPassId }, orderBy: order })).map(toPensionMoveEntity);
   }
 
-  async getByProyecto(proyectoId: string): Promise<PensionMoveEntity[]> {
+  async getByProject(proyectoId: string): Promise<PensionMoveEntity[]> {
     if (!isUuid(proyectoId)) return [];
     return (await this.db.pensionMove.findMany({ where: { proyectoId }, orderBy: order })).map(toPensionMoveEntity);
   }

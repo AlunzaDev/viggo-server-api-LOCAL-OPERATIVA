@@ -3,6 +3,7 @@
 Las reglas de negocio no dependen de Express ni de Prisma. Esta guía describe la organización del servidor operativo local, después de separar servicios, puertos y policies. Las excepciones se revisan y documentan antes de introducir nuevas dependencias.
 
 El contrato HTTP y el flujo para documentar endpoints se describen en [la guía OpenAPI](./guia-openapi.md).
+Para nombres de código, contratos y archivos, consulta [la convención de nombres](./convencion-nombres.md).
 
 ## Capas
 
@@ -83,7 +84,7 @@ No se amplía esta excepción a los plugins de JWT, bcrypt ni a otros archivos d
 ### Otras excepciones y particularidades existentes
 
 - `@alunzadev/viggo-contracts` se utiliza en domain y application para tipos, constantes y cálculos compartidos con ADMIN. El paquete común no se modifica aquí.
-- Application conserva `node:crypto` en `installation-identity.service.ts` (UUID y HMAC) y `ticket.service.ts` (folio), y `crypto` en `modulo-device-binding.helpers.ts` (token aleatorio). Son primitivas existentes de generación/identidad, no adaptadores JWT ni bcrypt. Su comportamiento y formato se conservan; no se usan desde policies.
+- Application conserva `node:crypto` en `installation-identity.service.ts` (UUID y HMAC) y `ticket.service.ts` (folio), y `crypto` en `module-device-binding.helpers.ts` (token aleatorio). Son primitivas existentes de generación/identidad, no adaptadores JWT ni bcrypt. Su comportamiento y formato se conservan; no se usan desde policies.
 - `src/app.ts` es el arranque del proceso: llama a los builders de schedulers, inicia el servidor, los temporizadores y el publisher compartido de heartbeat. `presentation/server.ts` administra la conexión de la base y su cierre porque ese es su propósito.
 - `InstallationIdentityService` se configura desde `InstallationServiceFactory`. `HeartbeatSnapshotPublisher.shared` conserva una única cola compartida; `buildModuloService` le entrega los consumidores y el arranque activa su temporizador. Los builders de logs operativos y cierre mensual conservan sus instancias compartidas.
 - Los controllers de salud y usuarios locales son lecturas simples sobre repositorios inyectados. No importan Prisma. `ParkingRateRoutes` conserva handlers HTTP que llaman al servicio construido por su builder; no se reestructura el enrutamiento en este cierre.

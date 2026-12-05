@@ -20,7 +20,7 @@ export class PensionPassController {
         : (
             await Promise.all(
               passes.map(async (pass) =>
-                allowed.includes(await this.service.getProyectoIdByPensionPassId(pass.id))
+                allowed.includes(await this.service.getProjectIdByPensionPassId(pass.id))
                   ? pass
                   : null,
               ),
@@ -35,7 +35,7 @@ export class PensionPassController {
   getPensionPassById = async (req: Request, res: Response) => {
     try {
       const id = String(req.params.id);
-      const projectId = await this.service.getProyectoIdByPensionPassId(id);
+      const projectId = await this.service.getProjectIdByPensionPassId(id);
       if (!canAccessProjectFromRequest(req, projectId)) {
         return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }
@@ -49,7 +49,7 @@ export class PensionPassController {
   getPensionPassesByPension = async (req: Request, res: Response) => {
     try {
       const pensionId = String(req.params.pensionId);
-      const projectId = await this.service.getProyectoIdByPensionId(pensionId);
+      const projectId = await this.service.getProjectIdByPensionId(pensionId);
       if (!canAccessProjectFromRequest(req, projectId)) {
         return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }
@@ -60,9 +60,9 @@ export class PensionPassController {
     }
   };
 
-  getPensionPassesByUsuario = async (req: Request, res: Response) => {
+  getPensionPassesByUser = async (req: Request, res: Response) => {
     try {
-      const passes = await this.service.getPensionPassesByUsuario(
+      const passes = await this.service.getPensionPassesByUser(
         String(req.params.usuarioId),
       );
       const visible = isSuperAdminRequest(req)
@@ -72,7 +72,7 @@ export class PensionPassController {
               passes.map(async (pass) =>
                 canAccessProjectFromRequest(
                   req,
-                  await this.service.getProyectoIdByPensionPassId(pass.id),
+                  await this.service.getProjectIdByPensionPassId(pass.id),
                 )
                   ? pass
                   : null,
@@ -89,7 +89,7 @@ export class PensionPassController {
     try {
       const usuarioId = (req as Request & { uid?: string }).uid;
       if (!usuarioId) return ErrorService.send(res, 401, "No autorizado", "UNAUTHORIZED");
-      const pensionPasses = await this.service.getPensionPassCardsByUsuario(usuarioId);
+      const pensionPasses = await this.service.getPensionPassCardsByUser(usuarioId);
       return res.status(200).json({ pensionPasses });
     } catch (error) {
       return ErrorService.handleApiError(error, res);
@@ -103,7 +103,7 @@ export class PensionPassController {
 
       if (!usuarioId) return ErrorService.send(res, 401, "No autorizado", "UNAUTHORIZED");
 
-      const projectId = await this.service.getProyectoIdByPensionPassId(pensionPassId);
+      const projectId = await this.service.getProjectIdByPensionPassId(pensionPassId);
       if (!canAccessProjectFromRequest(req, projectId)) {
         return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }
@@ -122,7 +122,7 @@ export class PensionPassController {
   getPensionMovesByPensionPass = async (req: Request, res: Response) => {
     try {
       const id = String(req.params.id);
-      const projectId = await this.service.getProyectoIdByPensionPassId(id);
+      const projectId = await this.service.getProjectIdByPensionPassId(id);
       if (!canAccessProjectFromRequest(req, projectId)) {
         return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }

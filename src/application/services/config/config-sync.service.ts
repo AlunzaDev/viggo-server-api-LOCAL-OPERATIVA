@@ -13,7 +13,7 @@ import { InstallationIdentityService } from "../installation/installation-identi
 import { LocalInstallationService } from "../installation/local-installation.service";
 import { SyncService } from "../sync/sync.service";
 import { USER_APPS } from "../../../domain/constants";
-import { parseModuloTipo } from "../../../domain/entities/parking/module-type.entity";
+import { parseModuleType } from "../../../domain/entities/parking/module-type.entity";
 
 type CloudResponse = Record<string, unknown>;
 type SyncStatus = ConfigSyncStatus;
@@ -276,9 +276,9 @@ export class ConfigSyncService {
   ): Promise<IntegrityResult> {
     const errors: IntegrityIssue[] = [];
     const warnings: IntegrityIssue[] = [];
-    const validSubmoduloTypes = new Set<string>(SUBMODULE_TYPES);
+    const validSubmoduleTypes = new Set<string>(SUBMODULE_TYPES);
 
-    const { proyectoExists, modulos, pensiones, pensionPasses, usuarios } =
+    const { projectExists, modulos, pensiones, pensionPasses, usuarios } =
       await this.configSync.getIntegritySnapshot(proyectoId, tx);
 
     const addIssue = (
@@ -293,7 +293,7 @@ export class ConfigSyncService {
       else warnings.push(issue);
     };
 
-    if (!proyectoExists) {
+    if (!projectExists) {
       addIssue(
         "error",
         "proyecto",
@@ -317,7 +317,7 @@ export class ConfigSyncService {
       const moduloId = modulo.id;
       const { tipo, identificador } = modulo;
 
-      if (!parseModuloTipo(tipo)) {
+      if (!parseModuleType(tipo)) {
         addIssue(
           "error",
           "modulos",
@@ -350,7 +350,7 @@ export class ConfigSyncService {
             submoduloId,
           );
         }
-        if (!validSubmoduloTypes.has(submoduloTipo)) {
+        if (!validSubmoduleTypes.has(submoduloTipo)) {
           addIssue(
             "error",
             "submodulos",
@@ -417,7 +417,7 @@ export class ConfigSyncService {
       errors,
       warnings,
       counts: {
-        proyecto: proyectoExists ? 1 : 0,
+        proyecto: projectExists ? 1 : 0,
         modulos: modulos.length,
         submodulos: modulos.reduce(
           (total, modulo) => total + modulo.submodulos.length,

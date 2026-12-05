@@ -6,11 +6,11 @@ import {
   type LocalUserSummary,
   type UserSyncMetadata,
 } from "../../../domain/datasources/auth/auth.datasource";
-import { UsuarioEntity } from "../../../domain/entities/auth/usuario.entity";
+import { UserEntity } from "../../../domain/entities/auth/user.entity";
 import { isUuid, toEpochMs } from "../postgres/prisma-errors";
-import { toUsuarioEntity, usuarioInclude, writeUsuario, type UsuarioLocalData } from "./usuario.prisma-mapper";
+import { toUserEntity, userInclude, writeUser, type UserLocalData } from "./user.prisma-mapper";
 
-const toLocalUserSummary = (user: UsuarioEntity): LocalUserSummary => ({
+const toLocalUserSummary = (user: UserEntity): LocalUserSummary => ({
   id: user.id,
   nombre: user.nombre,
   apellido: user.apellido,
@@ -29,31 +29,31 @@ export class AuthPostgresDatasource extends AuthDatasource {
   }
 
   // correo/telefono are not unique locally (the cloud owns them); the freshest copy wins.
-  async findByCorreo(correo: string): Promise<UsuarioEntity | null> {
+  async findByCorreo(correo: string): Promise<UserEntity | null> {
     const row = await this.db.usuario.findFirst({
       where: { correo: correo.trim().toLowerCase() },
-      include: usuarioInclude,
+      include: userInclude,
       orderBy: { updatedAt: "desc" },
     });
-    return row ? toUsuarioEntity(row) : null;
+    return row ? toUserEntity(row) : null;
   }
 
-  async findByTelefono(telefono: string): Promise<UsuarioEntity | null> {
+  async findByTelefono(telefono: string): Promise<UserEntity | null> {
     const row = await this.db.usuario.findFirst({
       where: { telefono },
-      include: usuarioInclude,
+      include: userInclude,
       orderBy: { updatedAt: "desc" },
     });
-    return row ? toUsuarioEntity(row) : null;
+    return row ? toUserEntity(row) : null;
   }
 
-  async findById(id: string): Promise<UsuarioEntity | null> {
+  async findById(id: string): Promise<UserEntity | null> {
     if (!isUuid(id)) return null;
-    const row = await this.db.usuario.findUnique({ where: { id }, include: usuarioInclude });
-    return row ? toUsuarioEntity(row) : null;
+    const row = await this.db.usuario.findUnique({ where: { id }, include: userInclude });
+    return row ? toUserEntity(row) : null;
   }
 
-  async updateBarrierBlasterHighScore(id: string, score: number): Promise<UsuarioEntity | null> {
+  async updateBarrierBlasterHighScore(id: string, score: number): Promise<UserEntity | null> {
     if (!isUuid(id)) return null;
     // Only raises the score (was $max).
     await this.db.usuario.updateMany({
@@ -63,13 +63,13 @@ export class AuthPostgresDatasource extends AuthDatasource {
     return this.findById(id);
   }
 
-  upsert(usuario: UsuarioEntity): Promise<UsuarioEntity> {
+  upsert(usuario: UserEntity): Promise<UserEntity> {
     return this.save(usuario, {
       barrierBlasterHighScore: usuario.barrierBlasterHighScore,
     });
   }
 
-  upsertFromAdministrativo(usuario: UsuarioEntity): Promise<UsuarioEntity> {
+  upsertFromAdministrativo(usuario: UserEntity): Promise<UserEntity> {
     const now = new Date();
     // The local high score is kept: the cloud does not know it.
     return this.save(usuario, {
@@ -105,7 +105,7 @@ export class AuthPostgresDatasource extends AuthDatasource {
     const [rows, total] = await Promise.all([
       this.db.usuario.findMany({
         where,
-        include: usuarioInclude,
+        include: userInclude,
         orderBy: [{ nombre: "asc" }, { apellido: "asc" }, { id: "asc" }],
         skip: (options.page - 1) * options.limit,
         take: options.limit,
@@ -113,7 +113,7 @@ export class AuthPostgresDatasource extends AuthDatasource {
       this.db.usuario.count({ where }),
     ]);
     return {
-      usuarios: rows.map((row) => toLocalUserSummary(toUsuarioEntity(row))),
+      usuarios: rows.map((row) => toLocalUserSummary(toUserEntity(row))),
       total,
       page: options.page,
       limit: options.limit,
@@ -126,11 +126,11 @@ export class AuthPostgresDatasource extends AuthDatasource {
   }
 
   /** Creates or replaces the user and its app permissions in one transaction. */
-  private async save(usuario: UsuarioEntity, localData: UsuarioLocalData): Promise<UsuarioEntity> {
+  private async save(usuario: UserEntity, localData: UserLocalData): Promise<UserEntity> {
     const row = await this.db.$transaction(async (tx) => {
-      await writeUsuario(tx, usuario, localData);
-      return tx.usuario.findUniqueOrThrow({ where: { id: usuario.id }, include: usuarioInclude });
+      await writeUser(tx, usuario, localData);
+      return tx.usuario.findUniqueOrThrow({ where: { id: usuario.id }, include: userInclude });
     });
-    return toUsuarioEntity(row);
+    return toUserEntity(row);
   }
 }

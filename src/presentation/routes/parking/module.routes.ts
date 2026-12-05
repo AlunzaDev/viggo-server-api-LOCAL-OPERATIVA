@@ -1,20 +1,20 @@
 import { Router } from "express";
 import { AUTH_ROLES } from "../../../domain/constants";
-import { buildModuloController } from "../../dependencies";
-import { ModuloListQuerySchema } from "../../../domain/dtos";
+import { buildModuleController } from "../../dependencies";
+import { ModuleListQuerySchema } from "../../../domain/dtos";
 import { AuthMiddleware, validate } from "../../middlewares";
 
-export class ModuloRoutes {
+export class ModuleRoutes {
   static get routes(): Router {
     const router = Router();
-    const controller = buildModuloController();
+    const controller = buildModuleController();
     const localAdmin = AuthMiddleware.requireRoles(
       AUTH_ROLES.ADMIN,
       AUTH_ROLES.SUPER,
     );
     const moduleAccess = AuthMiddleware.requireModules("modules");
 
-    router.get("/", AuthMiddleware.requireAuth, validate({ query: ModuloListQuerySchema }), controller.getModulos);
+    router.get("/", AuthMiddleware.requireAuth, validate({ query: ModuleListQuerySchema }), controller.getModules);
     router.get(
       "/pending-device-bindings",
       AuthMiddleware.requireAuth,
@@ -25,20 +25,20 @@ export class ModuloRoutes {
     router.get(
       "/proyecto/:proyectoId",
       AuthMiddleware.requireAuth,
-      validate({ query: ModuloListQuerySchema }),
-      controller.getModulosByProyecto,
+      validate({ query: ModuleListQuerySchema }),
+      controller.getModulesByProject,
     );
     router.get(
       "/identificador/:identificador",
       AuthMiddleware.requireAuth,
-      controller.getModuloByIdentificador,
+      controller.getModuleByIdentificador,
     );
     router.get(
       "/:id/submodulos",
       AuthMiddleware.requireAuth,
-      controller.getSubmodulos,
+      controller.getSubmodules,
     );
-    router.get("/:id", AuthMiddleware.requireAuth, controller.getModuloById);
+    router.get("/:id", AuthMiddleware.requireAuth, controller.getModuleById);
 
     router.patch(
       "/:id/device-binding/reset",

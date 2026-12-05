@@ -7,13 +7,13 @@ import {
 import type { TokenSigner } from "../../../domain/ports/auth/token-signer";
 import type { BarrierGateway } from "../../../domain/ports/parking/device-gateway";
 import { DEFAULT_TIME_ZONE } from "../../../domain/entities/parking/time-zone";
-import { ProyectoRepository } from "../../../domain/repositories/parking/proyecto.repository";
+import { ProjectRepository } from "../../../domain/repositories/parking/project.repository";
 import { PensionEntity } from "../../../domain/entities/pension/pension.entity";
 import { TransactionRunner, type TransactionContext } from "../../../domain/datasources/system/transaction";
 import type { PensionPassageTipo } from "../../../domain/entities/pension/pension-move.entity";
 import { PensionPassEntity } from "../../../domain/entities/pension/pension-pass.entity";
 import { CustomError } from "../../../domain/errors/custom.error";
-import { ModuloRepository } from "../../../domain/repositories/parking/modulo.repository";
+import { ModuleRepository } from "../../../domain/repositories/parking/module.repository";
 import { PensionMoveRepository } from "../../../domain/repositories/pension/pension-move.repository";
 import { PensionPassRepository } from "../../../domain/repositories/pension/pension-pass.repository";
 import { PensionRepository } from "../../../domain/repositories/pension/pension.repository";
@@ -26,11 +26,11 @@ export class PensionPassAccessService {
   constructor(
     private readonly pensionPassRepository: PensionPassRepository,
     private readonly pensionRepository: PensionRepository,
-    private readonly moduloRepository: ModuloRepository,
+    private readonly moduleRepository: ModuleRepository,
     private readonly pensionMoveRepository: PensionMoveRepository,
     private readonly responseMapper: PensionPassResponseMapper,
     private readonly transactions: TransactionRunner,
-    private readonly proyectoRepository: ProyectoRepository,
+    private readonly projectRepository: ProjectRepository,
     private readonly tokenSigner: TokenSigner,
     private readonly barriers: BarrierGateway,
   ) {}
@@ -47,12 +47,12 @@ export class PensionPassAccessService {
   ): Promise<PensionMoveResponse> {
     const pensionPass = await this.getValidPensionPass(pensionPassId, usuarioId);
     const pension = await this.getValidPension(pensionPass.pension);
-    const modulo = await this.getValidModulo(moduleToken, pension.proyecto);
+    const modulo = await this.getValidModule(moduleToken, pension.proyecto);
 
     const tipo = modulo.tipo as PensionPassageTipo;
     // Fast feedback; registerPassage checks again against the locked, current state.
     assertPensionPassage(pensionPass.inParking, tipo);
-    const proyecto = await this.proyectoRepository.findById(pension.proyecto);
+    const proyecto = await this.projectRepository.findById(pension.proyecto);
     validatePensionPassSchedule(pension, proyecto?.zonaHoraria ?? DEFAULT_TIME_ZONE, Date.now());
 
     // The passage is recorded only if the barrier opens; a second simultaneous read of
@@ -117,9 +117,9 @@ export class PensionPassAccessService {
     return pension;
   }
 
-  private async getValidModulo(moduleToken: string, proyectoId: string) {
-    const moduloId = await this.getModuloIdFromToken(moduleToken);
-    const modulo = await this.moduloRepository.findById(moduloId);
+  private async getValidModule(moduleToken: string, proyectoId: string) {
+    const moduloId = await this.getModuleIdFromToken(moduleToken);
+    const modulo = await this.moduleRepository.findById(moduloId);
 
     if (!modulo) {
       throw CustomError.badRequest("El modulo no existe");
@@ -138,7 +138,7 @@ export class PensionPassAccessService {
     return modulo;
   }
 
-  private async getModuloIdFromToken(moduleToken: string): Promise<string> {
+  private async getModuleIdFromToken(moduleToken: string): Promise<string> {
     const payload = await this.tokenSigner.validateToken(moduleToken);
 
     if (!payload || typeof payload !== "object") {

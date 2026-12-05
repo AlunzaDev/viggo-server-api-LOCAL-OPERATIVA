@@ -1,16 +1,16 @@
 import type { Prisma, UserApp } from "../../../generated/prisma/client";
-import { UsuarioEntity, type UserAppPermission } from "../../../domain/entities/auth/usuario.entity";
+import { UserEntity, type UserAppPermission } from "../../../domain/entities/auth/user.entity";
 import { isUuid, toEpochMs } from "../postgres/prisma-errors";
 import type { PrismaDb } from "../system/transaction-runner.postgres";
 
-export const usuarioInclude = {
+export const userInclude = {
   appPermissions: { select: { app: true, permissionProfileId: true } },
 } satisfies Prisma.UsuarioInclude;
 
-export type UsuarioRow = Prisma.UsuarioGetPayload<{ include: typeof usuarioInclude }>;
+export type UserRow = Prisma.UsuarioGetPayload<{ include: typeof userInclude }>;
 
-export const toUsuarioEntity = (row: UsuarioRow): UsuarioEntity =>
-  UsuarioEntity.fromObject({
+export const toUserEntity = (row: UserRow): UserEntity =>
+  UserEntity.fromObject({
     id: row.id,
     nombre: row.nombre,
     apellido: row.apellido,
@@ -31,7 +31,7 @@ export const toUsuarioEntity = (row: UsuarioRow): UsuarioEntity =>
   });
 
 /** Columns of the user that come from the cloud (local-only fields are left out). */
-export const toUsuarioCloudData = (usuario: UsuarioEntity) => ({
+export const toUserCloudData = (usuario: UserEntity) => ({
   nombre: usuario.nombre,
   apellido: usuario.apellido,
   correo: usuario.correo.trim().toLowerCase(),
@@ -58,17 +58,17 @@ export const toAppPermissionRows = (permissions: UserAppPermission[]) =>
       permissionProfileId: permission.permissionProfileId,
     }));
 
-export type UsuarioLocalData = Omit<Prisma.UsuarioUncheckedUpdateInput, "id" | "appPermissions">;
+export type UserLocalData = Omit<Prisma.UsuarioUncheckedUpdateInput, "id" | "appPermissions">;
 
 /**
  * Creates or replaces a user (cloud columns + app permissions) inside `db`, which should be
  * a transaction. `localData` adds columns this server owns (sync metadata, high score).
  */
-export const writeUsuario = async (db: PrismaDb, usuario: UsuarioEntity, localData: UsuarioLocalData = {}) => {
+export const writeUser = async (db: PrismaDb, usuario: UserEntity, localData: UserLocalData = {}) => {
   if (!isUuid(usuario.id)) {
     throw new Error(`Invalid user id "${usuario.id}": users come from ADMINISTRATIVO with UUID ids.`);
   }
-  const data = toUsuarioCloudData(usuario);
+  const data = toUserCloudData(usuario);
   const permissions = toAppPermissionRows(usuario.appPermissions);
 
   await db.usuario.upsert({

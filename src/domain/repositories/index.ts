@@ -1,5 +1,5 @@
-export * from "./parking/proyecto.repository";
-export * from "./parking/modulo.repository";
+export * from "./parking/project.repository";
+export * from "./parking/module.repository";
 export * from "./parking/ticket.repository";
 export * from "./pension/pension.repository";
 export * from "./pension/pension-pass.repository";

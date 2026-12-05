@@ -63,7 +63,7 @@ export class MobileCommandService {
     if (operation.type === "CREATE_TICKET") {
       const moduleToken = String(operation.payload.moduleToken ?? "").trim();
       if (!moduleToken) throw CustomError.badRequest("moduleToken es requerido");
-      const existing = await this.ticketService.getActiveTicketByUsuario(operation.userId);
+      const existing = await this.ticketService.getActiveTicketByUser(operation.userId);
       const ticket = existing ?? await this.ticketService.createTicketFromModuleToken(
         operation.userId,
         moduleToken,
@@ -78,7 +78,7 @@ export class MobileCommandService {
       if (ticket.usuario !== operation.userId || ticket.pagado) {
         throw CustomError.forbidden("El ticket no esta disponible para cobro");
       }
-      const quoted = await this.ticketService.getActiveTicketByUsuario(operation.userId);
+      const quoted = await this.ticketService.getActiveTicketByUser(operation.userId);
       if (!quoted || quoted.id !== ticket.id) throw CustomError.badRequest("Ticket inactivo");
       return { ticket: await this.ticketService.toLegacyTicketResponse(quoted), amount: quoted.monto };
     }

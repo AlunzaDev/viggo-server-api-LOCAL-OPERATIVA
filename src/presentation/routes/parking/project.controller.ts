@@ -5,13 +5,13 @@ import {
   isSuperAdminRequest,
 } from "../../middlewares";
 import { ErrorService } from "../../helpers/error.service";
-import { ProyectoService } from "../../../application/services/parking/proyecto.service";
+import { ProjectService } from "../../../application/services/parking/project.service";
 import {
   buildPaginatedResponse,
   paginateArray,
   parsePaginationDateQuery,
 } from "../../../application/services/shared/pagination-query";
-import type { ProyectoListQueryDto } from "../../../domain/dtos";
+import type { ProjectListQueryDto } from "../../../domain/dtos";
 
 const normalizeText = (value: string) =>
   value
@@ -20,16 +20,16 @@ const normalizeText = (value: string) =>
     .trim()
     .toLowerCase();
 
-export class ProyectoController {
-  constructor(private readonly proyectoService: ProyectoService) {}
+export class ProjectController {
+  constructor(private readonly projectService: ProjectService) {}
 
-  getProyectos = async (req: Request, res: Response) => {
+  getProjects = async (req: Request, res: Response) => {
     try {
-      const { estado, ciudad, search } = req.query as unknown as ProyectoListQueryDto;
+      const { estado, ciudad, search } = req.query as unknown as ProjectListQueryDto;
       const shouldPaginate =
         req.query.page !== undefined || req.query.limit !== undefined;
       const { page, limit } = parsePaginationDateQuery(req.query);
-      const proyectos = await this.proyectoService.getProyectos();
+      const proyectos = await this.projectService.getProjects();
       const allowed = getAllowedProjectIdsFromRequest(req);
       let visible = isSuperAdminRequest(req)
         ? proyectos
@@ -77,13 +77,13 @@ export class ProyectoController {
     }
   };
 
-  getProyectoById = async (req: Request, res: Response) => {
+  getProjectById = async (req: Request, res: Response) => {
     try {
       const id = String(req.params.id);
       if (!canAccessProjectFromRequest(req, id)) {
         return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }
-      const proyecto = await this.proyectoService.getProyectoById(id);
+      const proyecto = await this.projectService.getProjectById(id);
       return res.status(200).json({ proyecto });
     } catch (error) {
       return ErrorService.handleApiError(error, res);

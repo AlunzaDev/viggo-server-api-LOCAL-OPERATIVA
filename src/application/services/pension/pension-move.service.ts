@@ -1,6 +1,6 @@
 import { CustomError } from "../../../domain/errors/custom.error";
-import { ModuloRepository } from "../../../domain/repositories/parking/modulo.repository";
-import { ProyectoRepository } from "../../../domain/repositories/parking/proyecto.repository";
+import { ModuleRepository } from "../../../domain/repositories/parking/module.repository";
+import { ProjectRepository } from "../../../domain/repositories/parking/project.repository";
 import { PensionMoveEntity } from "../../../domain/entities/pension/pension-move.entity";
 import { PensionMoveRepository } from "../../../domain/repositories/pension/pension-move.repository";
 import { PensionPassRepository } from "../../../domain/repositories/pension/pension-pass.repository";
@@ -9,8 +9,8 @@ export class PensionMoveService {
   constructor(
     private readonly pensionMoveRepository: PensionMoveRepository,
     private readonly pensionPassRepository: PensionPassRepository,
-    private readonly proyectoRepository: ProyectoRepository,
-    private readonly moduloRepository: ModuloRepository,
+    private readonly projectRepository: ProjectRepository,
+    private readonly moduleRepository: ModuleRepository,
   ) {}
 
   async createPensionMove(
@@ -24,7 +24,7 @@ export class PensionMoveService {
       throw CustomError.badRequest("El pensionPass asociado no existe");
     }
 
-    const proyecto = await this.proyectoRepository.findById(
+    const proyecto = await this.projectRepository.findById(
       pensionMove.proyecto,
     );
 
@@ -32,7 +32,7 @@ export class PensionMoveService {
       throw CustomError.badRequest("El proyecto asociado no existe");
     }
 
-    const modulo = await this.moduloRepository.findById(pensionMove.modulo);
+    const modulo = await this.moduleRepository.findById(pensionMove.modulo);
 
     if (!modulo) {
       throw CustomError.badRequest("El modulo asociado no existe");
@@ -68,16 +68,16 @@ export class PensionMoveService {
     return this.pensionMoveRepository.getByPensionPass(pensionPassId);
   }
 
-  async getPensionMovesByProyecto(
+  async getPensionMovesByProject(
     proyectoId: string,
   ): Promise<PensionMoveEntity[]> {
-    const proyecto = await this.proyectoRepository.findById(proyectoId);
+    const proyecto = await this.projectRepository.findById(proyectoId);
 
     if (!proyecto) {
       throw CustomError.notFound("Proyecto no encontrado");
     }
 
-    return this.pensionMoveRepository.getByProyecto(proyectoId);
+    return this.pensionMoveRepository.getByProject(proyectoId);
   }
 
   async updatePensionMove(

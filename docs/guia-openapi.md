@@ -4,13 +4,13 @@ El contrato OpenAPI 3.1 de VIGGO OPERATIVO se genera en `src/presentation/openap
 
 ## 1. Definir y reutilizar esquemas Zod
 
-Define los esquemas de entrada en `src/domain/dtos/<modulo>/` y reutiliza los helpers de `shared/zod.ts`. Aplica `validate` en la ruta después de autenticación y permisos. Si el DTO usa `transform` o `preprocess`, publica además un esquema HTTP `*InputSchema` con `.meta({ id })` que describa la entrada previa a la transformación.
+Define los esquemas de entrada en `src/domain/dtos/<module>/` y reutiliza los helpers de `shared/zod.ts`. Aplica `validate` en la ruta después de autenticación y permisos. Si el DTO usa `transform` o `preprocess`, publica además un esquema HTTP `*InputSchema` con `.meta({ id })` que describa la entrada previa a la transformación.
 
 Los esquemas de salida deben usar `z.strictObject` y representar el JSON realmente serializado. Declara campos opcionales y nulos tal como salen, excluye secretos que no formen parte de la respuesta y no relajes un esquema para ocultar una diferencia. En reportes analíticos grandes se permiten registros para proyecciones anidadas variables, con una descripción que explique la decisión; la envoltura principal debe seguir siendo estricta.
 
 ## 2. Registrar la operación
 
-En `<modulo>.openapi.ts`, usa `defineRoute`, `ACCESS` y los helpers de `src/presentation/openapi/common.ts`. El acceso debe coincidir con el router:
+En `<module>.openapi.ts`, usa `defineRoute`, `ACCESS` y los helpers de `src/presentation/openapi/common.ts`. El acceso debe coincidir con el router:
 
 - `ACCESS.public`: sin autenticación.
 - `ACCESS.session`: sesión web mediante Bearer JWT o `x-token`.

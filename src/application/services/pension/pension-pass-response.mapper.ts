@@ -1,7 +1,7 @@
 import { PensionMoveEntity } from "../../../domain/entities/pension/pension-move.entity";
 import { PensionPassEntity } from "../../../domain/entities/pension/pension-pass.entity";
-import { ModuloRepository } from "../../../domain/repositories/parking/modulo.repository";
-import { ProyectoRepository } from "../../../domain/repositories/parking/proyecto.repository";
+import { ModuleRepository } from "../../../domain/repositories/parking/module.repository";
+import { ProjectRepository } from "../../../domain/repositories/parking/project.repository";
 import { PensionRepository } from "../../../domain/repositories/pension/pension.repository";
 
 export interface PensionPassCardResponse {
@@ -41,8 +41,8 @@ export interface PensionMoveResponse {
 export class PensionPassResponseMapper {
   constructor(
     private readonly pensionRepository: PensionRepository,
-    private readonly proyectoRepository: ProyectoRepository,
-    private readonly moduloRepository: ModuloRepository,
+    private readonly projectRepository: ProjectRepository,
+    private readonly moduleRepository: ModuleRepository,
   ) {}
 
   async toPensionPassCardResponse(
@@ -50,7 +50,7 @@ export class PensionPassResponseMapper {
   ): Promise<PensionPassCardResponse> {
     const pension = await this.pensionRepository.findById(pensionPass.pension);
     const proyecto = pension
-      ? await this.proyectoRepository.findById(pension.proyecto)
+      ? await this.projectRepository.findById(pension.proyecto)
       : null;
 
     return {
@@ -82,7 +82,7 @@ export class PensionPassResponseMapper {
   ): Promise<PensionMoveResponse> {
     const modulo = moduloNombre
       ? null
-      : await this.moduloRepository.findById(pensionMove.modulo);
+      : await this.moduleRepository.findById(pensionMove.modulo);
 
     return {
       uid: pensionMove.id,

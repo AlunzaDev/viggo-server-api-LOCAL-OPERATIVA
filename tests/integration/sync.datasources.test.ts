@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { PostgresDatabase } from "../../src/data/postgres";
 import { ConfigSyncPostgresDatasource } from "../../src/infrastructure/datasources/config/config-sync.datasource.postgres";
-import { ModuloPostgresDatasource } from "../../src/infrastructure/datasources/parking/modulo.datasource.postgres";
+import { ModulePostgresDatasource } from "../../src/infrastructure/datasources/parking/module.datasource.postgres";
 import { SyncPostgresDatasource } from "../../src/infrastructure/datasources/sync/sync.datasource.postgres";
 import { PostgresTransactionRunner } from "../../src/infrastructure/datasources/system/transaction-runner.postgres";
 import { ConfigSyncRepositoryImpl } from "../../src/infrastructure/repositories/config/config-sync.repository.impl";
@@ -16,7 +16,7 @@ import { SyncService } from "../../src/application/services/sync/sync.service";
 
 const sync = new SyncPostgresDatasource();
 const configSync = new ConfigSyncPostgresDatasource();
-const modulos = new ModuloPostgresDatasource();
+const modulos = new ModulePostgresDatasource();
 const db = () => PostgresDatabase.client;
 
 const validez = Array.from({ length: 7 }, (_, weekDay) => ({ weekDay, from: [0, 0], to: [23, 59] }));
@@ -224,7 +224,7 @@ describe("sync datasources (Postgres)", () => {
 
     await sync.applyConfigurationSnapshot(configuration(snapshot));
     const integrity = await configSync.getIntegritySnapshot(snapshot.proyectoId);
-    expect(integrity.proyectoExists).toBe(true);
+    expect(integrity.projectExists).toBe(true);
     expect(integrity.usuarios).toContainEqual({ id: cashier.id, operativeProfileId: snapshot.profileId });
     expect(await configSync.findExistingPermissionProfileIds([snapshot.profileId, "x"], "OPERATIVE_WEB")).toEqual([
       snapshot.profileId,

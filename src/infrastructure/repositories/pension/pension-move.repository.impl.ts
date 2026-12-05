@@ -25,8 +25,8 @@ export class PensionMoveRepositoryImpl implements PensionMoveRepository {
         return this.pensionMoveDatasource.getByPensionPass(pensionPassId);
     }
 
-    getByProyecto(proyectoId: string): Promise<PensionMoveEntity[]> {
-        return this.pensionMoveDatasource.getByProyecto(proyectoId);
+    getByProject(proyectoId: string): Promise<PensionMoveEntity[]> {
+        return this.pensionMoveDatasource.getByProject(proyectoId);
     }
 
     update(

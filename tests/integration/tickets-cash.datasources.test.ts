@@ -147,7 +147,7 @@ describe("tickets, cash payments and cash register (Postgres)", () => {
     const ticket = await quotedTicket();
     expect(ticket.horaSalida).toBe(-1);
     expect(ticket.monto).toBe(20);
-    expect((await tickets.getActiveByUsuario(ticket.usuario))?.id).toBe(ticket.id);
+    expect((await tickets.getActiveByUser(ticket.usuario))?.id).toBe(ticket.id);
 
     const second = { ...ticket, idBoleto: `B-${randomUUID()}` };
     await expect(tickets.create(second)).rejects.toBeInstanceOf(UniqueConstraintError);
@@ -155,7 +155,7 @@ describe("tickets, cash payments and cash register (Postgres)", () => {
 
     const exited = await tickets.update(ticket.id, { horaSalida: Date.now(), status: "COMPLETED" });
     expect(exited?.horaSalida).toBeGreaterThan(0);
-    expect(await tickets.getActiveByUsuario(ticket.usuario)).toBeNull();
+    expect(await tickets.getActiveByUser(ticket.usuario)).toBeNull();
   });
 
   it("pays a ticket in cash once, ignoring a repeated insertion", async () => {

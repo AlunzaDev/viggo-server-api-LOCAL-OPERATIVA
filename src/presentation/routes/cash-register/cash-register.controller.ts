@@ -35,10 +35,10 @@ export class CashRegisterController {
     }
   };
 
-  getActiveShiftByModulo = async (req: Request, res: Response) => {
+  getActiveShiftByModule = async (req: Request, res: Response) => {
     try {
       const moduloId = String(req.params.moduloId);
-      const detail = await this.cashRegisterService.getActiveShiftByModulo(
+      const detail = await this.cashRegisterService.getActiveShiftByModule(
         moduloId,
         this.buildActorContext(req),
       );

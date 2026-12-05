@@ -2,22 +2,22 @@ import { DEFAULT_TIME_ZONE } from "../../../domain/entities/parking/time-zone";
 import type {
   DeviceApprovalStatus,
   DeviceConnectionStatus,
-  ModuloTipo,
+  ModuloTipo as PrismaModuleType,
   Prisma,
   RemoteSupportProvider,
-  SubmoduloTipo,
+  SubmoduloTipo as PrismaSubmoduleType,
 } from "../../../generated/prisma/client";
 import {
-  ModuloEntity,
-  type ModuloDeviceBinding,
-  type ModuloDeviceBindingRequest,
-  type ModuloDeviceConnectionAudit,
-  type ModuloDeviceRuntime,
-  type ModuloRemoteSupport,
-  type ModuloSubmodulo,
-  type ModuloUpdateValues,
-} from "../../../domain/entities/parking/modulo.entity";
-import { ProyectoEntity, type ProyectoRemoteSupport } from "../../../domain/entities/parking/proyecto.entity";
+  ModuleEntity,
+  type ModuleDeviceBinding,
+  type ModuleDeviceBindingRequest,
+  type ModuleDeviceConnectionAudit,
+  type ModuleDeviceRuntime,
+  type ModuleRemoteSupport,
+  type ModuleSubmodule,
+  type ModuleUpdateValues,
+} from "../../../domain/entities/parking/module.entity";
+import { ProjectEntity, type ProjectRemoteSupport } from "../../../domain/entities/parking/project.entity";
 import type { PrismaDb } from "../system/transaction-runner.postgres";
 
 /**
@@ -35,11 +35,11 @@ const presentIn = <K extends string>(values: object, mode: WriteMode<K>) => (key
 
 // ───────────────────────────── Proyecto ─────────────────────────────
 
-export const proyectoInclude = { remoteSupport: true } satisfies Prisma.ProyectoInclude;
-export type ProyectoRow = Prisma.ProyectoGetPayload<{ include: typeof proyectoInclude }>;
+export const projectInclude = { remoteSupport: true } satisfies Prisma.ProyectoInclude;
+export type ProjectRow = Prisma.ProyectoGetPayload<{ include: typeof projectInclude }>;
 
-export const toProyectoEntity = (row: ProyectoRow): ProyectoEntity =>
-  ProyectoEntity.fromObject({
+export const toProjectEntity = (row: ProjectRow): ProjectEntity =>
+  ProjectEntity.fromObject({
     id: row.id,
     nombre: row.nombre,
     coordinates: row.coordinates,
@@ -58,16 +58,16 @@ export const toProyectoEntity = (row: ProyectoRow): ProyectoEntity =>
     estado: row.estado,
   });
 
-export type ProyectoValues = Partial<Omit<ProyectoEntity, "id">>;
-export type ProyectoKey = keyof ProyectoValues;
+export type ProjectValues = Partial<Omit<ProjectEntity, "id">>;
+export type ProjectKey = keyof ProjectValues;
 
 /** Every key of a project, for writes that store the whole record. */
-export const PROYECTO_KEYS: readonly ProyectoKey[] = [
+export const PROJECT_KEYS: readonly ProjectKey[] = [
   "nombre", "coordinates", "ciudad", "direccion", "identificador", "codigoProyecto", "serverIp",
   "serverMac", "localApiBaseUrl", "remoteSupport", "img", "descripcion", "zonaHoraria", "capacidad", "estado",
 ];
 
-const proyectoColumns = (proyecto: ProyectoValues, has: (key: ProyectoKey) => boolean) => {
+const projectColumns = (proyecto: ProjectValues, has: (key: ProjectKey) => boolean) => {
   const data: Prisma.ProyectoUncheckedUpdateInput = {};
   if (has("nombre")) data.nombre = proyecto.nombre;
   if (has("coordinates")) data.coordinates = proyecto.coordinates as Prisma.InputJsonValue;
@@ -86,7 +86,7 @@ const proyectoColumns = (proyecto: ProyectoValues, has: (key: ProyectoKey) => bo
   return data;
 };
 
-const proyectoRemoteSupportColumns = (support: ProyectoRemoteSupport) => ({
+const projectRemoteSupportColumns = (support: ProjectRemoteSupport) => ({
   provider: support.provider as RemoteSupportProvider,
   enabled: support.enabled,
   baseUrl: support.baseUrl ?? "",
@@ -94,14 +94,14 @@ const proyectoRemoteSupportColumns = (support: ProyectoRemoteSupport) => ({
 });
 
 /** Creates or updates a project and its remote support (null removes it). */
-export const writeProyecto = async (
+export const writeProject = async (
   db: PrismaDb,
   id: string,
-  proyecto: ProyectoValues,
-  mode: WriteMode<ProyectoKey>,
+  proyecto: ProjectValues,
+  mode: WriteMode<ProjectKey>,
 ) => {
   const has = presentIn(proyecto, mode);
-  const data = proyectoColumns(proyecto, has);
+  const data = projectColumns(proyecto, has);
   if (mode.create) {
     await db.proyecto.create({ data: { id, ...data } as Prisma.ProyectoUncheckedCreateInput });
   } else if (Object.keys(data).length > 0) {
@@ -110,7 +110,7 @@ export const writeProyecto = async (
 
   if (has("remoteSupport")) {
     if (proyecto.remoteSupport) {
-      const columns = proyectoRemoteSupportColumns(proyecto.remoteSupport);
+      const columns = projectRemoteSupportColumns(proyecto.remoteSupport);
       await db.proyectoRemoteSupport.upsert({
         where: { proyectoId: id },
         create: { proyectoId: id, ...columns, updatedAt: new Date() },
@@ -124,7 +124,7 @@ export const writeProyecto = async (
 
 // ───────────────────────────── Modulo ─────────────────────────────
 
-export const moduloInclude = {
+export const moduleInclude = {
   submodulos: { orderBy: { position: "asc" } },
   remoteSupport: true,
   deviceBinding: true,
@@ -132,7 +132,7 @@ export const moduloInclude = {
   connectionAudit: true,
   deviceRuntime: true,
 } satisfies Prisma.ModuloInclude;
-export type ModuloRow = Prisma.ModuloGetPayload<{ include: typeof moduloInclude }>;
+export type ModuleRow = Prisma.ModuloGetPayload<{ include: typeof moduleInclude }>;
 
 const toCoordinates = (longitude: number | null, latitude: number | null) =>
   longitude !== null && latitude !== null ? [longitude, latitude] : undefined;
@@ -141,8 +141,8 @@ const toCoordinates = (longitude: number | null, latitude: number | null) =>
 const fromCoordinates = (coordinates: [number, number] | undefined) =>
   coordinates ? { longitude: coordinates[0], latitude: coordinates[1] } : { longitude: null, latitude: null };
 
-export const toModuloEntity = (row: ModuloRow): ModuloEntity =>
-  ModuloEntity.fromObject({
+export const toModuleEntity = (row: ModuleRow): ModuleEntity =>
+  ModuleEntity.fromObject({
     id: row.id,
     nombre: row.nombre,
     proyecto: row.proyectoId,
@@ -166,25 +166,25 @@ export const toModuloEntity = (row: ModuloRow): ModuloEntity =>
     deviceRuntime: row.deviceRuntime,
   });
 
-export type ModuloKey = keyof ModuloUpdateValues;
+export type ModuleKey = keyof ModuleUpdateValues;
 
 /** Module keys owned by ADMINISTRATIVO (the device state is local). */
-export const MODULO_CLOUD_KEYS: readonly ModuloKey[] = [
+export const MODULE_CLOUD_KEYS: readonly ModuleKey[] = [
   "nombre", "proyecto", "tipo", "estado", "identificador", "ip", "mac", "ubicacion", "coordinates",
   "descripcion", "remoteSupport", "submodulos",
 ];
 
 /** Every key of a module, for writes that store the whole record. */
-export const MODULO_KEYS: readonly ModuloKey[] = [
-  ...MODULO_CLOUD_KEYS,
+export const MODULE_KEYS: readonly ModuleKey[] = [
+  ...MODULE_CLOUD_KEYS,
   "deviceBinding", "deviceBindingRequests", "deviceConnectionAudit", "deviceRuntime",
 ];
 
-const moduloColumns = (modulo: ModuloUpdateValues, has: (key: ModuloKey) => boolean) => {
+const moduleColumns = (modulo: ModuleUpdateValues, has: (key: ModuleKey) => boolean) => {
   const data: Prisma.ModuloUncheckedUpdateInput = {};
   if (has("nombre")) data.nombre = modulo.nombre;
   if (has("proyecto")) data.proyectoId = modulo.proyecto;
-  if (has("tipo")) data.tipo = modulo.tipo as ModuloTipo;
+  if (has("tipo")) data.tipo = modulo.tipo as PrismaModuleType;
   if (has("estado")) data.estado = modulo.estado;
   if (has("identificador")) data.identificador = modulo.identificador;
   if (has("ip")) data.ip = modulo.ip ?? "";
@@ -195,12 +195,12 @@ const moduloColumns = (modulo: ModuloUpdateValues, has: (key: ModuloKey) => bool
   return data;
 };
 
-const submoduloRows = (submodulos: ModuloSubmodulo[]) =>
+const submoduleRows = (submodulos: ModuleSubmodule[]) =>
   submodulos.map((submodulo, position) => ({
     submoduloId: submodulo.submoduloId,
     position,
     nombre: submodulo.nombre,
-    tipo: submodulo.tipo as SubmoduloTipo,
+    tipo: submodulo.tipo as PrismaSubmoduleType,
     identificador: submodulo.identificador ?? "",
     ip: submodulo.ip ?? "",
     mac: submodulo.mac ?? "",
@@ -210,7 +210,7 @@ const submoduloRows = (submodulos: ModuloSubmodulo[]) =>
     estado: submodulo.estado,
   }));
 
-const remoteSupportColumns = (support: ModuloRemoteSupport) => ({
+const remoteSupportColumns = (support: ModuleRemoteSupport) => ({
   provider: support.provider as RemoteSupportProvider,
   enabled: support.enabled,
   deviceName: support.deviceName ?? "",
@@ -224,7 +224,7 @@ const remoteSupportColumns = (support: ModuloRemoteSupport) => ({
   updatedAt: support.updatedAt ?? null,
 });
 
-const bindingColumns = (binding: ModuloDeviceBinding) => ({
+const bindingColumns = (binding: ModuleDeviceBinding) => ({
   fingerprint: binding.fingerprint,
   cpuSerial: binding.cpuSerial ?? "",
   machineId: binding.machineId ?? "",
@@ -235,7 +235,7 @@ const bindingColumns = (binding: ModuloDeviceBinding) => ({
   lastSeenAt: binding.lastSeenAt,
 });
 
-const bindingRequestRow = (request: ModuloDeviceBindingRequest) => ({
+const bindingRequestRow = (request: ModuleDeviceBindingRequest) => ({
   fingerprint: request.fingerprint,
   cpuSerial: request.cpuSerial ?? "",
   machineId: request.machineId ?? "",
@@ -248,7 +248,7 @@ const bindingRequestRow = (request: ModuloDeviceBindingRequest) => ({
   notes: request.notes ?? "",
 });
 
-const connectionAuditColumns = (audit: ModuloDeviceConnectionAudit) => ({
+const connectionAuditColumns = (audit: ModuleDeviceConnectionAudit) => ({
   fingerprint: audit.fingerprint ?? "",
   cpuSerial: audit.cpuSerial ?? "",
   machineId: audit.machineId ?? "",
@@ -261,7 +261,7 @@ const connectionAuditColumns = (audit: ModuloDeviceConnectionAudit) => ({
   attemptedAt: audit.attemptedAt,
 });
 
-const runtimeColumns = (runtime: ModuloDeviceRuntime) => ({
+const runtimeColumns = (runtime: ModuleDeviceRuntime) => ({
   fingerprint: runtime.fingerprint ?? "",
   socketId: runtime.socketId ?? "",
   ipAddress: runtime.ipAddress ?? "",
@@ -286,15 +286,15 @@ const writeOneToOne = async <T>(
  * Creates or updates a module. Lists (sub-modules, binding requests) replace the stored
  * ones, like the Mongo array fields did; a null 1:1 value (binding, runtime...) removes it.
  */
-export const writeModulo = async (
+export const writeModule = async (
   db: PrismaDb,
   id: string,
-  modulo: ModuloUpdateValues,
-  mode: WriteMode<ModuloKey>,
+  modulo: ModuleUpdateValues,
+  mode: WriteMode<ModuleKey>,
 ) => {
   const has = presentIn(modulo, mode);
   const where = { moduloId: id };
-  const data = moduloColumns(modulo, has);
+  const data = moduleColumns(modulo, has);
   if (mode.create) {
     await db.modulo.create({ data: { id, ...data } as Prisma.ModuloUncheckedCreateInput });
   } else if (Object.keys(data).length > 0) {
@@ -303,7 +303,7 @@ export const writeModulo = async (
 
   if (has("submodulos")) {
     await db.submodulo.deleteMany({ where });
-    const rows = submoduloRows(modulo.submodulos ?? []);
+    const rows = submoduleRows(modulo.submodulos ?? []);
     if (rows.length) await db.submodulo.createMany({ data: rows.map((row) => ({ moduloId: id, ...row })) });
   }
   if (has("remoteSupport")) {

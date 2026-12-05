@@ -5,8 +5,8 @@ import { AuthRoutes } from "./auth/auth.routes";
 import { LocalUserRoutes } from "./auth/local-user.routes";
 import { CashRegisterRoutes } from "./cash-register/cash-register.routes";
 import { ConfigRoutes } from "./config/config.routes";
-import { ModuloRoutes } from "./parking/modulo.routes";
-import { ProyectoRoutes } from "./parking/proyecto.routes";
+import { ModuleRoutes } from "./parking/module.routes";
+import { ProjectRoutes } from "./parking/project.routes";
 import { TicketRoutes } from "./parking/ticket.routes";
 import { CashTicketPaymentRoutes } from "./payments/cash-ticket-payment.routes";
 import { InstallationRoutes } from "./installation/installation.routes";
@@ -48,8 +48,8 @@ export class AppRoutes {
     router.use("/api/device-setup", requireLocalProject, DeviceSetupRoutes.routes);
 
     // Proyecciones administrativas de solo lectura + runtime local de dispositivos.
-    router.use("/api/proyectos", requireLocalProject, ProyectoRoutes.routes);
-    router.use("/api/modulos", requireLocalProject, ModuloRoutes.routes);
+    router.use("/api/proyectos", requireLocalProject, ProjectRoutes.routes);
+    router.use("/api/modulos", requireLocalProject, ModuleRoutes.routes);
     router.use("/api/pensiones", requireLocalProject, PensionRoutes.routes);
     router.use("/api/pension-pass", requireLocalProject, PensionPassRoutes.routes);
 

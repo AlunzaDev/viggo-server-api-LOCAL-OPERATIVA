@@ -1,7 +1,7 @@
 import { randomBytes, createCipheriv } from "node:crypto";
 import { envs } from "../../config";
-import { ModuloRepository } from "../../domain/repositories/parking/modulo.repository";
-import { ProyectoRepository } from "../../domain/repositories/parking/proyecto.repository";
+import { ModuleRepository } from "../../domain/repositories/parking/module.repository";
+import { ProjectRepository } from "../../domain/repositories/parking/project.repository";
 
 type MeshCentralViewMode = 10 | 11 | 12;
 
@@ -38,8 +38,8 @@ const normalizeViewMode = (value: unknown): MeshCentralViewMode => {
 
 export class MeshCentralSessionUrlService {
   constructor(
-    private readonly moduloRepository: ModuloRepository,
-    private readonly proyectoRepository: ProyectoRepository,
+    private readonly moduleRepository: ModuleRepository,
+    private readonly projectRepository: ProjectRepository,
   ) {}
 
   async createModuleSessionUrl(moduleId: string, viewModeInput: unknown = 10) {
@@ -50,12 +50,12 @@ export class MeshCentralSessionUrlService {
       throw new Error("MESHCENTRAL_LOGIN_USER no esta configurado");
     }
 
-    const modulo = await this.moduloRepository.findById(moduleId);
+    const modulo = await this.moduleRepository.findById(moduleId);
     if (!modulo) {
       throw new Error("Modulo no encontrado");
     }
 
-    const proyecto = await this.proyectoRepository.findById(modulo.proyecto);
+    const proyecto = await this.projectRepository.findById(modulo.proyecto);
     const projectSupport = proyecto?.remoteSupport ?? null;
     const moduleSupport = modulo.remoteSupport ?? null;
     const provider = moduleSupport?.provider || projectSupport?.provider || "MESHCENTRAL";
@@ -104,7 +104,7 @@ export class MeshCentralSessionUrlService {
       throw new Error("MESHCENTRAL_LOGIN_USER no esta configurado");
     }
 
-    const proyecto = await this.proyectoRepository.findById(projectId);
+    const proyecto = await this.projectRepository.findById(projectId);
     if (!proyecto) {
       throw new Error("Proyecto no encontrado");
     }

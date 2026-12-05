@@ -16,11 +16,11 @@ const toNumber = (value: bigint | null) => (value === null ? null : Number(value
 export class ConfigSyncPostgresDatasource implements ConfigSyncDatasource {
   async getIntegritySnapshot(proyectoId: string, tx?: TransactionContext): Promise<ConfigIntegritySnapshot> {
     const db = prismaDb(tx);
-    const empty: ConfigIntegritySnapshot = { proyectoExists: false, modulos: [], pensiones: [], pensionPasses: [], usuarios: [] };
+    const empty: ConfigIntegritySnapshot = { projectExists: false, modulos: [], pensiones: [], pensionPasses: [], usuarios: [] };
     if (!isUuid(proyectoId)) return empty;
 
     // Sequential: a transaction client runs one query at a time.
-    const proyectoExists = (await db.proyecto.count({ where: { id: proyectoId } })) > 0;
+    const projectExists = (await db.proyecto.count({ where: { id: proyectoId } })) > 0;
     const modulos = await db.modulo.findMany({
       where: { proyectoId },
       select: { id: true, tipo: true, identificador: true, submodulos: { orderBy: { position: "asc" } } },
@@ -44,7 +44,7 @@ export class ConfigSyncPostgresDatasource implements ConfigSyncDatasource {
     });
 
     return {
-      proyectoExists,
+      projectExists,
       modulos: modulos.map((modulo) => ({
         id: modulo.id,
         tipo: modulo.tipo,

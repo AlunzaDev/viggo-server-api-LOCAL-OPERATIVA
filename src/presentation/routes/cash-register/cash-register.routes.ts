@@ -23,7 +23,7 @@ export class CashRegisterRoutes {
       "/shifts/active/:moduloId",
       AuthMiddleware.requireAuth,
       moduleAccess,
-      controller.getActiveShiftByModulo,
+      controller.getActiveShiftByModule,
     );
 
     router.get(

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  CreatePensionMoveSchema, CreateTicketSchema, LoginCorreoSchema, ModuloListQuerySchema,
+  CreatePensionMoveSchema, CreateTicketSchema, LoginCorreoSchema, ModuleListQuerySchema,
   UpdateBarrierBlasterHighScoreSchema, UpdatePensionMoveSchema, UpdateTicketSchema,
 } from "../../src/domain/dtos";
 
@@ -38,8 +38,8 @@ describe("esquemas zod de entrada", () => {
   });
 
   it("filtra módulos por tipo y estado conservando la paginación", () => {
-    expect(ModuloListQuerySchema.parse({ tipos: "entrada", estado: "true", page: "2" })).toMatchObject({ tipos: ["ENTRADA"], estado: true, page: "2" });
-    expect(firstMessage(ModuloListQuerySchema.safeParse({ tipo: "x" }))).toBe("'tipo' no es valido");
-    expect(firstMessage(ModuloListQuerySchema.safeParse({ estado: "quizas" }))).toBe("'estado' debe ser boolean");
+    expect(ModuleListQuerySchema.parse({ tipos: "entrada", estado: "true", page: "2" })).toMatchObject({ tipos: ["ENTRADA"], estado: true, page: "2" });
+    expect(firstMessage(ModuleListQuerySchema.safeParse({ tipo: "x" }))).toBe("'tipo' no es valido");
+    expect(firstMessage(ModuleListQuerySchema.safeParse({ estado: "quizas" }))).toBe("'estado' debe ser boolean");
   });
 });

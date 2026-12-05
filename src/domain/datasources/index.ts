@@ -1,5 +1,5 @@
-export * from "./parking/proyecto.datasource";
-export * from "./parking/modulo.datasource";
+export * from "./parking/project.datasource";
+export * from "./parking/module.datasource";
 export * from "./parking/ticket.datasource";
 export * from "./pension/pension.datasource";
 export * from "./pension/pension-pass.datasource";

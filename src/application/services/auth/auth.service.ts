@@ -14,7 +14,7 @@ import {
   type WebOperativeApp,
 } from "../../../domain/constants";
 
-import { UsuarioEntity } from "../../../domain/entities/auth/usuario.entity";
+import { UserEntity } from "../../../domain/entities/auth/user.entity";
 import { PermissionProfileEntity } from "../../../domain/entities/auth/permission-profile.entity";
 import { CustomError } from "../../../domain/errors/custom.error";
 
@@ -37,7 +37,7 @@ type ResolvedApplicationPermissions = {
   modules: UserModuleAccess[];
 };
 
-type AuthSessionUser = Omit<UsuarioEntity, "password"> &
+type AuthSessionUser = Omit<UserEntity, "password"> &
   ResolvedApplicationPermissions;
 
 type AuthSession = {
@@ -132,7 +132,7 @@ export class AuthService {
   }
 
   private async login(
-    usuario: UsuarioEntity | null,
+    usuario: UserEntity | null,
     password: string,
     app: WebOperativeApp,
     remoteLogin: RemoteLoginConfig,
@@ -140,14 +140,14 @@ export class AuthService {
     ensureWebOperativeApp(app);
 
     try {
-      const remoteUsuario = await this.loginAgainstAdministrativo(remoteLogin);
+      const remoteUser = await this.loginAgainstAdministrativo(remoteLogin);
 
-      ensureUserCanOperate(remoteUsuario, app);
+      ensureUserCanOperate(remoteUser, app);
 
-      const cachedUsuario =
-        await this.authRepository.upsertFromAdministrativo(remoteUsuario);
+      const cachedUser =
+        await this.authRepository.upsertFromAdministrativo(remoteUser);
 
-      return this.issueSession(cachedUsuario, app);
+      return this.issueSession(cachedUser, app);
     } catch (error: unknown) {
       console.warn(
         "[OPERATIVO auth] Remote login against ADMINISTRATIVO failed:",
@@ -190,7 +190,7 @@ export class AuthService {
   }
 
   private async resolveApplicationPermissions(
-    usuario: UsuarioEntity,
+    usuario: UserEntity,
     app: WebOperativeApp,
   ): Promise<ResolvedApplicationPermissions> {
     const assignment = requireOperativePermissionAssignment(usuario.appPermissions, app);
@@ -209,7 +209,7 @@ export class AuthService {
   }
 
   private async issueSession(
-    usuario: UsuarioEntity,
+    usuario: UserEntity,
     app: WebOperativeApp,
   ): Promise<AuthSession> {
     const resolvedPermissions = await this.resolveApplicationPermissions(
@@ -242,7 +242,7 @@ export class AuthService {
   }
 
   private async ensureOfflineLoginAllowed(
-    usuario: UsuarioEntity,
+    usuario: UserEntity,
   ): Promise<void> {
     const metadata = await this.authRepository.getSyncMetadataById(usuario.id);
 
@@ -270,7 +270,7 @@ export class AuthService {
     endpoint,
     credentials,
     syncEndpoint,
-  }: RemoteLoginConfig): Promise<UsuarioEntity> {
+  }: RemoteLoginConfig): Promise<UserEntity> {
     const baseUrl = envs.ADMINISTRATIVO_API_URL.replace(/\/+$/, "");
 
     console.log("[OPERATIVO auth] Attempting remote login:", {
@@ -462,6 +462,6 @@ export class AuthService {
 
     await this.permissionProfileRepository.upsert(permissionProfile);
 
-    return UsuarioEntity.fromObject(data.user);
+    return UserEntity.fromObject(data.user);
   }
 }

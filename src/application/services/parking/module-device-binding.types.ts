@@ -1,7 +1,7 @@
 import {
-  ModuloDeviceConnectionAuditStatus,
-  ModuloDeviceRuntimeConnectionStatus,
-} from "../../../domain/entities/parking/modulo.entity";
+  ModuleDeviceConnectionAuditStatus,
+  ModuleDeviceRuntimeConnectionStatus,
+} from "../../../domain/entities/parking/module.entity";
 
 export interface DeviceRegistrationPayload {
   fingerprint: string;
@@ -27,7 +27,7 @@ export interface DeviceConnectionAuditPayload {
   ipAddress?: string;
   locationLabel?: string;
   socketId?: string;
-  status: ModuloDeviceConnectionAuditStatus;
+  status: ModuleDeviceConnectionAuditStatus;
   reason?: string;
 }
 
@@ -36,7 +36,7 @@ export interface DeviceRuntimePayload {
   socketId?: string;
   ipAddress?: string;
   locationLabel?: string;
-  connectionStatus: ModuloDeviceRuntimeConnectionStatus;
+  connectionStatus: ModuleDeviceRuntimeConnectionStatus;
   isConnected: boolean;
   isAuthorized: boolean;
   connectedAt?: Date;
@@ -45,4 +45,4 @@ export interface DeviceRuntimePayload {
   message?: string;
 }
 
-export type { ModuloFilters } from "../../../domain/datasources/parking/modulo.datasource";
+export type { ModuleFilters } from "../../../domain/datasources/parking/module.datasource";

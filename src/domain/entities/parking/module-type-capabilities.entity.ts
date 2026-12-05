@@ -3,17 +3,15 @@ import {
     MODULE_TYPES,
     type ModuleTypeCapabilities,
 } from "@alunzadev/viggo-contracts";
-import type { ModuloTipo } from "./module-type.entity";
+import type { ModuleType } from "./module-type.entity";
 
-export type ModuloTypeCapabilities = ModuleTypeCapabilities;
+export { MODULE_TYPE_CAPABILITIES, type ModuleTypeCapabilities };
 
-export const MODULO_TYPE_CAPABILITIES = MODULE_TYPE_CAPABILITIES;
+export const getModuleTypeCapabilities = (
+    tipo: ModuleType,
+): ModuleTypeCapabilities => MODULE_TYPE_CAPABILITIES[tipo];
 
-export const getModuloTypeCapabilities = (
-    tipo: ModuloTipo,
-): ModuloTypeCapabilities => MODULO_TYPE_CAPABILITIES[tipo];
-
-export const getModuloTypesRequiringDeviceBinding = (): ModuloTipo[] =>
+export const getModuleTypesRequiringDeviceBinding = (): ModuleType[] =>
     MODULE_TYPES.filter(
-        (tipo) => MODULO_TYPE_CAPABILITIES[tipo].requiresDeviceBinding,
+        (tipo) => MODULE_TYPE_CAPABILITIES[tipo].requiresDeviceBinding,
     );

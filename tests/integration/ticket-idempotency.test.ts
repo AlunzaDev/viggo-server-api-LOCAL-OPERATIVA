@@ -13,11 +13,11 @@ vi.mock("../../src/presentation/dependencies/operational-logs.dependencies", () 
 
 import { JwtPlugin } from "../../src/config/plugins/jwt.plugin";
 import { PostgresDatabase } from "../../src/data/postgres";
-import { ModuloPostgresDatasource } from "../../src/infrastructure/datasources/parking/modulo.datasource.postgres";
-import { ProyectoPostgresDatasource } from "../../src/infrastructure/datasources/parking/proyecto.datasource.postgres";
+import { ModulePostgresDatasource } from "../../src/infrastructure/datasources/parking/module.datasource.postgres";
+import { ProjectPostgresDatasource } from "../../src/infrastructure/datasources/parking/project.datasource.postgres";
 import { TicketPostgresDatasource } from "../../src/infrastructure/datasources/parking/ticket.datasource.postgres";
-import { ModuloRepositoryImpl } from "../../src/infrastructure/repositories/parking/modulo.repository.impl";
-import { ProyectoRepositoryImpl } from "../../src/infrastructure/repositories/parking/proyecto.repository.impl";
+import { ModuleRepositoryImpl } from "../../src/infrastructure/repositories/parking/module.repository.impl";
+import { ProjectRepositoryImpl } from "../../src/infrastructure/repositories/parking/project.repository.impl";
 import { TicketRepositoryImpl } from "../../src/infrastructure/repositories/parking/ticket.repository.impl";
 import { TicketService } from "../../src/application/services/parking/ticket.service";
 import { buildParkingFeeService } from "../../src/presentation/dependencies/parking.dependencies";
@@ -25,8 +25,8 @@ import { buildParkingFeeService } from "../../src/presentation/dependencies/park
 const db = () => PostgresDatabase.client;
 const service = new TicketService(
   new TicketRepositoryImpl(new TicketPostgresDatasource()),
-  new ProyectoRepositoryImpl(new ProyectoPostgresDatasource()),
-  new ModuloRepositoryImpl(new ModuloPostgresDatasource()),
+  new ProjectRepositoryImpl(new ProjectPostgresDatasource()),
+  new ModuleRepositoryImpl(new ModulePostgresDatasource()),
   buildParkingFeeService(),
   tokenSigner,
   barrierGateway,

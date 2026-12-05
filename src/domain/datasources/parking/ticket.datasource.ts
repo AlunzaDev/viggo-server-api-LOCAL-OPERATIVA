@@ -11,8 +11,8 @@ export abstract class TicketDatasource {
         idempotencyKey: string,
     ): Promise<TicketEntity | null>;
     abstract getAll(): Promise<TicketEntity[]>;
-    abstract getByUsuario(usuarioId: string): Promise<TicketEntity[]>;
-    abstract getActiveByUsuario(usuarioId: string): Promise<TicketEntity | null>;
+    abstract getByUser(usuarioId: string): Promise<TicketEntity[]>;
+    abstract getActiveByUser(usuarioId: string): Promise<TicketEntity | null>;
     abstract update(
         id: string,
         ticket: Partial<Omit<TicketEntity, "id">>,

@@ -1,8 +1,8 @@
-import { ModuloEntity } from "../../entities/parking/modulo.entity";
+import { ModuleEntity } from "../../entities/parking/module.entity";
 
 export interface RemoteSupportDeviceResolutionResult {
   resolved: boolean;
-  modulo?: ModuloEntity | null;
+  modulo?: ModuleEntity | null;
   reason?: string;
   targetIp?: string;
   candidates?: Array<{

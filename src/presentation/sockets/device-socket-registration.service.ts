@@ -1,7 +1,7 @@
 import { Socket } from "socket.io";
 import { CustomError } from "../../domain/errors/custom.error";
 import { buildOperationalLogsService } from "../dependencies/operational-logs.dependencies";
-import { ModuloService } from "../../application/services/parking/modulo.service";
+import { ModuleService } from "../../application/services/parking/module.service";
 import { DeviceSessionRegistry } from "./device-session-registry";
 import {
   DeviceRegistrationEventPayload,
@@ -14,9 +14,9 @@ type SocketResponseCallback = (response: OpenBarrierResponse) => void;
 
 export class DeviceSocketRegistrationService {
   constructor(
-    private readonly moduloService: ModuloService,
+    private readonly moduleService: ModuleService,
     private readonly registry: DeviceSessionRegistry,
-    private readonly getModuloIdFromToken: (moduleToken: string) => Promise<string>,
+    private readonly getModuleIdFromToken: (moduleToken: string) => Promise<string>,
     private readonly getRemoteAddress: (socket: Socket) => string,
     private readonly normalizeFingerprint: (fingerprint?: string) => string,
   ) {}
@@ -32,7 +32,7 @@ export class DeviceSocketRegistrationService {
         return;
       }
 
-      const moduloId = await this.getModuloIdFromToken(payload.moduleToken);
+      const moduloId = await this.getModuleIdFromToken(payload.moduleToken);
       const normalizedModuleId = String(payload.moduleId ?? "").trim();
 
       if (normalizedModuleId && normalizedModuleId !== moduloId) {
@@ -43,7 +43,7 @@ export class DeviceSocketRegistrationService {
       this.logRegistrationPayload(socket, payload, moduloId, normalizedModuleId);
 
       const registrationResult =
-        await this.moduloService.validateDeviceRegistration(moduloId, {
+        await this.moduleService.validateDeviceRegistration(moduloId, {
           fingerprint: String(payload.deviceFingerprint ?? "").trim(),
           cpuSerial: String(payload.deviceIdentity?.cpu_serial ?? "").trim(),
           machineId: String(payload.deviceIdentity?.machine_id ?? "").trim(),
@@ -69,7 +69,7 @@ export class DeviceSocketRegistrationService {
         fingerprint: normalizedFingerprint,
       });
 
-      await this.moduloService.updateDeviceRuntime(moduloId, {
+      await this.moduleService.updateDeviceRuntime(moduloId, {
         fingerprint: normalizedFingerprint,
         socketId: socket.id,
         ipAddress: this.getRemoteAddress(socket),
@@ -84,7 +84,7 @@ export class DeviceSocketRegistrationService {
         message: "Dispositivo autorizado conectado",
       });
 
-      await this.moduloService.recordDeviceConnectionAudit(moduloId, {
+      await this.moduleService.recordDeviceConnectionAudit(moduloId, {
         fingerprint: normalizedFingerprint,
         cpuSerial: String(payload.deviceIdentity?.cpu_serial ?? "").trim(),
         machineId: String(payload.deviceIdentity?.machine_id ?? "").trim(),
@@ -152,7 +152,7 @@ export class DeviceSocketRegistrationService {
         return;
       }
 
-      const moduloId = await this.getModuloIdFromToken(payload.moduleToken);
+      const moduloId = await this.getModuleIdFromToken(payload.moduleToken);
       const normalizedModuleId = String(payload.moduleId ?? "").trim();
       const normalizedFingerprint = this.normalizeFingerprint(
         payload.deviceFingerprint,
@@ -181,7 +181,7 @@ export class DeviceSocketRegistrationService {
         return;
       }
 
-      await this.moduloService.recordAuthorizedHeartbeat(moduloId, {
+      await this.moduleService.recordAuthorizedHeartbeat(moduloId, {
         fingerprint: normalizedFingerprint,
         cpuSerial: String(payload.deviceIdentity?.cpu_serial ?? "").trim(),
         machineId: String(payload.deviceIdentity?.machine_id ?? "").trim(),
@@ -211,18 +211,18 @@ export class DeviceSocketRegistrationService {
     const normalizedFingerprint = this.normalizeFingerprint(
       payload.deviceFingerprint,
     );
-    const moduloIdFromClient = String(payload.moduleId ?? "").trim();
-    const moduloIdFromSession =
+    const moduleIdFromClient = String(payload.moduleId ?? "").trim();
+    const moduleIdFromSession =
       typeof socket.data.moduloId === "string" ? socket.data.moduloId : "";
-    const fallbackModuloId = moduloIdFromSession || moduloIdFromClient;
+    const fallbackModuleId = moduleIdFromSession || moduleIdFromClient;
 
     if (error instanceof CustomError) {
       const sessionStatus = this.registry.resolveSessionStatusFromErrorCode(
         error.code,
       );
 
-      if (fallbackModuloId && normalizedFingerprint) {
-        await this.moduloService.updateDeviceRuntime(fallbackModuloId, {
+      if (fallbackModuleId && normalizedFingerprint) {
+        await this.moduleService.updateDeviceRuntime(fallbackModuleId, {
           fingerprint: normalizedFingerprint,
           socketId: socket.id,
           ipAddress: this.getRemoteAddress(socket),
@@ -238,7 +238,7 @@ export class DeviceSocketRegistrationService {
           message: error.message,
         });
 
-        await this.moduloService.recordDeviceConnectionAudit(fallbackModuloId, {
+        await this.moduleService.recordDeviceConnectionAudit(fallbackModuleId, {
           fingerprint: normalizedFingerprint,
           cpuSerial: String(payload.deviceIdentity?.cpu_serial ?? "").trim(),
           machineId: String(payload.deviceIdentity?.machine_id ?? "").trim(),
@@ -254,7 +254,7 @@ export class DeviceSocketRegistrationService {
 
         this.registry.setSession({
           socketId: socket.id,
-          moduloId: fallbackModuloId,
+          moduloId: fallbackModuleId,
           fingerprint: normalizedFingerprint,
           status: sessionStatus,
           connectedAt: new Date(),
@@ -262,13 +262,13 @@ export class DeviceSocketRegistrationService {
         });
       }
 
-      socket.data.moduloId = fallbackModuloId || undefined;
+      socket.data.moduloId = fallbackModuleId || undefined;
       socket.data.deviceFingerprint = normalizedFingerprint || undefined;
       socket.data.deviceApproved = false;
 
       console.warn("Device registration rejected:", {
         socketId: socket.id,
-        moduloId: fallbackModuloId || null,
+        moduloId: fallbackModuleId || null,
         code: error.code,
         message: error.message,
         details: error.details ?? null,
@@ -278,7 +278,7 @@ export class DeviceSocketRegistrationService {
         scope: "device",
         type: "device_registration_rejected",
         severity: "warning",
-        moduloId: fallbackModuloId || undefined,
+        moduloId: fallbackModuleId || undefined,
         source: "device",
         message: error.message,
         statusAfter: sessionStatus,
@@ -320,7 +320,7 @@ export class DeviceSocketRegistrationService {
       const fingerprint = this.normalizeFingerprint(payload.deviceFingerprint);
 
       if (moduloId && fingerprint) {
-        await this.moduloService.updateDeviceRuntime(moduloId, {
+        await this.moduleService.updateDeviceRuntime(moduloId, {
           fingerprint,
           socketId: socket.id,
           ipAddress: this.getRemoteAddress(socket),
@@ -351,10 +351,10 @@ export class DeviceSocketRegistrationService {
     }
 
     this.registry.deleteSession(socket.id);
-    const currentModuloId =
+    const currentModuleId =
       typeof socket.data.moduloId === "string" ? socket.data.moduloId : "";
-    if (currentModuloId) {
-      this.registry.deleteAuthorizedConnectionIfMatches(currentModuloId, socket.id);
+    if (currentModuleId) {
+      this.registry.deleteAuthorizedConnectionIfMatches(currentModuleId, socket.id);
     }
     socket.data.deviceApproved = false;
     callback?.({ ok: false, error: message, code: errorCode });
