@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { envs } from "../../src/config";
 import { JwtPlugin } from "../../src/config/plugins/jwt.plugin";
 import { PostgresDatabase } from "../../src/data/postgres";
 import { ModuleRoutes } from "../../src/presentation/routes/parking/module.routes";
@@ -106,5 +107,37 @@ describe("/api/modulos (OPERATIVO)", () => {
     expect((await call("POST", `/${modules.foreign}/remote-support/session-url`, {})).status).toBe(403);
     expect(await call("POST", "/remote-support/session-url", {})).toMatchObject({ status: 400, body: { error: "projectId es requerido" } });
     expect((await call("POST", "/remote-support/session-url", { projectId: projects.other })).status).toBe(403);
+  });
+
+  it("answers remote support session errors with the common contract", async () => {
+    const meshCentral = envs as { MESHCENTRAL_LOGIN_TOKEN_KEY?: string; MESHCENTRAL_LOGIN_USER?: string };
+    const original = { ...meshCentral };
+    const notConfigured = (error: string) => ({
+      status: 409, body: { ok: false, error, message: error, code: "REMOTE_SUPPORT_NOT_CONFIGURED", statusCode: 409 },
+    });
+    try {
+      meshCentral.MESHCENTRAL_LOGIN_TOKEN_KEY = undefined;
+      expect(await call("POST", "/remote-support/session-url", { projectId: projects.own })).toMatchObject({
+        status: 503, body: { error: "MESHCENTRAL_LOGIN_TOKEN_KEY no esta configurado", code: "SERVICE_UNAVAILABLE" },
+      });
+
+      meshCentral.MESHCENTRAL_LOGIN_TOKEN_KEY = "ab".repeat(32);
+      meshCentral.MESHCENTRAL_LOGIN_USER = "soporte";
+      expect(await call("POST", "/remote-support/session-url", { projectId: projects.own }))
+        .toMatchObject(notConfigured("El proyecto no tiene URL de soporte remoto configurada"));
+      expect(await call("POST", `/${modules.salida}/remote-support/session-url`, {}))
+        .toMatchObject(notConfigured("El modulo no tiene URL de soporte remoto configurada"));
+      expect(await call("POST", `/${randomUUID()}/remote-support/session-url`, {}))
+        .toMatchObject({ status: 404, body: { code: "NOT_FOUND" } });
+
+      await db().proyectoRemoteSupport.create({ data: { proyectoId: projects.own, baseUrl: "https://mesh.test/" } });
+      expect(await call("POST", `/${modules.salida}/remote-support/session-url`, {}))
+        .toMatchObject(notConfigured("El modulo no tiene deviceId de soporte remoto resuelto"));
+      expect(await call("POST", "/remote-support/session-url", { projectId: projects.own }))
+        .toMatchObject({ status: 200, body: { targetUrl: "https://mesh.test" } });
+    } finally {
+      Object.assign(meshCentral, original);
+      await db().proyectoRemoteSupport.deleteMany({ where: { proyectoId: projects.own } });
+    }
   });
 });

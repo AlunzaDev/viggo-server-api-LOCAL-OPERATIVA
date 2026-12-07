@@ -96,7 +96,7 @@ export const moduleDocs: ApiDocs = (registry) => {
   registry.registerPath(defineRoute({
     method: "post", path: "/api/modulos/remote-support/session-url", tags,
     summary: "Crear una sesión de soporte para el proyecto", access: adminModules,
-    request: jsonBody(z.strictObject({ projectId: z.string() })), errors: [404, 503],
+    request: jsonBody(z.strictObject({ projectId: z.string() })), errors: [404, 409, 503],
     responses: { 200: json(projectSession, "Sesión creada") },
   }));
   registry.registerPath(defineRoute({
@@ -108,7 +108,7 @@ export const moduleDocs: ApiDocs = (registry) => {
   registry.registerPath(defineRoute({
     method: "post", path: "/api/modulos/{id}/remote-support/session-url", tags,
     summary: "Crear una sesión de soporte para el módulo", access: adminModules,
-    request: { params: idParams("id"), ...jsonBody(viewModeInput) }, errors: [404, 503],
+    request: { params: idParams("id"), ...jsonBody(viewModeInput) }, errors: [404, 409, 503],
     responses: { 200: json(moduleSession, "Sesión creada") },
   }));
 };

@@ -1,9 +1,12 @@
 import { randomBytes, createCipheriv } from "node:crypto";
 import { envs } from "../../config";
+import { CustomError } from "../../domain/errors/custom.error";
 import { ModuleRepository } from "../../domain/repositories/parking/module.repository";
 import { ProjectRepository } from "../../domain/repositories/parking/project.repository";
 
 type MeshCentralViewMode = 10 | 11 | 12;
+
+const NOT_CONFIGURED = "REMOTE_SUPPORT_NOT_CONFIGURED";
 
 const normalizeText = (value: unknown): string => String(value ?? "").trim();
 
@@ -11,7 +14,7 @@ const buildLoginToken = (payload: Record<string, unknown>, keyHex: string): stri
   const key = Buffer.from(keyHex.trim(), "hex");
 
   if (key.length < 32) {
-    throw new Error("MESHCENTRAL_LOGIN_TOKEN_KEY no tiene formato valido");
+    throw CustomError.serviceUnavailable("MESHCENTRAL_LOGIN_TOKEN_KEY no tiene formato valido");
   }
 
   const cookiePayload = {
@@ -44,15 +47,15 @@ export class MeshCentralSessionUrlService {
 
   async createModuleSessionUrl(moduleId: string, viewModeInput: unknown = 10) {
     if (!envs.MESHCENTRAL_LOGIN_TOKEN_KEY) {
-      throw new Error("MESHCENTRAL_LOGIN_TOKEN_KEY no esta configurado");
+      throw CustomError.serviceUnavailable("MESHCENTRAL_LOGIN_TOKEN_KEY no esta configurado");
     }
     if (!envs.MESHCENTRAL_LOGIN_USER) {
-      throw new Error("MESHCENTRAL_LOGIN_USER no esta configurado");
+      throw CustomError.serviceUnavailable("MESHCENTRAL_LOGIN_USER no esta configurado");
     }
 
     const modulo = await this.moduleRepository.findById(moduleId);
     if (!modulo) {
-      throw new Error("Modulo no encontrado");
+      throw CustomError.notFound("Modulo no encontrado");
     }
 
     const proyecto = await this.projectRepository.findById(modulo.proyecto);
@@ -60,16 +63,16 @@ export class MeshCentralSessionUrlService {
     const moduleSupport = modulo.remoteSupport ?? null;
     const provider = moduleSupport?.provider || projectSupport?.provider || "MESHCENTRAL";
     if (provider !== "MESHCENTRAL") {
-      throw new Error(`El proveedor '${provider}' no es compatible con MeshCentral`);
+      throw CustomError.conflict(`El proveedor '${provider}' no es compatible con MeshCentral`);
     }
     const baseUrl = normalizeText(moduleSupport?.baseUrl || projectSupport?.baseUrl).replace(/\/+$/, "");
     const deviceId = normalizeText(moduleSupport?.deviceId);
 
     if (!baseUrl) {
-      throw new Error("El modulo no tiene URL de soporte remoto configurada");
+      throw CustomError.conflict("El modulo no tiene URL de soporte remoto configurada", undefined, NOT_CONFIGURED);
     }
     if (!deviceId) {
-      throw new Error("El modulo no tiene deviceId de soporte remoto resuelto");
+      throw CustomError.conflict("El modulo no tiene deviceId de soporte remoto resuelto", undefined, NOT_CONFIGURED);
     }
 
     const viewMode = normalizeViewMode(viewModeInput);
@@ -98,26 +101,26 @@ export class MeshCentralSessionUrlService {
 
   async createProjectSessionUrl(projectId: string) {
     if (!envs.MESHCENTRAL_LOGIN_TOKEN_KEY) {
-      throw new Error("MESHCENTRAL_LOGIN_TOKEN_KEY no esta configurado");
+      throw CustomError.serviceUnavailable("MESHCENTRAL_LOGIN_TOKEN_KEY no esta configurado");
     }
     if (!envs.MESHCENTRAL_LOGIN_USER) {
-      throw new Error("MESHCENTRAL_LOGIN_USER no esta configurado");
+      throw CustomError.serviceUnavailable("MESHCENTRAL_LOGIN_USER no esta configurado");
     }
 
     const proyecto = await this.projectRepository.findById(projectId);
     if (!proyecto) {
-      throw new Error("Proyecto no encontrado");
+      throw CustomError.notFound("Proyecto no encontrado");
     }
 
     const projectSupport = proyecto.remoteSupport ?? null;
     const provider = projectSupport?.provider || "MESHCENTRAL";
     if (provider !== "MESHCENTRAL") {
-      throw new Error(`El proveedor '${provider}' no es compatible con MeshCentral`);
+      throw CustomError.conflict(`El proveedor '${provider}' no es compatible con MeshCentral`);
     }
 
     const baseUrl = normalizeText(projectSupport?.baseUrl).replace(/\/+$/, "");
     if (!baseUrl) {
-      throw new Error("El proyecto no tiene URL de soporte remoto configurada");
+      throw CustomError.conflict("El proyecto no tiene URL de soporte remoto configurada", undefined, NOT_CONFIGURED);
     }
 
     const loginToken = buildLoginToken(
