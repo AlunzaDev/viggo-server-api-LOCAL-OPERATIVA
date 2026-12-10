@@ -110,6 +110,17 @@ Los errores que llegan al `catch` se traducen con `ErrorService.handleApiError` 
 - `InstallationServiceFactory` configura las dependencias compartidas de identidad; `buildLocalProjectScopeMiddleware` construye el middleware con `LocalInstallationService`.
 - Los builders de configuración, comandos móviles, outbox, retención y cierre mensual construyen los schedulers. La retención recibe su plan ya calculado, y el outbox comparte el repositorio construido con su callback de purga dentro de una instancia del scheduler.
 
+## Campos desconocidos en el body
+
+`validate({ body })` responde 400 (`VALIDATION_ERROR` o el `errorCode` de la ruta) con "Campos no permitidos: x" cuando el cuerpo trae un campo que el esquema no declara (los que llegan como `undefined` no cuentan). Un esquema `z.looseObject` los acepta a propósito, como los comandos heredados de tickets.
+
+Rutas que los descartan en lugar de rechazarlos (`unknownBody: "ignore"`):
+
+| Ruta | Por qué |
+|---|---|
+| `POST /api/tickets`, `PATCH /api/tickets/:id` | Rutas heredadas que usan dispositivos con versiones distintas de cliente. |
+| `POST /api/pension-pass/open-barrier-with-pension-pass` | La usa la app móvil, que se actualiza a su propio ritmo. |
+
 ## Dónde va cada archivo
 
 | Tipo de archivo | Va en |

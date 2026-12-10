@@ -14,7 +14,7 @@ export class TicketRoutes {
       "/",
       AuthMiddleware.requireAuth,
       ticketModuleAccess,
-      validate({ body: CreateTicketSchema }),
+      validate({ body: CreateTicketSchema, unknownBody: "ignore" }),
       controller.createTicket,
     );
     router.post(
@@ -60,7 +60,7 @@ export class TicketRoutes {
       "/:id",
       AuthMiddleware.requireAuth,
       ticketModuleAccess,
-      validate({ body: UpdateTicketSchema }),
+      validate({ body: UpdateTicketSchema, unknownBody: "ignore" }),
       controller.updateTicket,
     );
     return router;

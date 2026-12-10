@@ -30,7 +30,7 @@ export class PensionPassRoutes {
       "/open-barrier-with-pension-pass",
       AuthMiddleware.requireAuth,
       passAccess,
-      validate({ body: OpenBarrierWithPensionPassSchema, errorCode: "BAD_REQUEST" }),
+      validate({ body: OpenBarrierWithPensionPassSchema, errorCode: "BAD_REQUEST", unknownBody: "ignore" }),
       controller.openBarrierWithPensionPass,
     );
     router.get(
