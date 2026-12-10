@@ -183,6 +183,8 @@ if (isProd) {
 export const envs = {
   APP_ENV: appEnv,
   PROD: isProd,
+  // General /api limit per client address and minute.
+  RATE_LIMIT_PER_MINUTE: parseBoundedInteger(env.get("RATE_LIMIT_PER_MINUTE").asString(), 600, 10, 100000),
   JWT_SEED: jwtSeed,
   INSTALLATION_SECRET_KEY: installationSecretKey,
   DATABASE_URL: databaseUrl,

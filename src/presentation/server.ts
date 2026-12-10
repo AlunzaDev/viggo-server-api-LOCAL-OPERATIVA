@@ -5,6 +5,7 @@ import { envs } from "../config/plugins/envs.plugin";
 import { PostgresDatabase } from "../data/postgres";
 import { registerErrorMiddlewares } from "./middlewares/error-handler.middleware";
 import { requestLoggingMiddleware } from "./middlewares/request-logging.middleware";
+import { apiRateLimit, securityHeaders } from "./middlewares/security.middleware";
 import { SocketServerPlugin } from "./sockets/socket-server";
 
 interface ServerOptions {
@@ -66,7 +67,13 @@ export class Server {
     };
 
     this.app.disable("x-powered-by");
+    this.app.use(securityHeaders);
     this.app.use(cors(corsOptions));
+    this.app.use(apiRateLimit({
+      windowMs: 60_000,
+      maxRequests: envs.RATE_LIMIT_PER_MINUTE,
+      exempt: ["/api/health"],
+    }));
     this.app.use(express.json({ limit: "2mb" }));
     this.app.use(express.urlencoded({ extended: true }));
     this.app.use(express.static(this.publicPath));
