@@ -15,6 +15,7 @@ import { HeartbeatSnapshotPublisher } from "../heartbeat/heartbeat-snapshot.publ
 import { ModuleCrudService } from "./module-crud.service";
 import { ModuleDeviceLifecycleService } from "./module-device-lifecycle.service";
 import type { RemoteSupportService } from "../remote-support/remote-support.service";
+import { logger } from "../../../config";
 
 /** Lowercase without accents, for the free-text search. */
 const normalizeText = (value: string) =>
@@ -192,7 +193,7 @@ export class ModuleService {
           if (result.resolved && result.modulo) this.snapshots.moduleUpdated(result.modulo, true);
         })
         .catch((error) => {
-          console.warn("[OPERATIVO remote-support] No se pudo resolver el dispositivo remoto:", {
+          logger.warn("[OPERATIVO remote-support] No se pudo resolver el dispositivo remoto:", {
             moduleId: id,
             reason: error instanceof Error ? error.message : String(error),
           });

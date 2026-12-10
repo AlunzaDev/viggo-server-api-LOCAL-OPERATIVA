@@ -1,4 +1,4 @@
-import { envs } from "../../../config";
+import { envs, logger } from "../../../config";
 import { ConfigSyncService } from "./config-sync.service";
 
 export class ConfigSyncScheduler {
@@ -10,7 +10,7 @@ export class ConfigSyncScheduler {
 
   start() {
     if (!envs.AUTO_CONFIG_SYNC_ENABLED) {
-      console.info("[OPERATIVO sync] Automatic sync is disabled");
+      logger.info("[OPERATIVO sync] Automatic sync is disabled");
       return;
     }
 
@@ -31,7 +31,7 @@ export class ConfigSyncScheduler {
       envs.AUTO_CONFIG_SYNC_INTERVAL_MS,
     );
 
-    console.info(
+    logger.info(
       `[OPERATIVO sync] Automatic sync enabled. Interval=${envs.AUTO_CONFIG_SYNC_INTERVAL_MS}ms startDelay=${startupDelay}ms`,
     );
   }
@@ -50,7 +50,7 @@ export class ConfigSyncScheduler {
 
   private async runOnce() {
     if (this.running) {
-      console.info("[OPERATIVO sync] Previous automatic sync still running; skipping this tick");
+      logger.info("[OPERATIVO sync] Previous automatic sync still running; skipping this tick");
       return;
     }
 
@@ -60,7 +60,7 @@ export class ConfigSyncScheduler {
       const status = await this.configSyncService.getStatus();
 
       if (!status.configured || !status.proyectoId) {
-        console.info("[OPERATIVO sync] Automatic sync skipped because installation is not linked yet");
+        logger.info("[OPERATIVO sync] Automatic sync skipped because installation is not linked yet");
         return;
       }
 
@@ -68,14 +68,14 @@ export class ConfigSyncScheduler {
         triggerSource: "automatic",
       });
 
-      console.info("[OPERATIVO sync] Automatic sync applied", {
+      logger.info("[OPERATIVO sync] Automatic sync applied", {
         proyectoId: status.proyectoId,
         configurationVersion: result.configurationVersion,
         accessVersion: result.accessVersion,
         syncedAt: result.syncedAt,
       });
     } catch (error) {
-      console.error("[OPERATIVO sync] Automatic sync failed", error);
+      logger.error("[OPERATIVO sync] Automatic sync failed", error);
     } finally {
       this.running = false;
     }

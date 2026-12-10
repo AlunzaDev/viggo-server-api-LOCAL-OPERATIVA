@@ -5,7 +5,7 @@ import {
   resolveHeartbeatStatus,
   summarizeHeartbeat,
 } from "@alunzadev/viggo-contracts";
-import { envs } from "../../../config";
+import { envs, logger } from "../../../config";
 import { ModuleRepository } from "../../../domain/repositories/parking/module.repository";
 import { ProjectRepository } from "../../../domain/repositories/parking/project.repository";
 import { InstallationIdentityService } from "../installation/installation-identity.service";
@@ -171,7 +171,7 @@ export class HeartbeatSnapshotService {
       InstallationIdentityService.handleCloudResponse(response);
 
       if (!response.ok) {
-        console.warn("[OPERATIVO heartbeat] No se pudo sincronizar snapshot:", {
+        logger.warn("[OPERATIVO heartbeat] No se pudo sincronizar snapshot:", {
           proyectoId,
           status: response.status,
           statusText: response.statusText,
@@ -179,7 +179,7 @@ export class HeartbeatSnapshotService {
       }
       return response.ok;
     } catch (error) {
-      console.warn("[OPERATIVO heartbeat] Error al sincronizar snapshot:", {
+      logger.warn("[OPERATIVO heartbeat] Error al sincronizar snapshot:", {
         proyectoId,
         reason: error instanceof Error ? error.message : String(error),
       });

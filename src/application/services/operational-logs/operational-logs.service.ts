@@ -13,6 +13,7 @@ import {
 import type { ModuleRepository } from "../../../domain/repositories/parking/module.repository";
 import type { ProjectRepository } from "../../../domain/repositories/parking/project.repository";
 import { InstallationIdentityService } from "../installation/installation-identity.service";
+import { logger } from "../../../config";
 
 export interface CreateOperationalLogInput {
   kind: OperationalLogKind;
@@ -110,7 +111,7 @@ export class OperationalLogsService {
         updatedAt: Date.now(),
       }));
     } catch (error) {
-      console.error("[OPERATIVO logs] No se pudo guardar bitacora operativa", error);
+      logger.error("[OPERATIVO logs] No se pudo guardar bitacora operativa", error);
     }
   }
 

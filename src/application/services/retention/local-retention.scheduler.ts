@@ -1,5 +1,6 @@
 import { retentionCutoff, type LocalRetentionRule, type LocalRetentionTarget } from "../../../domain/policies/retention/local-retention-policy";
 import type { LocalRetentionRepository } from "../../../domain/repositories/system/local-retention.repository";
+import { logger } from "../../../config";
 
 export type LocalRetentionRun = { deleted: Partial<Record<LocalRetentionTarget, number>>; complete: boolean };
 export type LocalRetentionOptions = { batchSize: number; budgetMs: number; intervalMs: number; startDelayMs: number };
@@ -57,10 +58,10 @@ export class LocalRetentionScheduler {
           if (deleted < this.options.batchSize) break;
         }
       }
-      if (Object.keys(run.deleted).length || !run.complete) console.info("[OPERATIVO data retention]", JSON.stringify(run));
+      if (Object.keys(run.deleted).length || !run.complete) logger.info("[OPERATIVO data retention]", JSON.stringify(run));
       return run;
     } catch (error) {
-      console.error("[OPERATIVO data retention] Failed", error);
+      logger.error("[OPERATIVO data retention] Failed", error);
       return null;
     } finally {
       this.running = false;

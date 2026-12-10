@@ -2,6 +2,7 @@ import { Response } from "express";
 import { buildApiErrorBody } from "@alunzadev/viggo-contracts/api";
 import { CustomError } from "../../domain/errors/custom.error";
 import { translatePrismaError } from "../../infrastructure/datasources/postgres/prisma-errors";
+import { logger } from "../../config/plugins/logger.plugin";
 
 const INTERNAL_ERROR_MESSAGE = "Ocurrió un error inesperado";
 
@@ -56,7 +57,7 @@ export class ErrorService {
 
     private static respond(res: Response, statusCode: number, message: string, code: string, details: unknown, cause?: unknown) {
         if (statusCode >= 500) {
-            console.error("Error de la API", cause ?? { statusCode, message, code, details });
+            logger.error("Error de la API", cause ?? { statusCode, message, code, details });
         }
         return res.status(statusCode).json(buildApiErrorBody(
             statusCode,

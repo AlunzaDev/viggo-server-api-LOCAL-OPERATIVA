@@ -1,5 +1,5 @@
 import type { AdminHttpClient } from "../../../domain/ports/admin/admin-http-client";
-import { envs } from "../../../config";
+import { envs, logger } from "../../../config";
 import { CustomError } from "../../../domain/errors/custom.error";
 import type { OutboxRepository } from "../../../domain/repositories/system/outbox.repository";
 import { InstallationIdentityService } from "./installation-identity.service";
@@ -39,7 +39,7 @@ let envLinkWarned = false;
 const warnEnvLinkIgnored = () => {
   if (envLinkWarned) return;
   envLinkWarned = true;
-  console.warn(
+  logger.warn(
     `[OPERATIVO installation] PROJECT_ID ignorado con APP_ENV=${envs.APP_ENV}: vincula la instalacion con el token del proyecto.`,
   );
 };
@@ -122,7 +122,7 @@ export class InstallationLinkService {
       );
     }
     const previous = await this.services.localInstallationService.findDefault();
-    console.warn("[OPERATIVO installation] Instalacion reiniciada", {
+    logger.warn("[OPERATIVO installation] Instalacion reiniciada", {
       installationId,
       previousProyectoId: previous?.proyectoId ?? "",
       userId: requester?.id ?? "",

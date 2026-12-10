@@ -7,6 +7,7 @@ import {
   DeviceRegistrationEventPayload,
   OpenBarrierResponse,
 } from "./device-socket.types";
+import { logger } from "../../config/plugins/logger.plugin";
 
 const operationalLogsService = buildOperationalLogsService();
 
@@ -125,7 +126,7 @@ export class DeviceSocketRegistrationService {
         },
       });
 
-      console.log("Device registration approved:", {
+      logger.info("Device registration approved:", {
         moduloId,
         socketId: socket.id,
         fingerprint: normalizedFingerprint,
@@ -266,7 +267,7 @@ export class DeviceSocketRegistrationService {
       socket.data.deviceFingerprint = normalizedFingerprint || undefined;
       socket.data.deviceApproved = false;
 
-      console.warn("Device registration rejected:", {
+      logger.warn("Device registration rejected:", {
         socketId: socket.id,
         moduloId: fallbackModuleId || null,
         code: error.code,
@@ -367,7 +368,7 @@ export class DeviceSocketRegistrationService {
     moduloId: string,
     normalizedModuleId: string,
   ): void {
-    console.log("Device registration payload received:", {
+    logger.info("Device registration payload received:", {
       socketId: socket.id,
       moduloIdFromToken: moduloId,
       moduleIdFromClient: normalizedModuleId || null,

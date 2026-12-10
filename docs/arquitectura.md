@@ -110,6 +110,10 @@ Los errores que llegan al `catch` se traducen con `ErrorService.handleApiError` 
 - `InstallationServiceFactory` configura las dependencias compartidas de identidad; `buildLocalProjectScopeMiddleware` construye el middleware con `LocalInstallationService`.
 - Los builders de configuración, comandos móviles, outbox, retención y cierre mensual construyen los schedulers. La retención recibe su plan ya calculado, y el outbox comparte el repositorio construido con su callback de purga dentro de una instancia del scheduler.
 
+## Registros (logger)
+
+Todo registro pasa por `logger` (`src/config/plugins/logger.plugin.ts`): `logger.debug`, `info`, `warn` y `error`, con fecha y nivel. `LOG_LEVEL` (por defecto `info`) decide desde qué nivel se escribe, y las llaves sensibles de los objetos (`password`, `token`, `secret`, `authorization`, `cookie` y similares) salen como `[oculto]`. ESLint prohíbe `console` en `src` fuera del logger. application puede importar `logger` de config, igual que `envs`.
+
 ## Campos desconocidos en el body
 
 `validate({ body })` responde 400 (`VALIDATION_ERROR` o el `errorCode` de la ruta) con "Campos no permitidos: x" cuando el cuerpo trae un campo que el esquema no declara (los que llegan como `undefined` no cuentan). Un esquema `z.looseObject` los acepta a propósito, como los comandos heredados de tickets.

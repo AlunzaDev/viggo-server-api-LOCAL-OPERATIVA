@@ -3,6 +3,7 @@ import { buildConfigSyncService, buildInstallationController, buildLocalInstalla
 import { AUTH_ROLES } from "../../../domain/constants";
 import { AuthMiddleware } from "../../middlewares";
 import { InstallationIdentityService } from "../../../application/services/installation/installation-identity.service";
+import { logger } from "../../../config/plugins/logger.plugin";
 
 export class InstallationRoutes {
   static get routes(): Router {
@@ -12,7 +13,7 @@ export class InstallationRoutes {
       buildConfigSyncService()
         .syncNow({ triggerSource: "system" })
         .catch((error) =>
-          console.warn("[OPERATIVO installation] No se pudo sincronizar al vincular", {
+          logger.warn("[OPERATIVO installation] No se pudo sincronizar al vincular", {
             reason: error instanceof Error ? error.message : String(error),
           }),
         );

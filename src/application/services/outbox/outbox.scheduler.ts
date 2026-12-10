@@ -1,4 +1,4 @@
-import { envs } from "../../../config";
+import { envs, logger } from "../../../config";
 import { OutboxPublisherService } from "./outbox-publisher.service";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -16,12 +16,12 @@ export class OutboxScheduler {
 
   start() {
     if (!envs.OUTBOX_SYNC_ENABLED) {
-      console.info("[OPERATIVO outbox] Delivery disabled");
+      logger.info("[OPERATIVO outbox] Delivery disabled");
       return;
     }
     if (this.timer) return;
     this.timer = setInterval(() => void this.runOnce(), envs.OUTBOX_SYNC_INTERVAL_MS);
-    console.info(`[OPERATIVO outbox] Delivery enabled. Interval=${envs.OUTBOX_SYNC_INTERVAL_MS}ms`);
+    logger.info(`[OPERATIVO outbox] Delivery enabled. Interval=${envs.OUTBOX_SYNC_INTERVAL_MS}ms`);
   }
 
   stop() {
@@ -43,7 +43,7 @@ export class OutboxScheduler {
         await this.purgeSentBefore(Date.now() - envs.OUTBOX_RETENTION_DAYS * DAY_MS);
       }
     } catch (error) {
-      console.error("[OPERATIVO outbox] Delivery failed", error);
+      logger.error("[OPERATIVO outbox] Delivery failed", error);
     } finally {
       this.running = false;
     }

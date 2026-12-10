@@ -1,4 +1,4 @@
-import { envs } from "../../../config";
+import { envs, logger } from "../../../config";
 import { MonthlyFlushAdminService } from "./monthly-flush-admin.service";
 
 export class MonthlyFlushSchedulerService {
@@ -28,7 +28,7 @@ export class MonthlyFlushSchedulerService {
     this.intervalHandle = setInterval(runTick, envs.MONTHLY_FLUSH_SCHEDULER_INTERVAL_MS);
     runTick();
 
-    console.info(
+    logger.info(
       `[OPERATIVO flush] Scheduler enabled. Interval=${envs.MONTHLY_FLUSH_SCHEDULER_INTERVAL_MS}ms`,
     );
   }
@@ -46,10 +46,10 @@ export class MonthlyFlushSchedulerService {
     try {
       const result = await this.service.runAutomaticIfDue();
       if (result) {
-        console.info("[OPERATIVO flush] Automatic flush applied", result.summary);
+        logger.info("[OPERATIVO flush] Automatic flush applied", result.summary);
       }
     } catch (error) {
-      console.error("[OPERATIVO flush] Automatic flush failed", error);
+      logger.error("[OPERATIVO flush] Automatic flush failed", error);
     } finally {
       this.running = false;
     }

@@ -1,6 +1,6 @@
 import type { AdminHttpClient } from "../../../domain/ports/admin/admin-http-client";
 import { randomUUID } from "node:crypto";
-import { envs } from "../../../config";
+import { envs, logger } from "../../../config";
 import { createHmac } from "node:crypto";
 import type { InstallationTokenCipher } from "../../../domain/ports/installation/installation-token-cipher";
 
@@ -87,7 +87,7 @@ export class InstallationIdentityService {
       const token = this.cipher.decrypt(encrypted);
       return { installationId: await this.getInstallationId(), proyectoId, token };
     } catch (error) {
-      console.warn("[OPERATIVO installation] No se pudo descifrar el token de la instalacion:", {
+      logger.warn("[OPERATIVO installation] No se pudo descifrar el token de la instalacion:", {
         reason: error instanceof Error ? error.message : String(error),
       });
       return null;
@@ -128,17 +128,17 @@ export class InstallationIdentityService {
         );
         const data = (await response.json().catch(() => ({}))) as { syncToken?: unknown };
         if (!response.ok || typeof data.syncToken !== "string" || !data.syncToken) {
-          console.warn("[OPERATIVO installation] No se pudo rotar el token de la nube", { status: response.status });
+          logger.warn("[OPERATIVO installation] No se pudo rotar el token de la nube", { status: response.status });
           return false;
         }
         await this.localInstallationService.upsertRequest({
           encryptedSyncToken: this.cipher.encrypt(data.syncToken),
           syncTokenRotatedAt: Date.now(),
         });
-        console.info("[OPERATIVO installation] Token de la nube rotado");
+        logger.info("[OPERATIVO installation] Token de la nube rotado");
         return true;
       } catch (error) {
-        console.warn("[OPERATIVO installation] No se pudo rotar el token de la nube", {
+        logger.warn("[OPERATIVO installation] No se pudo rotar el token de la nube", {
           reason: error instanceof Error ? error.message : String(error),
         });
         return false;

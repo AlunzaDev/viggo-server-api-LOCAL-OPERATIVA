@@ -1,4 +1,4 @@
-import { envs } from "../../../config";
+import { envs, logger } from "../../../config";
 import { MobileCommandService } from "./mobile-command.service";
 
 export class MobileCommandScheduler {
@@ -8,14 +8,14 @@ export class MobileCommandScheduler {
 
   start() {
     if (!envs.MOBILE_COMMANDS_SYNC_ENABLED) {
-      console.info("[OPERATIVO mobile-commands] Polling disabled");
+      logger.info("[OPERATIVO mobile-commands] Polling disabled");
       return;
     }
     if (this.timer) return;
     const tick = () => void this.runOnce();
     this.timer = setInterval(tick, envs.MOBILE_COMMANDS_SYNC_INTERVAL_MS);
     setTimeout(tick, envs.MOBILE_COMMANDS_SYNC_START_DELAY_MS);
-    console.info(
+    logger.info(
       `[OPERATIVO mobile-commands] Polling enabled. Interval=${envs.MOBILE_COMMANDS_SYNC_INTERVAL_MS}ms startDelay=${envs.MOBILE_COMMANDS_SYNC_START_DELAY_MS}ms`,
     );
   }
@@ -28,7 +28,7 @@ export class MobileCommandScheduler {
         if (!(await this.service.processNext())) break;
       }
     } catch (error) {
-      console.error("[OPERATIVO mobile-commands] Poll failed", error);
+      logger.error("[OPERATIVO mobile-commands] Poll failed", error);
     } finally {
       this.running = false;
     }

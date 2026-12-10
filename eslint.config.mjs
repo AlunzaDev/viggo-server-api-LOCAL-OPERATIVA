@@ -47,7 +47,7 @@ const architecture = {
           const targetLayer = targetFile.split("/")[0];
           const composition = controller && /^presentation\/dependencies(?:\/|$)/.test(targetFile);
           if (allowed.includes(targetLayer) && !composition) return;
-          // Keep the existing operational envs imports; the built-in rule checks their names.
+          // Keep the existing operational envs and logger imports; the built-in rule checks their names.
           if (layer === "application" && targetLayer === "config" &&
               /^application\/services\/[^/]+\/[^/]+\.ts$/.test(sourceFile) &&
               envImportPaths.includes(source) && node.type === "ImportDeclaration" &&
@@ -123,8 +123,8 @@ export default defineConfig(
     rules: {
       "no-restricted-imports": externalImportsRule(applicationPackages, envImportPaths.map((name) => ({
         name,
-        allowImportNames: ["envs"],
-        message: "application solo puede importar envs de config (docs/arquitectura.md).",
+        allowImportNames: ["envs", "logger"],
+        message: "application solo puede importar envs y logger de config (docs/arquitectura.md).",
       }))),
     },
   },
@@ -141,5 +141,10 @@ export default defineConfig(
         }],
       }],
     },
+  },
+  {
+    files: ["src/**/*.ts"],
+    ignores: ["src/config/plugins/logger.plugin.ts"],
+    rules: { "no-console": "error" },
   },
 );

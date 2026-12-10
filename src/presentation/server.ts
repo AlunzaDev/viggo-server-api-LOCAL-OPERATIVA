@@ -7,6 +7,7 @@ import { registerErrorMiddlewares } from "./middlewares/error-handler.middleware
 import { requestLoggingMiddleware } from "./middlewares/request-logging.middleware";
 import { apiRateLimit, securityHeaders } from "./middlewares/security.middleware";
 import { SocketServerPlugin } from "./sockets/socket-server";
+import { logger } from "../config/plugins/logger.plugin";
 
 interface ServerOptions {
   host?: string;
@@ -93,10 +94,10 @@ export class Server {
   private async shutdown(signal: string): Promise<void> {
     if (this.shuttingDown) return;
     this.shuttingDown = true;
-    console.log(`[OPERATIVO] ${signal} received, shutting down`);
+    logger.info(`[OPERATIVO] ${signal} received, shutting down`);
 
     const forceExit = setTimeout(() => {
-      console.error("[OPERATIVO] Shutdown timed out, forcing exit");
+      logger.error("[OPERATIVO] Shutdown timed out, forcing exit");
       process.exit(1);
     }, 10_000);
     forceExit.unref();
@@ -109,7 +110,7 @@ export class Server {
       await PostgresDatabase.disconnect();
       process.exit(0);
     } catch (error) {
-      console.error("[OPERATIVO] Error during shutdown", error);
+      logger.error("[OPERATIVO] Error during shutdown", error);
       process.exit(1);
     }
   }
@@ -120,7 +121,7 @@ export class Server {
         this.httpServer.off("listening", onListening);
 
         if (error.code === "EADDRINUSE" && port === this.port) {
-          console.warn(
+          logger.warn(
             `[OPERATIVO] Port ${port} is busy. Trying ${Server.fallbackPort}.`,
           );
           this.listenWithFallback(Server.fallbackPort).then(resolve).catch(reject);
@@ -132,7 +133,7 @@ export class Server {
 
       const onListening = () => {
         this.httpServer.off("error", onError);
-        console.log(`[OPERATIVO] Server running on ${this.host}:${port}`);
+        logger.info(`[OPERATIVO] Server running on ${this.host}:${port}`);
         resolve();
       };
 

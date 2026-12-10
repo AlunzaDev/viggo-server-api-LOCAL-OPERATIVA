@@ -12,6 +12,7 @@ import {
   OpenBarrierResponse,
   STALE_SESSION_SCAN_INTERVAL_MS,
 } from "./device-socket.types";
+import { logger } from "../../config/plugins/logger.plugin";
 
 export class SocketServerPlugin {
   private static readonly allowedRooms = new Set(["Modulos"]);
@@ -71,20 +72,20 @@ export class SocketServerPlugin {
     });
 
     io.on("connection", (socket) => {
-      console.log(`Socket connected: ${socket.id}`);
+      logger.info(`Socket connected: ${socket.id}`);
 
       socket.on("entrarSala", ({ sala }: { sala?: string }) => {
         const requestedRoom = String(sala ?? "").trim();
         if (!requestedRoom) return;
         if (!this.allowedRooms.has(requestedRoom)) {
-          console.warn("Socket room join rejected:", {
+          logger.warn("Socket room join rejected:", {
             socketId: socket.id,
             requestedRoom,
           });
           return;
         }
         socket.join(requestedRoom);
-        console.log(`Socket ${socket.id} joined room ${requestedRoom}`);
+        logger.info(`Socket ${socket.id} joined room ${requestedRoom}`);
       });
 
       socket.on("registrarDispositivo", async (payload, callback) => {
@@ -150,7 +151,7 @@ export class SocketServerPlugin {
     setInterval(() => {
       void this.deviceSocketService.expireStaleSessions(this.io);
     }, STALE_SESSION_SCAN_INTERVAL_MS);
-    console.log(
+    logger.info(
       `Device heartbeat monitor started. Interval=${DEVICE_HEARTBEAT_INTERVAL_MS}ms timeout monitor active`,
     );
   }

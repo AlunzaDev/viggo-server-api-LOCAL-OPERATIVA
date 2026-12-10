@@ -9,6 +9,7 @@ import { CustomError } from "../../src/domain/errors/custom.error";
 import { UniqueConstraintError } from "../../src/domain/errors/unique-constraint.error";
 import { ErrorService } from "../../src/presentation/helpers/error.service";
 import { registerErrorMiddlewares } from "../../src/presentation/middlewares/error-handler.middleware";
+import { logger } from "../../src/config/plugins/logger.plugin";
 
 const unexpected = new Error("SELECT secret FROM internal_table");
 const details = { fields: [{ field: "id", message: "Requerido" }] };
@@ -99,7 +100,7 @@ describe("common API error handling", () => {
     });
 
     it("logs unexpected errors and hides their message and stack in both paths", async () => {
-        const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+        const log = vi.spyOn(logger, "error").mockImplementation(() => undefined);
         try {
             for (const path of ["/api/unexpected", "/api/controller-error"]) {
                 expect(await call(path)).toEqual({ status: 500, body: {
@@ -122,7 +123,7 @@ describe("common API error handling", () => {
     });
 
     it("hides CustomError messages for status 500 while preserving the code", async () => {
-        const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+        const log = vi.spyOn(logger, "error").mockImplementation(() => undefined);
         try {
             expect(await call("/api/known-server")).toEqual({ status: 500, body: {
                 ok: false, message: "Ocurrió un error inesperado", error: "Ocurrió un error inesperado",
@@ -134,7 +135,7 @@ describe("common API error handling", () => {
     });
 
     it("hides sensitive explicit status 500 messages and details and logs the original data", () => {
-        const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+        const log = vi.spyOn(logger, "error").mockImplementation(() => undefined);
         const json = vi.fn();
         const status = vi.fn().mockReturnValue({ json });
         const res = { status } as unknown as Response;
@@ -233,7 +234,7 @@ describe("technical API errors", () => {
     });
 
     it("hides unknown Prisma errors and logs the original cause", async () => {
-        const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+        const log = vi.spyOn(logger, "error").mockImplementation(() => undefined);
         try {
             expectContract(await call("/api/technical/unknown-prisma"), 500, "INTERNAL_ERROR", "Ocurrió un error inesperado");
             expect(log).toHaveBeenCalledWith("Error de la API", unknownPrisma);

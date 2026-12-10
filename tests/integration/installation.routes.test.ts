@@ -10,6 +10,7 @@ import { InstallationRoutes } from "../../src/presentation/routes/installation/i
 import { InstallationTokenCryptoService } from "../../src/infrastructure/installation/installation-token-crypto.service";
 import { InstallationIdentityService } from "../../src/application/services/installation/installation-identity.service";
 import { requireSyncAuth } from "../../src/presentation/middlewares/sync-auth.middleware";
+import { logger } from "../../src/config/plugins/logger.plugin";
 
 const db = () => PostgresDatabase.client;
 const proyectoId = randomUUID();
@@ -127,7 +128,7 @@ describe("installation routes", () => {
 
   it("links by PROJECT_ID only in development and tests", async () => {
     envs.PROJECT_ID = proyectoId;
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const warn = vi.spyOn(logger, "warn").mockImplementation(() => undefined);
     try {
       envs.APP_ENV = "prod";
       const ignored = await call("GET", "/api/installation/status");

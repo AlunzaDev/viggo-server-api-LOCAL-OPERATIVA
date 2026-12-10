@@ -11,6 +11,7 @@ import {
   OpenBarrierResponse,
 } from "./device-socket.types";
 import { normalizeOpenBarrierResponse } from "./device-socket-runtime.helpers";
+import { logger } from "../../config/plugins/logger.plugin";
 
 const operationalLogsService = buildOperationalLogsService();
 
@@ -29,7 +30,7 @@ export class DeviceSocketRuntimeService {
     }
 
     io.to("Modulos").emit("deviceBindingUpdated", payload);
-    console.log("deviceBindingUpdated emitted:", payload);
+    logger.info("deviceBindingUpdated emitted:", payload);
   }
 
   async handleDisconnect(socket: Socket): Promise<void> {
@@ -72,12 +73,12 @@ export class DeviceSocketRuntimeService {
           authorized: approvedFlag,
         },
       });
-      console.log(`Modulo ${moduloId} disconnected`);
+      logger.info(`Modulo ${moduloId} disconnected`);
     } else {
       this.registry.deleteSession(socket.id);
     }
 
-    console.log(`Socket disconnected: ${socket.id}`);
+    logger.info(`Socket disconnected: ${socket.id}`);
   }
 
   async openBarrier(
@@ -93,7 +94,7 @@ export class DeviceSocketRuntimeService {
 
     if (!authorizedConnection) {
       if (envs.BARRIER_SOCKET_REQUIRED) {
-        console.warn("Open barrier rejected: no authorized device connected", {
+        logger.warn("Open barrier rejected: no authorized device connected", {
           moduloId,
         });
         await operationalLogsService.logIncident({
@@ -115,7 +116,7 @@ export class DeviceSocketRuntimeService {
         );
       }
 
-      console.warn(
+      logger.warn(
         `Modulo ${moduloId} sin dispositivo autorizado conectado. BARRIER_SOCKET_REQUIRED=false`,
       );
       return;
@@ -132,7 +133,7 @@ export class DeviceSocketRuntimeService {
     );
     if (!approvedSession || approvedSession.status !== "APPROVED") {
       this.registry.deleteAuthorizedConnection(moduloId);
-      console.warn(
+      logger.warn(
         "Open barrier rejected: authorized session missing or not approved",
         {
           moduloId,
@@ -153,7 +154,7 @@ export class DeviceSocketRuntimeService {
       this.registry.deleteAuthorizedConnection(moduloId);
 
       if (envs.BARRIER_SOCKET_REQUIRED) {
-        console.warn("Open barrier rejected: authorized socket not available", {
+        logger.warn("Open barrier rejected: authorized socket not available", {
           moduloId,
           socketId: authorizedConnection.socketId,
         });
@@ -176,7 +177,7 @@ export class DeviceSocketRuntimeService {
         );
       }
 
-      console.warn(
+      logger.warn(
         `Socket autorizado ${authorizedConnection.socketId} no disponible para modulo ${moduloId}`,
       );
       return;
@@ -205,7 +206,7 @@ export class DeviceSocketRuntimeService {
       },
     });
 
-    console.log("Open barrier authorized connection validated:", {
+    logger.info("Open barrier authorized connection validated:", {
       moduloId,
       socketId: authorizedConnection.socketId,
       fingerprint: authorizedConnection.fingerprint,
@@ -214,7 +215,7 @@ export class DeviceSocketRuntimeService {
     const response = await this.emitOpenBarrier(socket, payload);
 
     if (!response.ok) {
-      console.warn("Open barrier rejected by device response:", {
+      logger.warn("Open barrier rejected by device response:", {
         moduloId,
         socketId: authorizedConnection.socketId,
         response,
@@ -255,7 +256,7 @@ export class DeviceSocketRuntimeService {
         accessTracking: payload?.accessTracking,
       },
     });
-    console.log("Open barrier succeeded:", {
+    logger.info("Open barrier succeeded:", {
       moduloId,
       socketId: authorizedConnection.socketId,
     });
@@ -310,7 +311,7 @@ export class DeviceSocketRuntimeService {
         socket.disconnect(true);
       }
 
-      console.warn("Authorized device session expired by heartbeat timeout", {
+      logger.warn("Authorized device session expired by heartbeat timeout", {
         moduloId: session.moduloId,
         socketId: session.socketId,
         fingerprint: session.fingerprint,
@@ -330,7 +331,7 @@ export class DeviceSocketRuntimeService {
 
     if (!approvedFingerprint) {
       this.registry.deleteAuthorizedConnection(moduloId);
-      console.warn(
+      logger.warn(
         "Authorized connection invalidated: module has no approved device",
         {
           moduloId,
@@ -359,7 +360,7 @@ export class DeviceSocketRuntimeService {
 
     if (approvedFingerprint !== fingerprint) {
       this.registry.deleteAuthorizedConnection(moduloId);
-      console.warn("Authorized connection invalidated: fingerprint mismatch", {
+      logger.warn("Authorized connection invalidated: fingerprint mismatch", {
         moduloId,
         socketId,
         connectedFingerprint: fingerprint,

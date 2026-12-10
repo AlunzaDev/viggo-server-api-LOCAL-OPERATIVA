@@ -185,6 +185,7 @@ export const envs = {
   PROD: isProd,
   // General /api limit per client address and minute.
   RATE_LIMIT_PER_MINUTE: parseBoundedInteger(env.get("RATE_LIMIT_PER_MINUTE").asString(), 600, 10, 100000),
+  LOG_LEVEL: env.get("LOG_LEVEL").default("info").asEnum(["debug", "info", "warn", "error"] as const),
   JWT_SEED: jwtSeed,
   INSTALLATION_SECRET_KEY: installationSecretKey,
   DATABASE_URL: databaseUrl,

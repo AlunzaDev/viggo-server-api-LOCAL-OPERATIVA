@@ -22,6 +22,7 @@ import { AuthRepository } from "../../../domain/repositories/auth/auth.repositor
 import { PermissionProfileRepository } from "../../../domain/repositories/auth/permission-profile.repository";
 
 import { InstallationIdentityService } from "../installation/installation-identity.service";
+import { logger } from "../../../config";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -149,7 +150,7 @@ export class AuthService {
 
       return this.issueSession(cachedUser, app);
     } catch (error: unknown) {
-      console.warn(
+      logger.warn(
         "[OPERATIVO auth] Remote login against ADMINISTRATIVO failed:",
         {
           endpoint: remoteLogin.endpoint,
@@ -179,7 +180,7 @@ export class AuthService {
 
     ensureUserCanOperate(usuario, app);
 
-    console.warn("[OPERATIVO auth] Offline login granted", {
+    logger.warn("[OPERATIVO auth] Offline login granted", {
       userId: usuario.id,
       app,
       maxAgeDays: envs.OFFLINE_LOGIN_MAX_AGE_DAYS,
@@ -273,7 +274,7 @@ export class AuthService {
   }: RemoteLoginConfig): Promise<UserEntity> {
     const baseUrl = envs.ADMINISTRATIVO_API_URL.replace(/\/+$/, "");
 
-    console.log("[OPERATIVO auth] Attempting remote login:", {
+    logger.info("[OPERATIVO auth] Attempting remote login:", {
       baseUrl,
       endpoint,
       syncEndpoint,
@@ -293,7 +294,7 @@ export class AuthService {
         body: JSON.stringify(credentials),
       });
     } catch {
-      console.warn(
+      logger.warn(
         "[OPERATIVO auth] ADMINISTRATIVO login request threw before response",
       );
 
@@ -301,7 +302,7 @@ export class AuthService {
     }
 
     if (!loginResponse.ok) {
-      console.warn(
+      logger.warn(
         "[OPERATIVO auth] ADMINISTRATIVO login responded with non-ok status",
         {
           status: loginResponse.status,
@@ -338,7 +339,7 @@ export class AuthService {
     }
     const installationId = cloud.installationId;
 
-    console.log(
+    logger.info(
       "[OPERATIVO auth] Requesting sync snapshot after remote login:",
       {
         syncEndpoint,
@@ -372,7 +373,7 @@ export class AuthService {
       } catch (error: unknown) {
         lastSyncError = error;
 
-        console.warn(
+        logger.warn(
           "[OPERATIVO auth] ADMINISTRATIVO sync request threw before response:",
           {
             reason: error instanceof Error ? error.message : String(error),
@@ -392,7 +393,7 @@ export class AuthService {
     }
 
     if (!syncResponse.ok) {
-      console.warn(
+      logger.warn(
         "[OPERATIVO auth] ADMINISTRATIVO sync responded with non-ok status",
         {
           status: syncResponse.status,

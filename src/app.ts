@@ -8,14 +8,15 @@ import { buildOutboxScheduler } from "./presentation/dependencies/outbox.depende
 import { buildLocalRetentionScheduler } from "./presentation/dependencies/retention.dependencies";
 import { HeartbeatSnapshotPublisher } from "./application/services/heartbeat/heartbeat-snapshot.publisher";
 import { InstallationIdentityService } from "./application/services/installation/installation-identity.service";
+import { logger } from "./config/plugins/logger.plugin";
 
 process.on("unhandledRejection", (reason) => {
-    console.error("[UNHANDLED REJECTION]", reason);
+    logger.error("[UNHANDLED REJECTION]", reason);
     process.exit(1);
 });
 
 process.on("uncaughtException", (error) => {
-    console.error("[UNCAUGHT EXCEPTION]", error);
+    logger.error("[UNCAUGHT EXCEPTION]", error);
     process.exit(1);
 });
 
@@ -45,6 +46,6 @@ const server = new Server({
 };
 
 bootstrap().catch((error) => {
-    console.error("[STARTUP ERROR]", error);
+    logger.error("[STARTUP ERROR]", error);
     process.exit(1);
 });

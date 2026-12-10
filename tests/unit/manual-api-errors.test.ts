@@ -15,6 +15,7 @@ import { requireSyncAuth } from "../../src/presentation/middlewares/sync-auth.mi
 import { InstallationController } from "../../src/presentation/routes/installation/installation.controller";
 import { ModuleController } from "../../src/presentation/routes/parking/module.controller";
 import { HealthController } from "../../src/presentation/routes/health/health.controller";
+import { logger } from "../../src/config/plugins/logger.plugin";
 
 vi.mock("../../src/presentation/dependencies/repositories.dependencies", () => ({
   buildAuthRepository: () => ({}),
@@ -92,7 +93,7 @@ describe("manual API error responses", () => {
 
   it("returns contractual 503 for unlinked sync and logs the public error", async () => {
     vi.spyOn(InstallationIdentityService, "getCloudCredentials").mockResolvedValue(null);
-    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const log = vi.spyOn(logger, "error").mockImplementation(() => undefined);
     const result = response();
     const next = vi.fn();
     await requireSyncAuth(request(), result.res, next);
@@ -120,7 +121,7 @@ describe("manual API error responses", () => {
   });
 
   it("returns contractual 503 for failed database health and preserves successful health bodies", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(logger, "error").mockImplementation(() => undefined);
     const failed = { status: "error", latencyMs: null };
     const healthy = { status: "ok", latencyMs: 1 };
     const getDatabaseHealth = vi.fn().mockResolvedValueOnce(failed).mockResolvedValueOnce(healthy);
@@ -135,7 +136,7 @@ describe("manual API error responses", () => {
   });
 
   it("hides persisted sync exceptions in health error details without changing success bodies", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(logger, "error").mockImplementation(() => undefined);
     const secret = "SELECT secret FROM internal_table";
     const installation = { status: "pending", proyectoId: "project", lastSyncStatus: "failed", lastSyncError: secret };
     const findDefault = vi.fn().mockResolvedValue(installation);
