@@ -59,6 +59,7 @@ export const ModuleDeviceRuntimeSchema = z.strictObject({
   connectionStatus: z.enum(["CONNECTED", "DISCONNECTED", "PENDING", "REJECTED", "MISMATCH"]),
   isConnected: z.boolean(), isAuthorized: z.boolean(), connectedAt: DateTimeSchema.optional(),
   lastHeartbeatAt: DateTimeSchema.optional(), lastDisconnectAt: DateTimeSchema.optional(), message: z.string().optional(),
+  releaseVersion: z.string().optional(), releasePlatform: z.string().optional(),
 });
 export const ModuleRemoteSupportSchema = z.strictObject({
   provider: z.enum(["MESHCENTRAL", "RUSTDESK", "VIGGO_REMOTE", "CUSTOM"]), enabled: z.boolean(),

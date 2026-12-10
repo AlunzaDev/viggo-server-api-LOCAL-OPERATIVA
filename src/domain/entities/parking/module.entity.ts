@@ -93,6 +93,8 @@ export interface ModuleDeviceRuntime {
     lastHeartbeatAt?: Date;
     lastDisconnectAt?: Date;
     message?: string;
+    releaseVersion?: string;
+    releasePlatform?: string;
 }
 
 export type ModuleRemoteSupportProvider = RemoteSupportProvider;
@@ -477,6 +479,8 @@ function parseDeviceRuntime(value: unknown): ModuleDeviceRuntime | null {
                       "deviceRuntime.lastDisconnectAt",
                   ),
         message: String(runtime.message ?? "").trim() || undefined,
+        releaseVersion: String(runtime.releaseVersion ?? "").trim() || undefined,
+        releasePlatform: String(runtime.releasePlatform ?? "").trim() || undefined,
     };
 }
 

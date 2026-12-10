@@ -2,6 +2,8 @@ import { ModuleCrudService } from "../../application/services/parking/module-cru
 import { ModuleDeviceLifecycleService } from "../../application/services/parking/module-device-lifecycle.service";
 import { HeartbeatSnapshotService } from "../../application/services/heartbeat/heartbeat-snapshot.service";
 import { HeartbeatSnapshotPublisher } from "../../application/services/heartbeat/heartbeat-snapshot.publisher";
+import { operativoRelease } from "../../application/services/release/reported-release";
+import { appVersion } from "../../config";
 import { MeshCentralDeviceResolverService } from "../../infrastructure/remote-support/meshcentral-device-resolver.service";
 import { MeshCentralSessionUrlService } from "../../infrastructure/remote-support/meshcentral-session-url.service";
 import { passwordHasher } from "../../infrastructure/auth/password-hasher";
@@ -35,7 +37,7 @@ export const buildModuleService = (withRemoteSupport = false): ModuleService => 
   return new ModuleService(
     new ModuleCrudService(modules, projects),
     new ModuleDeviceLifecycleService(modules, passwordHasher),
-    new HeartbeatSnapshotService(modules, projects, installations, adminHttpClient),
+    new HeartbeatSnapshotService(modules, projects, installations, adminHttpClient, operativoRelease(appVersion())),
     deviceBindingPublisher,
     HeartbeatSnapshotPublisher.shared,
     remoteSupport,

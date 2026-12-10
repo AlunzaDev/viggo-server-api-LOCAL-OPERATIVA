@@ -10,6 +10,7 @@ import { ModuleRepository } from "../../../domain/repositories/parking/module.re
 import { ProjectRepository } from "../../../domain/repositories/parking/project.repository";
 import { InstallationIdentityService } from "../installation/installation-identity.service";
 import { LocalInstallationService } from "../installation/local-installation.service";
+import type { ReportedRelease } from "../release/reported-release";
 
 const buildCloudUrl = (path: string) =>
   `${envs.ADMINISTRATIVO_API_URL.replace(/\/+$/, "")}${path}`;
@@ -21,6 +22,7 @@ export class HeartbeatSnapshotService {
     private readonly projectRepository: ProjectRepository,
     private readonly installations: LocalInstallationService,
     private readonly adminHttp: AdminHttpClient,
+    private readonly release: ReportedRelease | null = null,
   ) {}
 
   async buildSnapshot(proyectoId: string) {
@@ -28,6 +30,7 @@ export class HeartbeatSnapshotService {
     const modulos = await this.moduleRepository.getByProject(proyectoId);
     const now = Date.now();
     const installationId = await InstallationIdentityService.getInstallationId();
+    const release = this.release;
 
     const modules = modulos.map((modulo) => {
       const runtime = modulo.deviceRuntime;
@@ -55,6 +58,9 @@ export class HeartbeatSnapshotService {
         lastHeartbeatAt: lastHeartbeatAt || null,
         lastDisconnectAt: runtime?.lastDisconnectAt?.getTime() ?? null,
         connectedAt: runtime?.connectedAt?.getTime() ?? null,
+        ...(runtime?.releaseVersion
+          ? { release: { version: runtime.releaseVersion, platform: runtime.releasePlatform ?? "" } }
+          : {}),
         deviceBinding: modulo.deviceBinding
           ? {
               fingerprint: modulo.deviceBinding.fingerprint,
@@ -149,6 +155,7 @@ export class HeartbeatSnapshotService {
           installationId,
           projectName: proyecto?.nombre ?? "",
           projectIdentifier: proyecto?.identificador ?? "",
+          ...(release ? { release } : {}),
         },
       },
     };

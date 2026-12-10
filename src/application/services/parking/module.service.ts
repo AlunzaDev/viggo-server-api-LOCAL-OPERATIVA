@@ -16,6 +16,7 @@ import { ModuleCrudService } from "./module-crud.service";
 import { ModuleDeviceLifecycleService } from "./module-device-lifecycle.service";
 import type { RemoteSupportService } from "../remote-support/remote-support.service";
 import { logger } from "../../../config";
+import type { ReportedRelease } from "../release/reported-release";
 
 /** Lowercase without accents, for the free-text search. */
 const normalizeText = (value: string) =>
@@ -114,7 +115,7 @@ export class ModuleService {
 
   recordAuthorizedHeartbeat(
     id: string,
-    payload: DeviceRegistrationPayload & { socketId?: string; message?: string },
+    payload: DeviceRegistrationPayload & { socketId?: string; message?: string; release?: ReportedRelease | null },
   ): Promise<ModuleEntity> {
     return this.withHeartbeatSync(
       this.deviceLifecycleService.recordAuthorizedHeartbeat(id, payload),

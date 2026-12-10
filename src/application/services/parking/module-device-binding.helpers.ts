@@ -36,6 +36,8 @@ export function buildDeviceRuntimePayload(payload: DeviceRuntimePayload) {
     lastHeartbeatAt: payload.lastHeartbeatAt,
     lastDisconnectAt: payload.lastDisconnectAt,
     message: String(payload.message ?? "").trim() || undefined,
+    releaseVersion: payload.release?.version,
+    releasePlatform: payload.release?.platform,
   };
 }
 

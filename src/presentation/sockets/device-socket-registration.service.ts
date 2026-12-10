@@ -2,6 +2,7 @@ import { Socket } from "socket.io";
 import { CustomError } from "../../domain/errors/custom.error";
 import { buildOperationalLogsService } from "../dependencies/operational-logs.dependencies";
 import { ModuleService } from "../../application/services/parking/module.service";
+import { reportedRelease } from "../../application/services/release/reported-release";
 import { DeviceSessionRegistry } from "./device-session-registry";
 import {
   DeviceRegistrationEventPayload,
@@ -83,6 +84,7 @@ export class DeviceSocketRegistrationService {
         connectedAt: now,
         lastHeartbeatAt: now,
         message: "Dispositivo autorizado conectado",
+        release: reportedRelease(payload.release),
       });
 
       await this.moduleService.recordDeviceConnectionAudit(moduloId, {
@@ -194,6 +196,7 @@ export class DeviceSocketRegistrationService {
         deviceSecret: String(payload.deviceSecret ?? "").trim(),
         socketId: socket.id,
         message: "Heartbeat autorizado recibido",
+        release: reportedRelease(payload.release),
       });
 
       this.registry.touchSession(socket.id);

@@ -273,6 +273,10 @@ const runtimeColumns = (runtime: ModuleDeviceRuntime) => ({
   lastHeartbeatAt: runtime.lastHeartbeatAt ?? null,
   lastDisconnectAt: runtime.lastDisconnectAt ?? null,
   message: runtime.message ?? "",
+  // A device that does not report its version keeps the last one it did.
+  ...(runtime.releaseVersion
+    ? { releaseVersion: runtime.releaseVersion, releasePlatform: runtime.releasePlatform ?? "" }
+    : {}),
 });
 
 /** Upserts a 1:1 child row, or deletes it when the value is null. */

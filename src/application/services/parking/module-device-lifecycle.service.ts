@@ -5,6 +5,7 @@ import {
 } from "../../../domain/entities/parking/module.entity";
 import { CustomError } from "../../../domain/errors/custom.error";
 import { ModuleRepository } from "../../../domain/repositories/parking/module.repository";
+import type { ReportedRelease } from "../release/reported-release";
 import {
   buildDeviceRuntimePayload,
   buildNextDeviceBinding,
@@ -290,6 +291,7 @@ export class ModuleDeviceLifecycleService {
     payload: DeviceRegistrationPayload & {
       socketId?: string;
       message?: string;
+      release?: ReportedRelease | null;
     },
   ): Promise<ModuleEntity> {
     const modulo = await this.getModuleById(id);
@@ -361,6 +363,7 @@ export class ModuleDeviceLifecycleService {
         message:
           String(payload.message ?? "").trim() ||
           "Heartbeat autorizado recibido",
+        release: payload.release,
       }),
     });
 

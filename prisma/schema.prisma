@@ -564,6 +564,8 @@ model ModuloDeviceRuntime {
   lastHeartbeatAt  DateTime?              @map("last_heartbeat_at") @db.Timestamptz(3)
   lastDisconnectAt DateTime?              @map("last_disconnect_at") @db.Timestamptz(3)
   message          String                 @default("")
+  releaseVersion   String                 @default("") @map("release_version")
+  releasePlatform  String                 @default("") @map("release_platform")
 
   modulo Modulo @relation(fields: [moduloId], references: [id], onDelete: Cascade)
 

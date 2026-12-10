@@ -2,6 +2,7 @@ import {
   ModuleDeviceConnectionAuditStatus,
   ModuleDeviceRuntimeConnectionStatus,
 } from "../../../domain/entities/parking/module.entity";
+import type { ReportedRelease } from "../release/reported-release";
 
 export interface DeviceRegistrationPayload {
   fingerprint: string;
@@ -43,6 +44,7 @@ export interface DeviceRuntimePayload {
   lastHeartbeatAt?: Date;
   lastDisconnectAt?: Date;
   message?: string;
+  release?: ReportedRelease | null;
 }
 
 export type { ModuleFilters } from "../../../domain/datasources/parking/module.datasource";

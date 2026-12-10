@@ -55,6 +55,8 @@ export interface DeviceRegistrationEventPayload {
   deviceFingerprint?: string;
   deviceIdentity?: DeviceIdentityPayload;
   deviceSecret?: string;
+  // Version and platform the device runs, `{ version, platform }` (expendedora-viggo#1).
+  release?: unknown;
 }
 
 // Shared with ADMINISTRATIVO, which reads the same heartbeats from the cloud mirror.
