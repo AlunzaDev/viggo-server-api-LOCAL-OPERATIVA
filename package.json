@@ -23,8 +23,8 @@
   "dependencies": {
     "@alunzadev/viggo-contracts": "^0.3.0",
     "@asteasolutions/zod-to-openapi": "^9.1.0",
-    "@prisma/adapter-pg": "7.10.0",
-    "@prisma/client": "7.10.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^17.2.1",
@@ -36,7 +36,8 @@
     "zod": "^4.6.7"
   },
   "overrides": {
-    "socket.io-parser": "4.2.7"
+    "socket.io-parser": "4.2.7",
+    "effect": "^3.22.6"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -49,7 +50,7 @@
     "ajv-formats": "^3.0.1",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
-    "prisma": "7.10.0",
+    "prisma": "7.10.1",
     "tsx": "4.23.15",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
