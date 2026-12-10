@@ -1,3 +1,4 @@
+import type { DesiredRelease } from "../../application/services/release/desired-release.service";
 import type { RuntimeAccessTrackingPayload } from "../../domain/ports/parking/device-gateway";
 export type { RuntimeAccessTrackingPayload, OpenBarrierCommandPayload, DeviceBindingUpdatedPayload } from "../../domain/ports/parking/device-gateway";
 export interface OpenBarrierResponse {
@@ -5,6 +6,10 @@ export interface OpenBarrierResponse {
   error?: string;
   code?: string;
   deviceSecret?: string;
+  // Heartbeat only (LOCAL-OPERATIVA#25): what the device should run, null when nothing.
+  desiredRelease?: DesiredRelease | null;
+  // Heartbeat only: id of the update result now on record, so the device stops sending it.
+  updateResultAck?: string;
 }
 
 export type DeviceRuntimeAccessEventName =
@@ -57,6 +62,8 @@ export interface DeviceRegistrationEventPayload {
   deviceSecret?: string;
   // Version and platform the device runs, `{ version, platform }` (expendedora-viggo#1).
   release?: unknown;
+  // How its last update ended, `{ id, status, from, to, reason }`, until acknowledged.
+  updateResult?: unknown;
 }
 
 // Shared with ADMINISTRATIVO, which reads the same heartbeats from the cloud mirror.

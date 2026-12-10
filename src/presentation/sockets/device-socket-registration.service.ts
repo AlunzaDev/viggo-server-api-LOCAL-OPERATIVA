@@ -3,6 +3,8 @@ import { CustomError } from "../../domain/errors/custom.error";
 import { buildOperationalLogsService } from "../dependencies/operational-logs.dependencies";
 import { ModuleService } from "../../application/services/parking/module.service";
 import { reportedRelease } from "../../application/services/release/reported-release";
+import type { DesiredReleaseService } from "../../application/services/release/desired-release.service";
+import { describeUpdateResult, parseUpdateResult } from "../../application/services/release/update-result";
 import { DeviceSessionRegistry } from "./device-session-registry";
 import {
   DeviceRegistrationEventPayload,
@@ -15,12 +17,15 @@ const operationalLogsService = buildOperationalLogsService();
 type SocketResponseCallback = (response: OpenBarrierResponse) => void;
 
 export class DeviceSocketRegistrationService {
+  private readonly recordedUpdateResults = new Map<string, string>();
+
   constructor(
     private readonly moduleService: ModuleService,
     private readonly registry: DeviceSessionRegistry,
     private readonly getModuleIdFromToken: (moduleToken: string) => Promise<string>,
     private readonly getRemoteAddress: (socket: Socket) => string,
     private readonly normalizeFingerprint: (fingerprint?: string) => string,
+    private readonly desiredReleases?: Pick<DesiredReleaseService, "forExpendedora">,
   ) {}
 
   async handleDeviceRegistration(
@@ -200,7 +205,13 @@ export class DeviceSocketRegistrationService {
       });
 
       this.registry.touchSession(socket.id);
-      callback?.({ ok: true });
+      const updateResultAck = await this.recordUpdateResult(moduloId, payload.updateResult);
+      const release = reportedRelease(payload.release);
+      callback?.({
+        ok: true,
+        desiredRelease: release ? this.desiredReleases?.forExpendedora(release.platform) ?? null : null,
+        ...(updateResultAck ? { updateResultAck } : {}),
+      });
     } catch (error) {
       await this.handleHeartbeatError(socket, payload, error, callback);
     }
@@ -384,5 +395,27 @@ export class DeviceSocketRegistrationService {
         String(payload.deviceIdentity?.location_label ?? "").trim() || null,
       hasDeviceSecret: Boolean(String(payload.deviceSecret ?? "").trim()),
     });
+  }
+
+  /**
+   * Puts a device's update result in the operational log once and returns its id, so the
+   * device stops sending it. A result already on record is acknowledged again without a new entry.
+   */
+  private async recordUpdateResult(moduloId: string, value: unknown): Promise<string | undefined> {
+    const result = parseUpdateResult(value);
+    if (!result) return undefined;
+    if (this.recordedUpdateResults.get(moduloId) === result.id) return result.id;
+
+    await operationalLogsService.logEvent({
+      scope: "device",
+      type: `device_update_${result.status}`,
+      severity: result.status === "updated" ? "info" : "warning",
+      moduloId,
+      source: "device",
+      message: describeUpdateResult(result),
+      metadata: { updateId: result.id, from: result.from, to: result.to, reason: result.reason },
+    });
+    this.recordedUpdateResults.set(moduloId, result.id);
+    return result.id;
   }
 }

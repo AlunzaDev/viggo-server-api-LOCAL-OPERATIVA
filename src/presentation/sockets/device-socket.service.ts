@@ -1,6 +1,7 @@
 import { Server as SocketServer, Socket } from "socket.io";
 import { JwtPlugin } from "../../config/plugins/jwt.plugin";
 import { ModuleService } from "../../application/services/parking/module.service";
+import type { DesiredReleaseService } from "../../application/services/release/desired-release.service";
 import { TicketRepository } from "../../domain/repositories/parking/ticket.repository";
 import { DeviceRuntimeAccessEventService } from "./device-runtime-access-event.service";
 import { DeviceSessionRegistry } from "./device-session-registry";
@@ -23,6 +24,7 @@ export class DeviceSocketService {
     private readonly moduleService: ModuleService,
     private readonly registry: DeviceSessionRegistry,
     ticketRepository: TicketRepository,
+    desiredReleases?: Pick<DesiredReleaseService, "forExpendedora">,
   ) {
     this.registrationService = new DeviceSocketRegistrationService(
       this.moduleService,
@@ -30,6 +32,7 @@ export class DeviceSocketService {
       this.getModuleIdFromToken.bind(this),
       this.getRemoteAddress.bind(this),
       this.normalizeFingerprint.bind(this),
+      desiredReleases,
     );
     this.runtimeService = new DeviceSocketRuntimeService(
       this.moduleService,

@@ -267,6 +267,13 @@ export const envs = {
     0,
     300000,
   ),
+  // How often the expendedora version each platform should run is asked to ADMINISTRATIVO.
+  RELEASES_SYNC_INTERVAL_MS: parseBoundedInteger(
+    env.get("RELEASES_SYNC_INTERVAL_MS").asString(),
+    300000,
+    30000,
+    3600000,
+  ),
   // Delivery of the local outbox to ADMINISTRATIVO (offline-first).
   OUTBOX_SYNC_ENABLED: env.get("OUTBOX_SYNC_ENABLED").default("true").asBool(),
   OUTBOX_SYNC_INTERVAL_MS: parseBoundedInteger(
