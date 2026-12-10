@@ -151,4 +151,4 @@ Rutas que los descartan en lugar de rechazarlos (`unknownBody: "ignore"`):
 6. Crear rutas, controller y middlewares en presentation. Mantener los contratos HTTP y Socket.IO existentes.
 7. Ensamblar el módulo en `presentation/dependencies`; construir los schedulers allí y arrancarlos en el punto de entrada si corresponde.
 8. Añadir pruebas unitarias y de integración con PostgreSQL de pruebas para casos de uso, transacciones y permisos. No cambiar aserciones existentes para hacer pasar un refactor.
-9. Ejecutar `npm run check`, `npm test` y `git diff --check`. No silenciar lint ni cambiar el formato de errores, Zod u OpenAPI para resolver una frontera de capa.
+9. Ejecutar `npm run check`, `npm test` y `git diff --check` (niveles y reglas en [pruebas.md](pruebas.md)). No silenciar lint ni cambiar el formato de errores, Zod u OpenAPI para resolver una frontera de capa.
