@@ -5,7 +5,7 @@ API_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CONTEXT_ROOT="$(cd "$API_ROOT/.." && pwd)"
 IMAGE="${VIGGO_OPERATIVO_IMAGE_NAME:-ghcr.io/alunzadev/viggo-operativo}"
 PLATFORM="linux/amd64"
-VERSION="$(node -p "require('$API_ROOT/package.json').version")"
+VERSION="$(cd "$API_ROOT" && node -p "require('./package.json').version")"
 
 if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   echo "La versión de package.json no es MAJOR.MINOR.PATCH: '$VERSION'" >&2
