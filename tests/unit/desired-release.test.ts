@@ -7,6 +7,7 @@ import type { AdminHttpClient } from "../../src/domain/ports/admin/admin-http-cl
 
 const DIGEST = `sha256:${"a".repeat(64)}`;
 const arm = { version: "1.0.1", image: "cejadali/viggo-expendedora", digest: DIGEST, platform: "linux/arm64", channel: "general" };
+const operativo = { version: "1.2.0", image: "cejadali/viggo-operativo", digest: DIGEST, platform: "linux/amd64", channel: "pilot" };
 
 const linked = (linkedInstallation: boolean) => {
   const installation = linkedInstallation
@@ -51,7 +52,7 @@ describe("DesiredReleaseService", () => {
 
   it("asks ADMIN with the installation credentials and answers per platform", async () => {
     linked(true);
-    const { http, calls } = cloud(200, { operativo: null, expendedora: { "linux/arm64": arm, "linux/amd64": null } });
+    const { http, calls } = cloud(200, { operativo, expendedora: { "linux/arm64": arm, "linux/amd64": null } });
     const service = new DesiredReleaseService(http);
 
     expect(await service.refresh()).toBe(true);
@@ -60,6 +61,14 @@ describe("DesiredReleaseService", () => {
     expect(service.forExpendedora("linux/arm64")).toEqual(arm);
     expect(service.forExpendedora("linux/amd64")).toBeNull();
     expect(service.forExpendedora("windows/amd64")).toBeNull();
+    expect(service.forOperativo()).toEqual(operativo);
+  });
+
+  it("ignores an operativo package for a platform other than linux/amd64", async () => {
+    linked(true);
+    const service = new DesiredReleaseService(cloud(200, { operativo: { ...operativo, platform: "linux/arm64" } }).http);
+    await service.refresh();
+    expect(service.forOperativo()).toBeNull();
   });
 
   it("keeps the last good answer when ADMIN fails", async () => {

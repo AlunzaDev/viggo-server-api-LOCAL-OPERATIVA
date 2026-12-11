@@ -46,6 +46,7 @@ export const parseDesiredRelease = (value: unknown, platform: ReleasePlatform): 
  */
 export class DesiredReleaseService {
   private expendedora = new Map<ReleasePlatform, DesiredRelease>();
+  private operativo: DesiredRelease | null = null;
 
   constructor(private readonly adminHttp: AdminHttpClient) {}
 
@@ -64,17 +65,25 @@ export class DesiredReleaseService {
       return false;
     }
 
-    const body = (await response.json().catch(() => null)) as { expendedora?: Record<string, unknown> } | null;
+    const body = (await response.json().catch(() => null)) as {
+      expendedora?: Record<string, unknown>;
+      operativo?: unknown;
+    } | null;
     const next = new Map<ReleasePlatform, DesiredRelease>();
     for (const platform of RELEASE_PLATFORMS) {
       const desired = parseDesiredRelease(body?.expendedora?.[platform], platform);
       if (desired) next.set(platform, desired);
     }
     this.expendedora = next;
+    this.operativo = parseDesiredRelease(body?.operativo, "linux/amd64");
     return true;
   }
 
   forExpendedora(platform: unknown): DesiredRelease | null {
     return isReleasePlatform(platform) ? this.expendedora.get(platform) ?? null : null;
+  }
+
+  forOperativo(): DesiredRelease | null {
+    return this.operativo;
   }
 }

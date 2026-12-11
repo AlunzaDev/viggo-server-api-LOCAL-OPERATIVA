@@ -24,11 +24,13 @@ import { syncDocs } from "../routes/sync/sync.openapi";
 import { localReportsDocs } from "../routes/local-reports/local-reports.openapi";
 import { operationalLogsDocs } from "../routes/operational-logs/operational-logs.openapi";
 import { monthlyFlushDocs } from "../routes/monthly-flush/monthly-flush.openapi";
+import { systemDocs } from "../routes/system/system.openapi";
 
 export type ApiDocs = (registry: OpenAPIRegistry) => void;
 const MODULE_DOCS: ApiDocs[] = [
   rootDocs,
   healthDocs,
+  systemDocs,
   authDocs,
   localUserDocs,
   installationDocs,

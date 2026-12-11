@@ -22,6 +22,7 @@ import { buildLocalProjectScopeMiddleware } from "../dependencies/installation.d
 import { HealthRoutes } from "./health/health.routes";
 import { DeviceSetupRoutes } from "./device-setup/device-setup.routes";
 import { OccupancyRoutes } from "./parking/occupancy.routes";
+import { SystemRoutes } from "./system/system.routes";
 
 export class AppRoutes {
   static get routes(): Router {
@@ -37,6 +38,7 @@ export class AppRoutes {
 
     router.use("/api", docsRoutes());
     router.use("/api/health", HealthRoutes.routes);
+    router.use("/api/system", SystemRoutes.routes);
 
     // Identidad local de usuarios previamente sincronizados desde ADMINISTRATIVO.
     router.use("/api/auth", AuthRoutes.routes);
