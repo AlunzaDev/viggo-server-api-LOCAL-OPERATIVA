@@ -72,7 +72,11 @@ services:
       OPERATIVO_URL: http://operativo:8080
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+      # Read-only GHCR session: docker --config ./docker-config login ghcr.io
+      - ./docker-config:/root/.docker:ro
       - ${VIGGO_DEPLOY_DIR:?VIGGO_DEPLOY_DIR es requerido}:/deploy
+      # Same path as on the host: compose resolves env_file and relative paths against it.
+      - ${VIGGO_DEPLOY_DIR:?VIGGO_DEPLOY_DIR es requerido}:${VIGGO_DEPLOY_DIR:?VIGGO_DEPLOY_DIR es requerido}
 
 volumes:
   postgres-data:

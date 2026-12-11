@@ -121,11 +121,18 @@ El script se niega a sobrescribir una version ya publicada:
 ./scripts/publish-operativo-image.sh
 ```
 
-En la PC del estacionamiento, inicia sesion una vez con un token de GHCR de solo lectura:
+En la PC del estacionamiento, inicia sesion una vez con un token de GHCR de solo lectura
+(`read:packages`, de una cuenta de servicio de AlunzaDev, no de una persona). La sesion se
+guarda en `docker-config/` dentro de la carpeta del deploy, porque el servicio `updater` la
+necesita para descargar versiones nuevas y la monta en modo solo lectura:
 
 ```bash
-echo "$GHCR_READ_TOKEN" | docker login ghcr.io -u USUARIO --password-stdin
+echo "$GHCR_READ_TOKEN" | docker --config ./docker-config login ghcr.io -u USUARIO --password-stdin
+DOCKER_CONFIG=./docker-config docker compose -f docker-compose.operativo.yml pull
 ```
+
+Si `docker login` guarda la sesion en el llavero del sistema (`credsStore`), el contenedor
+no la ve: revisa que `docker-config/config.json` tenga la entrada `auths` de `ghcr.io`.
 
 Configura `.env` con los secretos de la instalacion y el digest exacto publicado:
 
@@ -150,6 +157,11 @@ El servicio `updater` consulta cada minuto la version deseada. Antes de reemplaz
 `operativo`, crea `backups/postgres/pre-update-*.dump`, descarga la imagen por digest y
 espera hasta cinco minutos a que la version nueva responda. Si no responde, restaura la
 referencia anterior y bloquea ese digest.
+
+`updater` monta la carpeta del deploy dos veces: en `/deploy` y en la misma ruta que tiene
+en el host (`VIGGO_DEPLOY_DIR`), porque `docker compose` resuelve el `env_file` y las rutas
+relativas contra esa ruta. En Docker Desktop para Windows, usa la forma
+`/run/desktop/mnt/host/c/...` en `VIGGO_DEPLOY_DIR`.
 
 El estado queda en `update-state.json` y el resultado pendiente de registrar en
 `update-result.json`, ambos dentro de `VIGGO_DEPLOY_DIR`. Para desbloquear un digest,
