@@ -28,6 +28,7 @@ export const DevicesHealthSchema = z.strictObject({
 
 export const HealthSummarySchema = z.strictObject({
   service: z.literal("viggo-operativo"),
+  version: z.string(),
   status: z.enum(["ok", "degraded"]),
   serverTime: z.number(),
   db: DatabaseHealthSchema,

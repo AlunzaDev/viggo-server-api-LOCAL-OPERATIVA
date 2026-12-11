@@ -33,6 +33,7 @@
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.2",
     "pg": "8.23.1",
+    "prisma": "7.10.1",
     "socket.io": "^4.8.3",
     "zod": "^4.6.7"
   },
@@ -51,7 +52,6 @@
     "ajv-formats": "^3.0.1",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
-    "prisma": "7.10.1",
     "tsx": "4.23.15",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",

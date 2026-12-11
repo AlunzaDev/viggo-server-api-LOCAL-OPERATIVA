@@ -198,6 +198,7 @@ export const envs = {
   HOST: env.get("HOST").default("0.0.0.0").asString(),
   PORT: env.get("PORT").required().asPortNumber() ?? 8080,
   PUBLIC_PATH: env.get("PUBLIC_PATH").required().asString() ?? "public",
+  WEB_DIST_PATH: env.get("WEB_DIST_PATH").default("").asString().trim(),
 
   WEB_SERVICE_URL: webServiceUrl,
   WEB_CLIENT_URL: webClientUrl,

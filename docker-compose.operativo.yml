@@ -1,0 +1,64 @@
+name: viggo-operativo
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-viggo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD es requerido}
+      POSTGRES_DB: ${POSTGRES_DB:-viggo_operativo}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres-backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-3600}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:-viggo}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD es requerido}
+      PGDATABASE: ${POSTGRES_DB:-viggo_operativo}
+    volumes:
+      - ./backups/postgres:/backups
+    command: ["sh", "-c", "while true; do now=$$(date +%Y%m%d-%H%M%S); file=/backups/$$PGDATABASE-$$now.dump; if pg_dump --format=custom --file=$$file.tmp; then mv $$file.tmp $$file; else rm -f $$file.tmp; echo 'pg_dump failed' >&2; fi; find /backups -maxdepth 1 -name '*.dump' -mtime +$$BACKUP_RETENTION_DAYS -delete; sleep $$BACKUP_INTERVAL_SECONDS; done"]
+
+  operativo:
+    image: ${VIGGO_OPERATIVO_IMAGE:?VIGGO_OPERATIVO_IMAGE es requerido}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - ${OPERATIVO_ENV_FILE:-.env}
+    environment:
+      APP_ENV: prod
+      PROD: "true"
+      PORT: 8080
+      PUBLIC_PATH: public
+      WEB_DIST_PATH: /project/web
+      DATABASE_URL: postgresql://${POSTGRES_USER:-viggo}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-viggo_operativo}
+    ports:
+      - "${VIGGO_OPERATIVO_PORT:-8081}:8080"
+    volumes:
+      - ./public/uploads:/project/public/uploads
+      - ./logs:/project/logs
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:8080/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+volumes:
+  postgres-data:

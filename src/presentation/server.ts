@@ -8,11 +8,13 @@ import { requestLoggingMiddleware } from "./middlewares/request-logging.middlewa
 import { apiRateLimit, securityHeaders } from "./middlewares/security.middleware";
 import { SocketServerPlugin } from "./sockets/socket-server";
 import { logger } from "../config/plugins/logger.plugin";
+import { registerWebApp } from "./middlewares/web-app.middleware";
 
 interface ServerOptions {
   host?: string;
   port: number;
   publicPath?: string;
+  webDistPath?: string;
   routes: Router;
 }
 
@@ -24,18 +26,21 @@ export class Server {
   private readonly port: number;
   private readonly publicPath: string;
   private readonly routes: Router;
+  private readonly webDistPath: string;
   private shuttingDown = false;
 
   constructor({
     host = "0.0.0.0",
     port,
     publicPath = "public",
+    webDistPath = "",
     routes,
   }: ServerOptions) {
     this.host = host;
     this.port = port;
     this.publicPath = publicPath;
     this.routes = routes;
+    this.webDistPath = webDistPath;
     this.httpServer = createServer(this.app);
   }
 
@@ -77,9 +82,11 @@ export class Server {
     }));
     this.app.use(express.json({ limit: "2mb" }));
     this.app.use(express.urlencoded({ extended: true }));
+    const registerSpaFallback = registerWebApp(this.app, this.webDistPath);
     this.app.use(express.static(this.publicPath));
     this.app.use(requestLoggingMiddleware);
     this.app.use(this.routes);
+    registerSpaFallback();
 
     registerErrorMiddlewares(this.app);
 

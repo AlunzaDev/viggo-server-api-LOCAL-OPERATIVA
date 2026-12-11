@@ -107,3 +107,38 @@ docker compose --env-file .env.docker start backend
 - API y Postgres reinician con `restart: unless-stopped`.
 - Los eventos ya enviados a la nube se borran despues de `OUTBOX_RETENTION_DAYS` (30 por default).
 - Para produccion, usar secretos reales y no subir `.env.docker`.
+
+## Imagen unica de OPERATIVO
+
+La imagen `ghcr.io/alunzadev/viggo-operativo` incluye API, migraciones y Web Operativa.
+El script de arranque aplica `prisma migrate deploy` antes de iniciar la API; un fallo de
+migracion impide que el contenedor arranque.
+
+Para publicar una version nueva, primero actualiza `package.json` y autentica GitHub CLI.
+El script se niega a sobrescribir una version ya publicada:
+
+```bash
+./scripts/publish-operativo-image.sh
+```
+
+En la PC del estacionamiento, inicia sesion una vez con un token de GHCR de solo lectura:
+
+```bash
+echo "$GHCR_READ_TOKEN" | docker login ghcr.io -u USUARIO --password-stdin
+```
+
+Configura `.env` con los secretos de la instalacion y el digest exacto publicado:
+
+```dotenv
+VIGGO_OPERATIVO_IMAGE=ghcr.io/alunzadev/viggo-operativo@sha256:DIGEST
+POSTGRES_PASSWORD=CLAVE_SEGURA
+```
+
+Luego instala o actualiza los tres servicios:
+
+```bash
+docker compose -f docker-compose.operativo.yml up -d
+```
+
+La API y la web comparten `${VIGGO_OPERATIVO_PORT:-8081}`. Los datos de PostgreSQL,
+los uploads, los logs y los respaldos permanecen fuera del contenedor reemplazable.

@@ -16,6 +16,7 @@ export class HealthController {
   constructor(
     private readonly health: HealthRepository,
     private readonly installations: LocalInstallationService,
+    private readonly version: () => string = () => "",
   ) {}
 
   summary = async (_req: Request, res: Response) => {
@@ -30,6 +31,7 @@ export class HealthController {
         : "degraded";
     const snapshot = {
       service: "viggo-operativo",
+      version: this.version(),
       status,
       serverTime: Date.now(),
       db,

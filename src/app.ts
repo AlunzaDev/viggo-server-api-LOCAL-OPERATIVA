@@ -32,6 +32,7 @@ const server = new Server({
   host: envs.HOST,
   port: envs.PORT,
   publicPath: envs.PUBLIC_PATH,
+  webDistPath: envs.WEB_DIST_PATH,
   routes: AppRoutes.routes,
 });
 
