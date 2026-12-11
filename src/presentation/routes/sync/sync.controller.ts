@@ -84,8 +84,9 @@ export class SyncController {
         resolvedByUserName?: unknown;
         notes?: unknown;
       };
-      const modulo = await this.moduleService.approveDeviceBindingRequest(
+      const modulo = await this.moduleService.applyDeviceBindingResolution(
         String(req.params.id ?? "").trim(),
+        "APPROVED",
         {
           fingerprint:
             typeof body.fingerprint === "string"
@@ -115,8 +116,9 @@ export class SyncController {
         rejectionReason?: unknown;
         notes?: unknown;
       };
-      const modulo = await this.moduleService.rejectDeviceBindingRequest(
+      const modulo = await this.moduleService.applyDeviceBindingResolution(
         String(req.params.id ?? "").trim(),
+        "REJECTED",
         {
           fingerprint:
             typeof body.fingerprint === "string"

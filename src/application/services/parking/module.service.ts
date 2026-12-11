@@ -171,6 +171,10 @@ export class ModuleService {
    */
   async resolveDeviceBinding(id: string, status: DeviceBindingResolution, payload: { fingerprint?: string; notes?: string }, access: ProjectAccess) {
     await this.getAccessibleModule(id, access);
+    return this.applyDeviceBindingResolution(id, status, payload);
+  }
+
+  async applyDeviceBindingResolution(id: string, status: DeviceBindingResolution, payload: { fingerprint?: string; notes?: string }) {
     const modulo = status === "RESET"
       ? await this.resetDeviceBinding(id)
       : status === "APPROVED"

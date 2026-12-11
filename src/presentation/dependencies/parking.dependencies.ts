@@ -22,8 +22,12 @@ import { TicketService } from "../../application/services/parking/ticket.service
 import { ParkingFeeService } from "../../application/services/parking/parking-fee.service";
 import { ParkingRateService } from "../../application/services/parking/parking-rate.service";
 import { buildLocalInstallationService } from "./installation.dependencies";
+import type { DeviceBindingPublisher } from "../../domain/ports/parking/device-gateway";
 
-export const buildModuleService = (withRemoteSupport = false): ModuleService => {
+export const buildModuleService = (
+  withRemoteSupport = false,
+  bindingPublisher: DeviceBindingPublisher = deviceBindingPublisher,
+): ModuleService => {
   const modules = buildModuleRepository();
   const projects = buildProjectRepository();
   const installations = buildLocalInstallationService();
@@ -38,7 +42,7 @@ export const buildModuleService = (withRemoteSupport = false): ModuleService => 
     new ModuleCrudService(modules, projects),
     new ModuleDeviceLifecycleService(modules, passwordHasher),
     new HeartbeatSnapshotService(modules, projects, installations, adminHttpClient, operativoRelease(appVersion())),
-    deviceBindingPublisher,
+    bindingPublisher,
     HeartbeatSnapshotPublisher.shared,
     remoteSupport,
   );
