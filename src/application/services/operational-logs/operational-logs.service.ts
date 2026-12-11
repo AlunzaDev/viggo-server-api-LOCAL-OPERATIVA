@@ -64,6 +64,10 @@ export class OperationalLogsService {
     private readonly projectRepository: ProjectRepository,
   ) {}
 
+  hasEvent(type: string, metadataKey: string, metadataValue: string): Promise<boolean> {
+    return this.repository.existsByTypeAndMetadata(type, metadataKey, metadataValue);
+  }
+
   async logEvent(input: Omit<CreateOperationalLogInput, "kind">): Promise<void> {
     await this.log({ ...input, kind: "event", severity: input.severity ?? "info" });
   }

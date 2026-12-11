@@ -22,6 +22,7 @@ RUN npm run build
 
 FROM node:22.12.0-alpine3.20 AS runtime
 WORKDIR /project
+RUN apk add --no-cache docker-cli docker-cli-compose
 ENV NODE_ENV=production \
     APP_ENV=prod \
     WEB_DIST_PATH=/project/web

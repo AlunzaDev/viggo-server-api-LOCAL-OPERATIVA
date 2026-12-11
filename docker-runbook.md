@@ -132,6 +132,7 @@ Configura `.env` con los secretos de la instalacion y el digest exacto publicado
 ```dotenv
 VIGGO_OPERATIVO_IMAGE=ghcr.io/alunzadev/viggo-operativo@sha256:DIGEST
 POSTGRES_PASSWORD=CLAVE_SEGURA
+VIGGO_DEPLOY_DIR=/ruta/absoluta/a/viggo-operativo
 ```
 
 Luego instala o actualiza los tres servicios:
@@ -142,3 +143,16 @@ docker compose -f docker-compose.operativo.yml up -d
 
 La API y la web comparten `${VIGGO_OPERATIVO_PORT:-8081}`. Los datos de PostgreSQL,
 los uploads, los logs y los respaldos permanecen fuera del contenedor reemplazable.
+
+## Actualizacion automatica
+
+El servicio `updater` consulta cada minuto la version deseada. Antes de reemplazar
+`operativo`, crea `backups/postgres/pre-update-*.dump`, descarga la imagen por digest y
+espera hasta cinco minutos a que la version nueva responda. Si no responde, restaura la
+referencia anterior y bloquea ese digest.
+
+El estado queda en `update-state.json` y el resultado pendiente de registrar en
+`update-result.json`, ambos dentro de `VIGGO_DEPLOY_DIR`. Para desbloquear un digest,
+deten el servicio `updater`, elimina únicamente su entrada de `failedDigests` en
+`update-state.json` y vuelve a iniciar el servicio. No borres el respaldo previo hasta
+confirmar que la instalacion funciona correctamente.

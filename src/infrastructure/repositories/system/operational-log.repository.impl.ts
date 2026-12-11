@@ -9,6 +9,10 @@ import { OperationalLogRepository } from "../../../domain/repositories/system/op
 export class OperationalLogRepositoryImpl implements OperationalLogRepository {
   constructor(private readonly datasource: OperationalLogDatasource) {}
 
+  existsByTypeAndMetadata(type: string, key: string, value: string): Promise<boolean> {
+    return this.datasource.existsByTypeAndMetadata(type, key, value);
+  }
+
   create(log: Omit<OperationalLogEntity, "id">): Promise<OperationalLogEntity> {
     return this.datasource.create(log);
   }

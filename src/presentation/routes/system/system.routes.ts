@@ -7,6 +7,7 @@ export class SystemRoutes {
     const router = Router();
     const controller = buildSystemController();
     router.get("/update-status", requireLocalNetwork, controller.updateStatus);
+    router.post("/update-result", requireLocalNetwork, controller.updateResult);
     return router;
   }
 }

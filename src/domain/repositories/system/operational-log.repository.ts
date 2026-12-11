@@ -6,6 +6,8 @@ import {
 import { OperationalLogEntity } from "../../entities/system/operational-log.entity";
 
 export abstract class OperationalLogRepository extends OperationalLogDatasource {
+  abstract override existsByTypeAndMetadata(type: string, key: string, value: string): Promise<boolean>;
+
   abstract override create(
     log: Omit<OperationalLogEntity, "id">,
   ): Promise<OperationalLogEntity>;

@@ -60,5 +60,19 @@ services:
       retries: 5
       start_period: 60s
 
+  updater:
+    image: ${VIGGO_OPERATIVO_IMAGE:?VIGGO_OPERATIVO_IMAGE es requerido}
+    command: ["node", "dist/updater/main.js"]
+    restart: unless-stopped
+    depends_on:
+      operativo:
+        condition: service_started
+    environment:
+      VIGGO_DEPLOY_DIR: ${VIGGO_DEPLOY_DIR:?VIGGO_DEPLOY_DIR es requerido}
+      OPERATIVO_URL: http://operativo:8080
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${VIGGO_DEPLOY_DIR:?VIGGO_DEPLOY_DIR es requerido}:/deploy
+
 volumes:
   postgres-data:

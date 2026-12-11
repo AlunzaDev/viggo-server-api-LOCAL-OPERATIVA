@@ -17,6 +17,19 @@ const UpdateStatusSchema = z.strictObject({
   blockedBy: z.array(z.string()),
 });
 
+const UpdateResultBodySchema = z.strictObject({
+  id: z.string().min(1).max(80),
+  status: z.enum(["updated", "rolled_back", "failed"]),
+  from: z.string().max(40),
+  to: z.string().max(40),
+  reason: z.string().max(500).optional(),
+});
+
+const UpdateResultResponseSchema = z.strictObject({
+  registered: z.literal(true),
+  duplicate: z.boolean(),
+});
+
 export const systemDocs: ApiDocs = (registry) => {
   registry.registerPath(defineRoute({
     method: "get",
@@ -27,5 +40,16 @@ export const systemDocs: ApiDocs = (registry) => {
     access: ACCESS.public,
     errors: [403],
     responses: { 200: json(UpdateStatusSchema, "Estado de actualización") },
+  }));
+  registry.registerPath(defineRoute({
+    method: "post",
+    path: "/api/system/update-result",
+    tags: ["Sistema"],
+    summary: "Registrar el resultado de una actualización de OPERATIVO",
+    description: "Ruta interna disponible únicamente desde loopback o la red privada de Docker.",
+    access: ACCESS.public,
+    errors: [400, 403],
+    request: { body: { required: true, content: { "application/json": { schema: UpdateResultBodySchema } } } },
+    responses: { 200: json(UpdateResultResponseSchema, "Resultado registrado") },
   }));
 };

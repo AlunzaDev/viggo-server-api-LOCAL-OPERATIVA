@@ -34,6 +34,8 @@ export interface OperationalLogListResult {
 }
 
 export abstract class OperationalLogDatasource {
+  abstract existsByTypeAndMetadata(type: string, key: string, value: string): Promise<boolean>;
+
   abstract create(
     log: Omit<OperationalLogEntity, "id">,
   ): Promise<OperationalLogEntity>;

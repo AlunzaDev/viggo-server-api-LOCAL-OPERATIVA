@@ -55,6 +55,12 @@ export class OperationalLogPostgresDatasource implements OperationalLogDatasourc
     return PostgresDatabase.client;
   }
 
+  async existsByTypeAndMetadata(type: string, key: string, value: string): Promise<boolean> {
+    return (await this.db.operationalLog.count({
+      where: { type, metadata: { path: [key], equals: value } },
+    })) > 0;
+  }
+
   async create(log: Omit<OperationalLogEntity, "id">): Promise<OperationalLogEntity> {
     const row = await this.db.operationalLog.create({
       data: {
