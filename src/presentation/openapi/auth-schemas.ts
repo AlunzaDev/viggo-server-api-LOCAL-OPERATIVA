@@ -40,8 +40,6 @@ export const AuthSessionSchema = z.strictObject({
 }).meta({ id: "AuthSession" });
 
 export const LocalUserListSchema = z.strictObject({
-  usuarios: z.array(LocalUserSchema),
+  items: z.array(LocalUserSchema),
   total: z.number().int(),
-  page: z.number().int(),
-  limit: z.number().int(),
 }).meta({ id: "LocalUserList" });

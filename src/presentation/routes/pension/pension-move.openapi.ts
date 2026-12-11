@@ -3,7 +3,6 @@ import {
 } from "../../../domain/dtos";
 import type { ApiDocs } from "../../openapi/document";
 import { ACCESS, defineRoute, idParams, jsonBody, jsonResponse as json, sessionWith } from "../../openapi/common";
-import { PaginationSchema } from "../../openapi/parking-schemas";
 import { PensionMoveSchema } from "../../openapi/pension-schemas";
 import { z } from "../../openapi/zod";
 
@@ -12,13 +11,7 @@ const moveAccess = sessionWith("any", ["pensionMoves"]);
 const adminMoveAccess = sessionWith(["ADMIN_ROLE", "SUPER_ROLE"], ["pensionMoves"]);
 const pensionMoves = z.array(PensionMoveSchema);
 const move = z.strictObject({ pensionMove: PensionMoveSchema });
-const list = z.union([
-  z.strictObject({ pensionMoves }),
-  z.strictObject({
-    pensionMoves, items: pensionMoves, total: z.number().int(), page: z.number().int(), limit: z.number().int(),
-    totalPages: z.number().int(), pagination: PaginationSchema,
-  }),
-]);
+const list = z.strictObject({ items: pensionMoves, total: z.number().int() });
 
 export const pensionMoveDocs: ApiDocs = (registry) => {
   registry.registerPath(defineRoute({

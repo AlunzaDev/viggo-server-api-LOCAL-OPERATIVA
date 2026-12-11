@@ -1,19 +1,12 @@
 import { PensionListQueryInputSchema } from "../../../domain/dtos";
 import type { ApiDocs } from "../../openapi/document";
 import { ACCESS, defineRoute, idParams, jsonResponse as json } from "../../openapi/common";
-import { PaginationSchema } from "../../openapi/parking-schemas";
 import { PensionSchema } from "../../openapi/pension-schemas";
 import { z } from "../../openapi/zod";
 
 const tags = ["Pensiones"];
 const pensiones = z.array(PensionSchema);
-const list = z.union([
-  z.strictObject({ pensiones }),
-  z.strictObject({
-    pensiones, items: pensiones, total: z.number().int(), page: z.number().int(), limit: z.number().int(),
-    totalPages: z.number().int(), pagination: PaginationSchema,
-  }),
-]);
+const list = z.strictObject({ items: pensiones, total: z.number().int() });
 
 export const pensionDocs: ApiDocs = (registry) => {
   registry.registerPath(defineRoute({

@@ -7,9 +7,7 @@ import {
 import { ErrorService } from "../../helpers/error.service";
 import { PensionService } from "../../../application/services/pension/pension.service";
 import {
-  buildPaginatedResponse,
-  paginateArray,
-  parsePaginationDateQuery,
+  listResponse,
 } from "../../../application/services/shared/pagination-query";
 import type { PensionListQueryDto } from "../../../domain/dtos";
 
@@ -26,9 +24,6 @@ export class PensionController {
   getPensiones = async (req: Request, res: Response) => {
     try {
       const { estado, proyecto, search } = req.query as PensionListQueryDto;
-      const shouldPaginate =
-        req.query.page !== undefined || req.query.limit !== undefined;
-      const { page, limit } = parsePaginationDateQuery(req.query);
       const allowed = getAllowedProjectIdsFromRequest(req);
       const pensiones = await this.pensionService.getPensiones();
       let visible = isSuperAdminRequest(req)
@@ -54,19 +49,7 @@ export class PensionController {
         );
       }
 
-      if (!shouldPaginate) {
-        return res.status(200).json({ pensiones: visible });
-      }
-
-      return res.status(200).json(
-        buildPaginatedResponse(
-          "pensiones",
-          paginateArray(visible, page, limit),
-          visible.length,
-          page,
-          limit,
-        ),
-      );
+      return res.status(200).json(listResponse(visible, req.query));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }
@@ -91,7 +74,7 @@ export class PensionController {
         return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }
       const pensiones = await this.pensionService.getPensionesByProject(proyectoId);
-      return res.status(200).json({ pensiones });
+      return res.status(200).json(listResponse(pensiones, req.query));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }

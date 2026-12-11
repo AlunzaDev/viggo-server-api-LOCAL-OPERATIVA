@@ -1,17 +1,11 @@
 import type { ApiDocs } from "../../openapi/document";
-import { ACCESS, defineRoute, idParams, jsonResponse as json } from "../../openapi/common";
-import { PaginationSchema, ProjectSchema } from "../../openapi/parking-schemas";
+import { ACCESS, defineRoute, idParams, jsonResponse as json, listResponse } from "../../openapi/common";
+import { ProjectSchema } from "../../openapi/parking-schemas";
 import { z } from "../../openapi/zod";
 import { ProjectListQueryInputSchema } from "../../../domain/dtos";
 
 const tags = ["Proyectos"];
-const list = z.union([
-  z.strictObject({ proyectos: z.array(ProjectSchema) }),
-  z.strictObject({
-    proyectos: z.array(ProjectSchema), items: z.array(ProjectSchema), total: z.number().int(),
-    page: z.number().int(), limit: z.number().int(), totalPages: z.number().int(), pagination: PaginationSchema,
-  }),
-]);
+const list = listResponse(ProjectSchema);
 
 export const projectDocs: ApiDocs = (registry) => {
   registry.registerPath(defineRoute({

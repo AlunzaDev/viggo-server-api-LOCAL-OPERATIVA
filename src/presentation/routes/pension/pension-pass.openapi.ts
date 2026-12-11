@@ -1,14 +1,14 @@
 import { OpenBarrierWithPensionPassInputSchema } from "../../../domain/dtos";
 import type { ApiDocs } from "../../openapi/document";
-import { ACCESS, defineRoute, idParams, jsonBody, jsonResponse as json, sessionWith } from "../../openapi/common";
+import { ACCESS, defineRoute, idParams, jsonBody, jsonResponse as json, listResponse, sessionWith } from "../../openapi/common";
 import {
   PensionMovePageSchema, PensionMoveResponseSchema, PensionPassCardSchema, PensionPassSchema,
 } from "../../openapi/pension-schemas";
 import { z } from "../../openapi/zod";
 
 const tags = ["Pases de pensión"];
-const pensionPasses = z.strictObject({ pensionPasses: z.array(PensionPassSchema) });
-const cardPasses = z.strictObject({ pensionPasses: z.array(PensionPassCardSchema) });
+const pensionPasses = listResponse(PensionPassSchema);
+const cardPasses = listResponse(PensionPassCardSchema);
 const paginationQuery = z.object({
   page: z.coerce.number().int().optional(), limit: z.coerce.number().int().optional(),
   from: z.union([z.string(), z.number()]).optional(), to: z.union([z.string(), z.number()]).optional(),

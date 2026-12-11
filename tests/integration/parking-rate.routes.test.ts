@@ -80,7 +80,7 @@ describe("/api/tarifa", () => {
     // An empty cap means no cap; each save is a new version, listed newest first.
     await call("PUT", "", { ...rules, dailyMax: "" }, users.admin);
     const history = await call("GET", "/historial", undefined, users.admin);
-    expect(history.body.historial.map((rate: { version: number; dailyMax: number | null }) => [rate.version, rate.dailyMax])).toEqual([[2, null], [1, 150]]);
+    expect(history.body.items.map((rate: { version: number; dailyMax: number | null }) => [rate.version, rate.dailyMax])).toEqual([[2, null], [1, 150]]);
     expect((await call("GET", "/historial", undefined, users.cashier)).status).toBe(403);
   });
 

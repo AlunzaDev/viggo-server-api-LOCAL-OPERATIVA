@@ -4,7 +4,6 @@ import { PensionMoveRepository } from "../../../domain/repositories/pension/pens
 import { PensionPassRepository } from "../../../domain/repositories/pension/pension-pass.repository";
 import { PensionRepository } from "../../../domain/repositories/pension/pension.repository";
 import {
-  buildPaginatedResponse,
   paginateArray,
   parsePaginationDateQuery,
   PaginationDateQuery,
@@ -92,13 +91,7 @@ export class PensionPassService {
     const response = await Promise.all(
       pageItems.map((move) => this.responseMapper.toPensionMoveResponse(move)),
     );
-    return buildPaginatedResponse(
-      "pensionMoves",
-      response,
-      filtered.length,
-      page,
-      limit,
-    );
+    return { items: response, total: filtered.length };
   }
 
   openBarrierWithPensionPass(

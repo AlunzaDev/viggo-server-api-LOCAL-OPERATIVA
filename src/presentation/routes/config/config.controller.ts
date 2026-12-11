@@ -48,7 +48,7 @@ export class ConfigController {
     try {
       const limit = Number(req.query.limit ?? 20);
       const audits = await this.service.getAuditHistory(limit);
-      return res.status(200).json({ audits });
+      return res.status(200).json({ items: audits, total: audits.length });
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }

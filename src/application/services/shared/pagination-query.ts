@@ -14,23 +14,6 @@ export interface ParsedPaginationDateQuery {
   to?: number;
 }
 
-export type PaginatedResult<TItemsKey extends string, TItem> = Record<
-  TItemsKey,
-  TItem[]
-> & {
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
-  items: TItem[];
-  pagination: {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  };
-};
-
 export const parsePaginationDateQuery = (
   query: PaginationDateQuery,
 ): ParsedPaginationDateQuery => ({
@@ -40,29 +23,16 @@ export const parsePaginationDateQuery = (
   to: parseDateOrMillis(query.to, "to", true),
 });
 
-export const buildPaginatedResponse = <TItemsKey extends string, TItem>(
-  itemsKey: TItemsKey,
-  items: TItem[],
-  total: number,
-  page: number,
-  limit: number,
-): PaginatedResult<TItemsKey, TItem> => {
-  const totalPages = Math.ceil(total / limit);
+export interface ListResponse<TItem> {
+  items: TItem[];
+  total: number;
+}
 
-  return {
-    [itemsKey]: items,
-    total,
-    page,
-    limit,
-    totalPages,
-    items,
-    pagination: {
-      total,
-      page,
-      limit,
-      totalPages,
-    },
-  } as PaginatedResult<TItemsKey, TItem>;
+/** Without `page`/`limit` the whole list; with them, one page. `total` always counts the whole list. */
+export const listResponse = <TItem>(items: TItem[], query: PaginationDateQuery = {}): ListResponse<TItem> => {
+  if (query.page === undefined && query.limit === undefined) return { items, total: items.length };
+  const { page, limit } = parsePaginationDateQuery({ page: query.page, limit: query.limit });
+  return { items: paginateArray(items, page, limit), total: items.length };
 };
 
 export const paginateArray = <TItem>(

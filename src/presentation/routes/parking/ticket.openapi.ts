@@ -10,7 +10,7 @@ const tags = ["Tickets"];
 const ticketAccess = sessionWith("any", ["tickets"]);
 const ticket = z.strictObject({ ticket: TicketSchema });
 const legacyTicket = z.strictObject({ ticket: LegacyTicketSchema });
-const list = z.union([z.strictObject({ tickets: z.array(TicketSchema) }), TicketPageSchema]);
+const list = TicketPageSchema;
 const paginationQuery = z.object({
   page: z.coerce.number().int().optional(), limit: z.coerce.number().int().optional(),
   from: z.union([z.string(), z.number()]).optional(), to: z.union([z.string(), z.number()]).optional(),

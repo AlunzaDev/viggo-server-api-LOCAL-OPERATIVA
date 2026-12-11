@@ -8,8 +8,7 @@ import {
 } from "../../middlewares";
 import { PensionMoveService } from "../../../application/services/pension/pension-move.service";
 import {
-  buildPaginatedResponse,
-  paginateArray,
+  listResponse,
   parsePaginationDateQuery,
 } from "../../../application/services/shared/pagination-query";
 
@@ -43,9 +42,7 @@ export class PensionMoveController {
     try {
       const allowedProjectIds = getAllowedProjectIdsFromRequest(req);
       const { proyecto, tipo, search } = req.query as PensionMoveListQueryDto;
-      const shouldPaginate =
-        req.query.page !== undefined || req.query.limit !== undefined;
-      const { page, limit, from, to } = parsePaginationDateQuery(req.query);
+      const { from, to } = parsePaginationDateQuery(req.query);
       const pensionMoves =
         !isSuperAdminRequest(req) && allowedProjectIds.length === 1
           ? await this.pensionMoveService.getPensionMovesByProject(
@@ -83,19 +80,7 @@ export class PensionMoveController {
 
       visible = visible.sort((a, b) => b.fecha - a.fecha);
 
-      if (!shouldPaginate) {
-        return res.status(200).json({ pensionMoves: visible });
-      }
-
-      return res.status(200).json(
-        buildPaginatedResponse(
-          "pensionMoves",
-          paginateArray(visible, page, limit),
-          visible.length,
-          page,
-          limit,
-        ),
-      );
+      return res.status(200).json(listResponse(visible, req.query));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }
@@ -121,7 +106,7 @@ export class PensionMoveController {
         await this.pensionMoveService.getPensionMovesByPensionPass(
           pensionPassId,
         );
-      return res.status(200).json({ pensionMoves });
+      return res.status(200).json(listResponse(pensionMoves, req.query));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }
@@ -135,7 +120,7 @@ export class PensionMoveController {
       }
       const pensionMoves =
         await this.pensionMoveService.getPensionMovesByProject(proyectoId);
-      return res.status(200).json({ pensionMoves });
+      return res.status(200).json(listResponse(pensionMoves, req.query));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }

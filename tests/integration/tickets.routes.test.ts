@@ -82,25 +82,28 @@ describe("/api/tickets", () => {
   it("lists the user's tickets newest first, with filters and pagination", async () => {
     const mine = await call("GET", `/?search=${tag}`);
     expect(mine.status).toBe(200);
-    expect(ids(mine.body.tickets)).toEqual([tickets.open, tickets.paid]);
+    expect(ids(mine.body.items)).toEqual([tickets.open, tickets.paid]);
     // The installation decides: even SUPER only sees this installation's parking.
-    expect(ids((await call("GET", `/?search=${tag}`, undefined, staff.super.token)).body.tickets)).toEqual([tickets.open, tickets.paid]);
+    expect(ids((await call("GET", `/?search=${tag}`, undefined, staff.super.token)).body.items)).toEqual([tickets.open, tickets.paid]);
 
-    expect(ids((await call("GET", `/?search=${tag}&pagado=true`)).body.tickets)).toEqual([tickets.paid]);
-    expect(ids((await call("GET", `/?search=${tag}&status=completed`)).body.tickets)).toEqual([tickets.paid]);
-    expect((await call("GET", `/?search=${tag}&proyecto=${projects.other}`, undefined, staff.super.token)).body.tickets).toEqual([]);
-    expect(ids((await call("GET", `/?search=${tag}&from=${day(11, 0)}&to=${day(13, 0)}`)).body.tickets)).toEqual([tickets.open]);
-    expect(ids((await call("GET", `/?search=${tag}-open`)).body.tickets)).toEqual([tickets.open]);
+    expect(ids((await call("GET", `/?search=${tag}&pagado=true`)).body.items)).toEqual([tickets.paid]);
+    expect(ids((await call("GET", `/?search=${tag}&status=completed`)).body.items)).toEqual([tickets.paid]);
+    expect((await call("GET", `/?search=${tag}&proyecto=${projects.other}`, undefined, staff.super.token)).body.items).toEqual([]);
+    expect(ids((await call("GET", `/?search=${tag}&from=${day(11, 0)}&to=${day(13, 0)}`)).body.items)).toEqual([tickets.open]);
+    expect(ids((await call("GET", `/?search=${tag}-open`)).body.items)).toEqual([tickets.open]);
     expect(await call("GET", "/?pagado=quizas")).toMatchObject({ status: 400, body: { error: "'pagado' debe ser boolean" } });
 
     const paged = await call("GET", `/?search=${tag}&page=1&limit=1`);
-    expect(paged.body).toMatchObject({ total: 2, page: 1, limit: 1, totalPages: 2 });
-    expect(ids(paged.body.tickets)).toEqual([tickets.open]);
+    expect(paged.body).toMatchObject({ total: 2 });
+    expect(ids(paged.body.items)).toEqual([tickets.open]);
+    expect(Object.keys(paged.body).sort()).toEqual(["items", "total"]);
+    expect(ids((await call("GET", `/?search=${tag}&page=2&limit=1`)).body.items)).toEqual([tickets.paid]);
+    expect((await call("GET", "/?limit=101")).status).toBe(400);
   });
 
   it("lists a client's tickets only from the user's parkings", async () => {
-    expect(ids((await call("GET", `/usuario/${clients.a}`)).body.tickets)).toEqual([tickets.paid]);
-    expect((await call("GET", `/usuario/${clients.c}`)).body.tickets).toEqual([]);
+    expect(ids((await call("GET", `/usuario/${clients.a}`)).body.items)).toEqual([tickets.paid]);
+    expect((await call("GET", `/usuario/${clients.c}`)).body.items).toEqual([]);
     expect(await call("GET", `/usuario/${clients.a}?pagado=x`)).toMatchObject({ status: 400 });
   });
 

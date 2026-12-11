@@ -1,5 +1,5 @@
 import type { ApiDocs } from "../../openapi/document";
-import { ACCESS, defineRoute, jsonResponse as json, sessionWith } from "../../openapi/common";
+import { ACCESS, defineRoute, jsonResponse as json, listResponse, sessionWith } from "../../openapi/common";
 import { ConfigStatusSchema, ConfigSyncAuditSchema, ConfigSyncResultSchema } from "../../openapi/config-schemas";
 import { z } from "../../openapi/zod";
 
@@ -14,7 +14,7 @@ export const configDocs: ApiDocs = (registry) => {
   }));
   registry.registerPath(defineRoute({ method: "get", path: "/api/config/sync-audits", tags,
     summary: "Listar auditorías de sincronización", access: admin, request: { query: limitQuery },
-    responses: { 200: json(z.strictObject({ audits: z.array(ConfigSyncAuditSchema) }), "Auditorías") },
+    responses: { 200: json(listResponse(ConfigSyncAuditSchema), "Auditorías") },
   }));
   registry.registerPath(defineRoute({ method: "post", path: "/api/config/sync-now", tags,
     summary: "Sincronizar ahora", access: admin, errors: [502, 503],

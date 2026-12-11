@@ -5,6 +5,7 @@ import {
   isSuperAdminRequest,
 } from "../../middlewares";
 import { ErrorService } from "../../helpers/error.service";
+import { listResponse } from "../../../application/services/shared/pagination-query";
 import { PensionPassService } from "../../../application/services/pension/pension-pass.service";
 import type { OpenBarrierWithPensionPassDto } from "../../../domain/dtos";
 
@@ -26,7 +27,7 @@ export class PensionPassController {
               ),
             )
           ).filter((pass): pass is (typeof passes)[number] => pass !== null);
-      return res.status(200).json({ pensionPasses: visible });
+      return res.status(200).json(listResponse(visible, req.query));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }
@@ -54,7 +55,7 @@ export class PensionPassController {
         return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }
       const pensionPasses = await this.service.getPensionPassesByPension(pensionId);
-      return res.status(200).json({ pensionPasses });
+      return res.status(200).json(listResponse(pensionPasses, req.query));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }
@@ -79,7 +80,7 @@ export class PensionPassController {
               ),
             )
           ).filter((pass): pass is (typeof passes)[number] => pass !== null);
-      return res.status(200).json({ pensionPasses: visible });
+      return res.status(200).json(listResponse(visible, req.query));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }
@@ -90,7 +91,7 @@ export class PensionPassController {
       const usuarioId = (req as Request & { uid?: string }).uid;
       if (!usuarioId) return ErrorService.send(res, 401, "No autorizado", "UNAUTHORIZED");
       const pensionPasses = await this.service.getPensionPassCardsByUser(usuarioId);
-      return res.status(200).json({ pensionPasses });
+      return res.status(200).json(listResponse(pensionPasses, req.query));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }

@@ -17,7 +17,7 @@ export class LocalUserController {
         limit,
         search: String(req.query.search ?? "").trim() || undefined,
       });
-      return res.status(200).json(result);
+      return res.status(200).json({ items: result.usuarios, total: result.total });
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }

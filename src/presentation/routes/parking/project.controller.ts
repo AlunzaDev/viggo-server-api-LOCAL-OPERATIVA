@@ -6,11 +6,7 @@ import {
 } from "../../middlewares";
 import { ErrorService } from "../../helpers/error.service";
 import { ProjectService } from "../../../application/services/parking/project.service";
-import {
-  buildPaginatedResponse,
-  paginateArray,
-  parsePaginationDateQuery,
-} from "../../../application/services/shared/pagination-query";
+import { listResponse } from "../../../application/services/shared/pagination-query";
 import type { ProjectListQueryDto } from "../../../domain/dtos";
 
 const normalizeText = (value: string) =>
@@ -26,9 +22,6 @@ export class ProjectController {
   getProjects = async (req: Request, res: Response) => {
     try {
       const { estado, ciudad, search } = req.query as unknown as ProjectListQueryDto;
-      const shouldPaginate =
-        req.query.page !== undefined || req.query.limit !== undefined;
-      const { page, limit } = parsePaginationDateQuery(req.query);
       const proyectos = await this.projectService.getProjects();
       const allowed = getAllowedProjectIdsFromRequest(req);
       let visible = isSuperAdminRequest(req)
@@ -59,19 +52,7 @@ export class ProjectController {
         );
       }
 
-      if (!shouldPaginate) {
-        return res.status(200).json({ proyectos: visible });
-      }
-
-      return res.status(200).json(
-        buildPaginatedResponse(
-          "proyectos",
-          paginateArray(visible, page, limit),
-          visible.length,
-          page,
-          limit,
-        ),
-      );
+      return res.status(200).json(listResponse(visible, req.query));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }

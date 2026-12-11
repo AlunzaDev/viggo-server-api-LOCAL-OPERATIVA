@@ -95,6 +95,4 @@ export const ModuleSchema = ModuleEntitySchema.extend({
 export const DeviceSetupModuleSchema = ModuleEntitySchema.extend({ _id: z.string() })
   .meta({ id: "DeviceSetupModulo" });
 
-export const PaginationSchema = z.strictObject({
-  total: z.number().int(), page: z.number().int(), limit: z.number().int(), totalPages: z.number().int(),
-});
+

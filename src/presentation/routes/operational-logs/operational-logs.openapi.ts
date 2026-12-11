@@ -13,7 +13,7 @@ const query = z.object({
 });
 const response = z.strictObject({
   items: z.array(OperationalLogSchema),
-  pagination: z.strictObject({ page: z.number().int(), limit: z.number().int(), total: z.number().int(), totalPages: z.number().int() }),
+  total: z.number().int(),
   summary: z.strictObject({ byKind: z.record(z.string(), z.number()), bySeverity: z.record(z.string(), z.number()) }),
 });
 

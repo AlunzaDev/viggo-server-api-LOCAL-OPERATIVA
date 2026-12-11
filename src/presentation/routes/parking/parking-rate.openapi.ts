@@ -25,7 +25,8 @@ export const parkingRateDocs: ApiDocs = (registry) => {
   registry.registerPath(defineRoute({ method: "get", path: "/api/tarifa/historial", tags,
     summary: "Consultar el historial de tarifas", access: editAccess,
     responses: { 200: json(z.strictObject({
-      historial: z.array(ParkingRateSchema.extend({ descripcion: z.string() })),
+      total: z.number().int(),
+      items: z.array(ParkingRateSchema.extend({ descripcion: z.string() })),
     }), "Historial de tarifas") },
   }));
   registry.registerPath(defineRoute({ method: "post", path: "/api/tarifa/simular", tags, summary: "Simular una tarifa",

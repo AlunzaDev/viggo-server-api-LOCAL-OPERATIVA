@@ -71,27 +71,32 @@ describe("/api/modulos (OPERATIVO)", () => {
   });
 
   it("lists only the installation's modules, with filters, search and pagination", async () => {
-    expect(ids((await call("GET", "/")).body.modulos)).toEqual(ids([{ id: modules.entrada }, { id: modules.salida }, { id: modules.pos }]));
-    expect(ids((await call("GET", "/?tipos=ENTRADA,SALIDA")).body.modulos)).toEqual([modules.entrada, modules.salida].sort());
-    expect(ids((await call("GET", "/?tipo=POS")).body.modulos)).toEqual([modules.pos]);
-    expect(ids((await call("GET", "/?estado=false")).body.modulos)).toEqual([modules.pos]);
+    expect(ids((await call("GET", "/")).body.items)).toEqual(ids([{ id: modules.entrada }, { id: modules.salida }, { id: modules.pos }]));
+    expect(ids((await call("GET", "/?tipos=ENTRADA,SALIDA")).body.items)).toEqual([modules.entrada, modules.salida].sort());
+    expect(ids((await call("GET", "/?tipo=POS")).body.items)).toEqual([modules.pos]);
+    expect(ids((await call("GET", "/?estado=false")).body.items)).toEqual([modules.pos]);
     // Search ignores accents and case.
-    expect(ids((await call("GET", "/?search=nandu")).body.modulos)).toEqual([modules.entrada]);
+    expect(ids((await call("GET", "/?search=nandu")).body.items)).toEqual([modules.entrada]);
     expect(await call("GET", "/?tipo=NAVE")).toMatchObject({ status: 400, body: { error: "'tipo' no es valido" } });
     expect(await call("GET", "/?estado=quizas")).toMatchObject({ status: 400, body: { error: "'estado' debe ser boolean" } });
     expect((await call("GET", `/?proyecto=${projects.other}`)).status).toBe(403);
 
     const paged = await call("GET", "/?page=1&limit=2");
-    expect(paged.body).toMatchObject({ total: 3, page: 1, limit: 2, totalPages: 2 });
-    expect(paged.body.modulos).toHaveLength(2);
-    expect(ids((await call("GET", `/proyecto/${projects.own}?tipo=SALIDA`)).body.modulos)).toEqual([modules.salida]);
+    expect(Object.keys(paged.body).sort()).toEqual(["items", "total"]);
+    expect(paged.body).toMatchObject({ total: 3 });
+    expect(paged.body.items).toHaveLength(2);
+    expect((await call("GET", "/?page=2&limit=2")).body.items).toHaveLength(1);
+    expect((await call("GET", "/")).body.total).toBe(3);
+    expect((await call("GET", "/?limit=0")).status).toBe(400);
+    expect((await call("GET", "/?page=501")).status).toBe(400);
+    expect(ids((await call("GET", `/proyecto/${projects.own}?tipo=SALIDA`)).body.items)).toEqual([modules.salida]);
     expect((await call("GET", `/proyecto/${projects.other}`)).status).toBe(403);
   });
 
   it("reads a module only of the installation", async () => {
     expect((await call("GET", `/${modules.entrada}`)).body.modulo).toMatchObject({ id: modules.entrada, tipo: "ENTRADA" });
     expect((await call("GET", `/identificador/${tag}-Salida`)).body.modulo.id).toBe(modules.salida);
-    expect((await call("GET", `/${modules.entrada}/submodulos`)).body.submodulos).toEqual([]);
+    expect((await call("GET", `/${modules.entrada}/submodulos`)).body.items).toEqual([]);
     for (const path of [`/${modules.foreign}`, `/identificador/${tag}-Ajena`, `/${modules.foreign}/submodulos`]) {
       expect(await call("GET", path)).toMatchObject({ status: 403, body: { ok: false, message: "No tienes permisos para realizar esta acción", error: "No tienes permisos para realizar esta acción", code: "FORBIDDEN", statusCode: 403, details: null } });
     }
@@ -99,7 +104,7 @@ describe("/api/modulos (OPERATIVO)", () => {
   });
 
   it("manages device bindings and remote support only of the installation", async () => {
-    expect((await call("GET", "/pending-device-bindings")).body.modulos).toEqual([]);
+    expect((await call("GET", "/pending-device-bindings")).body.items).toEqual([]);
     const reset = await call("PATCH", `/${modules.entrada}/device-binding/reset`, {});
     expect(reset).toMatchObject({ status: 200, body: { modulo: { id: modules.entrada, deviceBinding: null } } });
     expect((await call("PATCH", `/${modules.foreign}/device-binding/reset`, {})).status).toBe(403);

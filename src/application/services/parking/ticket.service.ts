@@ -16,7 +16,6 @@ import { ModuleRepository } from "../../../domain/repositories/parking/module.re
 import { ProjectRepository } from "../../../domain/repositories/parking/project.repository";
 import { TicketRepository } from "../../../domain/repositories/parking/ticket.repository";
 import {
-  buildPaginatedResponse,
   paginateArray,
   parsePaginationDateQuery,
   PaginationDateQuery,
@@ -315,13 +314,7 @@ export class TicketService {
     const paginatedTickets = paginateArray(filteredTickets, page, limit);
     const legacyTickets = await this.toLegacyTicketsResponse(paginatedTickets);
 
-    return buildPaginatedResponse(
-      "tickets",
-      legacyTickets,
-      filteredTickets.length,
-      page,
-      limit,
-    );
+    return { items: legacyTickets, total: filteredTickets.length };
   }
 
   async getActiveTicketByUser(

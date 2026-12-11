@@ -4,7 +4,7 @@ import type { ModuleEntity } from "../../../domain/entities/parking/module.entit
 import { projectAccessFromRequest } from "../../middlewares";
 import { ErrorService } from "../../helpers/error.service";
 import type { DeviceBindingResolution, ModuleService } from "../../../application/services/parking/module.service";
-import { buildPaginatedResponse, paginateArray, parsePaginationDateQuery } from "../../../application/services/shared/pagination-query";
+import { listResponse } from "../../../application/services/shared/pagination-query";
 
 const serializeModule = (modulo: ModuleEntity) => ({
   id: modulo.id,
@@ -39,10 +39,8 @@ export class ModuleController {
 
   private async list(req: Request, res: Response, query: ModuleListQueryDto) {
     try {
-      const { page, limit } = parsePaginationDateQuery(req.query);
       const modulos = (await this.modulos.listModules(query, projectAccessFromRequest(req))).map(serializeModule);
-      if (req.query.page === undefined && req.query.limit === undefined) return res.status(200).json({ modulos });
-      return res.status(200).json(buildPaginatedResponse("modulos", paginateArray(modulos, page, limit), modulos.length, page, limit));
+      return res.status(200).json(listResponse(modulos, req.query));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }
@@ -50,7 +48,7 @@ export class ModuleController {
 
   getPendingBindings = async (req: Request, res: Response) => {
     try {
-      return res.status(200).json({ modulos: (await this.modulos.pendingBindings(projectAccessFromRequest(req))).map(serializeModule) });
+      return res.status(200).json(listResponse((await this.modulos.pendingBindings(projectAccessFromRequest(req))).map(serializeModule), req.query));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }
@@ -66,7 +64,7 @@ export class ModuleController {
 
   getSubmodules = async (req: Request, res: Response) => {
     try {
-      return res.status(200).json({ submodulos: await this.modulos.getAccessibleSubmodules(String(req.params.id), projectAccessFromRequest(req)) });
+      return res.status(200).json(listResponse(await this.modulos.getAccessibleSubmodules(String(req.params.id), projectAccessFromRequest(req)), req.query));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }

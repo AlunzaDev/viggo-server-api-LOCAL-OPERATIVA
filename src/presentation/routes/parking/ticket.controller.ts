@@ -4,7 +4,7 @@ import type { TicketEntity } from "../../../domain/entities/parking/ticket.entit
 import { projectAccessFromRequest } from "../../middlewares";
 import { ErrorService } from "../../helpers/error.service";
 import type { TicketService } from "../../../application/services/parking/ticket.service";
-import { buildPaginatedResponse, paginateArray, parsePaginationDateQuery } from "../../../application/services/shared/pagination-query";
+import { listResponse, parsePaginationDateQuery } from "../../../application/services/shared/pagination-query";
 
 const userIdOf = (req: Request) => (req as Request & { uid?: string }).uid;
 
@@ -22,12 +22,7 @@ const listQuery = (req: Request): TicketListQueryDto => {
   return { ...(req.query as unknown as TicketListQueryDto), from, to };
 };
 
-/** Without `page`/`limit` the whole list; with them, a page. */
-const listResponse = (req: Request, res: Response, tickets: TicketEntity[]) => {
-  if (req.query.page === undefined && req.query.limit === undefined) return res.status(200).json({ tickets });
-  const { page, limit } = parsePaginationDateQuery(req.query);
-  return res.status(200).json(buildPaginatedResponse("tickets", paginateArray(tickets, page, limit), tickets.length, page, limit));
-};
+const sendTickets = (req: Request, res: Response, tickets: TicketEntity[]) => res.status(200).json(listResponse(tickets, req.query));
 
 /** HTTP for tickets; the rules and the user's scope live in TicketService. */
 export class TicketController {
@@ -70,7 +65,7 @@ export class TicketController {
   getTickets = async (req: Request, res: Response) => {
     try {
       const query = listQuery(req);
-      return listResponse(req, res, await this.tickets.listTickets(query, projectAccessFromRequest(req)));
+      return sendTickets(req, res, await this.tickets.listTickets(query, projectAccessFromRequest(req)));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }
@@ -79,7 +74,7 @@ export class TicketController {
   getTicketsByUser = async (req: Request, res: Response) => {
     try {
       const query = listQuery(req);
-      return listResponse(req, res, await this.tickets.listTicketsByUser(String(req.params.usuarioId), query, projectAccessFromRequest(req)));
+      return sendTickets(req, res, await this.tickets.listTicketsByUser(String(req.params.usuarioId), query, projectAccessFromRequest(req)));
     } catch (error) {
       return ErrorService.handleApiError(error, res);
     }

@@ -32,7 +32,8 @@ export class DeviceSetupService {
 
   async projectModules(projectId: string) {
     if (!projectId) throw CustomError.badRequest("'projectId' es requerido");
-    return { modulos: (await this.bindableModules(projectId)).map(serializeEntity) };
+    const modulos = (await this.bindableModules(projectId)).map(serializeEntity);
+    return { items: modulos, total: modulos.length };
   }
 
   private async bindableModules(projectId: string) {

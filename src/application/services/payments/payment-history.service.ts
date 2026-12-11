@@ -1,7 +1,6 @@
 import { CustomError } from "../../../domain/errors/custom.error";
 import { PaymentRepository } from "../../../domain/repositories/payments/payment.repository";
 import {
-  buildPaginatedResponse,
   parsePaginationDateQuery,
 } from "../shared/pagination-query";
 
@@ -55,7 +54,7 @@ export class PaymentHistoryService {
       }),
     ]);
 
-    return buildPaginatedResponse("payments", payments, total, page, limit);
+    return { items: payments, total };
   }
 
   async getPaymentDetail(userId: string, paymentId: string) {

@@ -33,6 +33,11 @@ const descriptions: Record<number, string> = {
 };
 export const jsonBody = (schema: z.ZodType) => ({ body: { required: true, content: { "application/json": { schema } } } });
 export const jsonResponse = (schema: z.ZodType, description: string): ResponseConfig => ({ description, content: { "application/json": { schema } } });
+export const listResponse = (schema: z.ZodType) => z.strictObject({ items: z.array(schema), total: z.number().int() });
+export const ListPageQuerySchema = z.object({
+  page: z.number().int().min(1).max(500).optional().meta({ description: "Sin page ni limit se devuelve la lista completa" }),
+  limit: z.number().int().min(1).max(100).optional(),
+});
 export const idParams = (...names: string[]) => z.object(Object.fromEntries(names.map((name) => [name, z.string()])));
 
 export const securityFor = (access: RouteAccess): NonNullable<RouteConfig["security"]> =>

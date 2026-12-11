@@ -1,4 +1,3 @@
-import { PaginationSchema } from "./parking-schemas";
 import { z } from "./zod";
 
 export const TicketSchema = z.strictObject({
@@ -18,15 +17,9 @@ export const LegacyTicketSchema = z.strictObject({
   horaSalida: z.number(), duracion: z.number(), monto: z.number(), pagado: z.boolean(),
 }).meta({ id: "LegacyTicket" });
 
-export const TicketPageSchema = z.strictObject({
-  tickets: z.array(TicketSchema), items: z.array(TicketSchema), total: z.number().int(), page: z.number().int(),
-  limit: z.number().int(), totalPages: z.number().int(), pagination: PaginationSchema,
-});
+export const TicketPageSchema = z.strictObject({ items: z.array(TicketSchema), total: z.number().int() });
 
-export const LegacyTicketPageSchema = z.strictObject({
-  tickets: z.array(LegacyTicketSchema), items: z.array(LegacyTicketSchema), total: z.number().int(), page: z.number().int(),
-  limit: z.number().int(), totalPages: z.number().int(), pagination: PaginationSchema,
-});
+export const LegacyTicketPageSchema = z.strictObject({ items: z.array(LegacyTicketSchema), total: z.number().int() });
 
 export const ParkingRateRulesSchema = z.strictObject({
   toleranceMinutes: z.number(), firstBlockMinutes: z.number(), firstBlockPrice: z.number(), fractionMinutes: z.number(),

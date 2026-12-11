@@ -2,9 +2,10 @@ import { ModuleListQueryInputSchema } from "../../../domain/dtos/parking/module-
 import type { ApiDocs } from "../../openapi/document";
 import {
   ACCESS, defineRoute, idParams, jsonBody, jsonResponse as json, sessionWith,
+  listResponse,
 } from "../../openapi/common";
 import {
-  ModuleRemoteSupportSchema, ModuleSchema, ModuleSubmoduleSchema, PaginationSchema,
+  ModuleRemoteSupportSchema, ModuleSchema, ModuleSubmoduleSchema,
 } from "../../openapi/parking-schemas";
 import { z } from "../../openapi/zod";
 
@@ -12,13 +13,7 @@ const tags = ["Módulos"];
 const adminModules = sessionWith(["ADMIN_ROLE", "SUPER_ROLE"], ["modules"]);
 const moduleResponse = z.strictObject({ modulo: ModuleSchema });
 const modules = z.array(ModuleSchema);
-const moduleList = z.union([
-  z.strictObject({ modulos: modules }),
-  z.strictObject({
-    modulos: modules, items: modules, total: z.number().int(), page: z.number().int(), limit: z.number().int(),
-    totalPages: z.number().int(), pagination: PaginationSchema,
-  }),
-]);
+const moduleList = z.strictObject({ items: modules, total: z.number().int() });
 const bindingInput = z.strictObject({ fingerprint: z.string().optional(), notes: z.string().optional() })
   .meta({ id: "DeviceBindingResolutionInput" });
 const viewModeInput = z.strictObject({ viewMode: z.union([z.string(), z.number()]).optional() })
@@ -57,7 +52,7 @@ export const moduleDocs: ApiDocs = (registry) => {
   registry.registerPath(defineRoute({
     method: "get", path: "/api/modulos/pending-device-bindings", tags,
     summary: "Listar vinculaciones de dispositivo pendientes", access: adminModules,
-    responses: { 200: json(z.strictObject({ modulos: modules }), "Módulos pendientes") },
+    responses: { 200: json(listResponse(ModuleSchema), "Módulos pendientes") },
   }));
   registry.registerPath(defineRoute({
     method: "get", path: "/api/modulos/proyecto/{proyectoId}", tags, summary: "Listar módulos del proyecto",
@@ -74,7 +69,7 @@ export const moduleDocs: ApiDocs = (registry) => {
   registry.registerPath(defineRoute({
     method: "get", path: "/api/modulos/{id}/submodulos", tags, summary: "Listar submódulos",
     access: ACCESS.session, request: { params: idParams("id") }, errors: [404],
-    responses: { 200: json(z.strictObject({ submodulos: z.array(ModuleSubmoduleSchema) }), "Submódulos") },
+    responses: { 200: json(listResponse(ModuleSubmoduleSchema), "Submódulos") },
   }));
   registry.registerPath(defineRoute({
     method: "get", path: "/api/modulos/{id}", tags, summary: "Consultar un módulo",

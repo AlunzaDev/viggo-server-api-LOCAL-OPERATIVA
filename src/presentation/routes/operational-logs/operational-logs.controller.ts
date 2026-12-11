@@ -76,12 +76,7 @@ export class OperationalLogsController {
 
       return res.status(200).json({
         items: response.logs,
-        pagination: {
-          page: response.page,
-          limit: response.limit,
-          total: response.total,
-          totalPages: response.totalPages,
-        },
+        total: response.total,
         summary: response.summary,
       });
     } catch (error) {

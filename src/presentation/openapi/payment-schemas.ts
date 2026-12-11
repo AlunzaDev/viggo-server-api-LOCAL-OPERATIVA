@@ -1,4 +1,3 @@
-import { PaginationSchema } from "./parking-schemas";
 import { z } from "./zod";
 
 export const PaymentSchema = z.strictObject({
@@ -10,10 +9,7 @@ export const PaymentSchema = z.strictObject({
   parking: z.strictObject({ id: z.string().optional(), name: z.string().optional(), city: z.string().optional() }).optional(),
   rawProviderStatus: z.string().optional(),
 }).meta({ id: "Payment" });
-export const PaymentPageSchema = z.strictObject({
-  payments: z.array(PaymentSchema), items: z.array(PaymentSchema), total: z.number().int(), page: z.number().int(),
-  limit: z.number().int(), totalPages: z.number().int(), pagination: PaginationSchema,
-});
+export const PaymentPageSchema = z.strictObject({ items: z.array(PaymentSchema), total: z.number().int() });
 const eventTypes = [
   "session_created", "qr_resolved", "cash_inserted", "cash_rejected", "change_calculated",
   "session_completed", "session_cancelled", "session_expired", "session_failed",
