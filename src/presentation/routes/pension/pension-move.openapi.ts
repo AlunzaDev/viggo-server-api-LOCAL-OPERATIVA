@@ -28,13 +28,13 @@ export const pensionMoveDocs: ApiDocs = (registry) => {
     method: "get", path: "/api/pension-moves/pension-pass/{pensionPassId}", tags,
     summary: "Listar movimientos de un pase", access: ACCESS.session,
     request: { params: idParams("pensionPassId") }, errors: [404],
-    responses: { 200: json(z.strictObject({ pensionMoves }), "Movimientos del pase") },
+    responses: { 200: json(list, "Movimientos del pase") },
   }));
   registry.registerPath(defineRoute({
     method: "get", path: "/api/pension-moves/proyecto/{proyectoId}", tags,
     summary: "Listar movimientos de un proyecto", access: ACCESS.session,
     request: { params: idParams("proyectoId") }, errors: [404],
-    responses: { 200: json(z.strictObject({ pensionMoves }), "Movimientos del proyecto") },
+    responses: { 200: json(list, "Movimientos del proyecto") },
   }));
   registry.registerPath(defineRoute({
     method: "get", path: "/api/pension-moves/{id}", tags, summary: "Consultar un movimiento",

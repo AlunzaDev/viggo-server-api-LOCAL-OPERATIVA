@@ -18,7 +18,7 @@ export const pensionDocs: ApiDocs = (registry) => {
     method: "get", path: "/api/pensiones/proyecto/{proyectoId}", tags,
     summary: "Listar pensiones del proyecto", access: ACCESS.session,
     request: { params: idParams("proyectoId") }, errors: [404],
-    responses: { 200: json(z.strictObject({ pensiones }), "Pensiones del proyecto") },
+    responses: { 200: json(list, "Pensiones del proyecto") },
   }));
   registry.registerPath(defineRoute({
     method: "get", path: "/api/pensiones/{id}", tags, summary: "Consultar una pensión",

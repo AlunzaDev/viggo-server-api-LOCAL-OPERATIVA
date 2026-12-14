@@ -53,3 +53,20 @@ git diff --check
 ```
 
 `tests/unit/openapi.test.ts` exige OpenAPI 3.1 válido, cobertura total y acceso coherente entre Express y OpenAPI, sin excepciones. Revisa también que los archivos `*.openapi.ts` y `src/presentation/openapi/*.ts` no tengan líneas mayores de 200 caracteres y que ningún esquema publique contraseñas, tokens cifrados, secretos de dispositivo en texto plano o credenciales de proveedor.
+
+## 5. Listas
+
+Toda lista de registros responde `{ items, total }`, con `page` y `limit` opcionales; sin ellos se devuelve completa (`listResponse` en `application/services/shared`). `tests/unit/list-contract.test.ts` recorre el OpenAPI y falla si un `GET` responde un arreglo suelto o un objeto con arreglos que no sea exactamente `{ items, total }`.
+
+Excepciones (respuestas con colecciones que no son una lista de registros):
+
+| Ruta | Por qué |
+|---|---|
+| `GET /api/system/update-status` | Estado de la actualización; `blockedBy` son motivos, no registros |
+| `GET /api/device-setup/catalogs` | Catálogo compuesto (módulos y proyectos) para vincular un dispositivo |
+| `GET /api/cash-register/shifts/{shiftId}` | Detalle de un turno con sus movimientos y conteos |
+| `GET /api/local-reports/snapshot` | Reporte compuesto que se envía a ADMIN |
+| `GET /api/monthly-flush/admin` | Estado del cierre mensual con días parciales e historial |
+| `GET /api/operational-logs` y `/project/{projectId}` | `{ items, total }` más `summary`, el conteo por nivel de todo el filtro |
+
+Para agregar una excepción hay que anotarla aquí y en `NOT_LISTS` de la prueba, con su razón.
