@@ -27,6 +27,11 @@ export class CustomError extends Error {
         return new CustomError(409, message, code, details);
     }
 
+    /** The record changed after the client read it (the expected version no longer matches). */
+    static concurrentUpdate() {
+        return new CustomError(409, "Alguien más modificó este registro; recarga para ver los cambios", "CONCURRENT_UPDATE");
+    }
+
     static notFound(message: string, details?: unknown, code = "NOT_FOUND") {
         return new CustomError(404, message, code, details);
     }

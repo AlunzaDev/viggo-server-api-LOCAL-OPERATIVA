@@ -44,6 +44,16 @@ export const parseParkingRateRules = (body: Record<string, unknown>): ParkingRat
   return rules;
 };
 
+/** Version of the rate the client read before editing (0: none yet); absent skips the check. */
+export const parseExpectedVersion = (value: unknown): number | undefined => {
+  if (value === undefined || value === null || value === "") return undefined;
+  const parsed = typeof value === "string" ? Number(value) : value;
+  if (typeof parsed !== "number" || !Number.isInteger(parsed) || parsed < 0) {
+    throw CustomError.badRequest("'expectedVersion' debe ser la versión leída (0 si no había tarifa)");
+  }
+  return parsed;
+};
+
 export class ParkingRateService {
   constructor(private readonly rates: ParkingRateRepository) {}
 
@@ -53,7 +63,7 @@ export class ParkingRateService {
   }
 
   async save(proyectoId: string, body: Record<string, unknown>, userId: string) {
-    const rate = await this.rates.createVersion(proyectoId, parseParkingRateRules(body), userId);
+    const rate = await this.rates.createVersion(proyectoId, parseParkingRateRules(body), userId, parseExpectedVersion(body.expectedVersion));
     return { tarifa: rate, configurada: true, descripcion: describeParkingRate(rate) };
   }
 

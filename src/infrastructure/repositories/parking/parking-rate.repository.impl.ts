@@ -13,7 +13,7 @@ export class ParkingRateRepositoryImpl implements ParkingRateRepository {
         return this.datasource.getHistory(proyectoId, limit);
     }
 
-    createVersion(proyectoId: string, rules: ParkingRateRules, createdBy: string) {
-        return this.datasource.createVersion(proyectoId, rules, createdBy);
+    createVersion(proyectoId: string, rules: ParkingRateRules, createdBy: string, expectedVersion?: number) {
+        return this.datasource.createVersion(proyectoId, rules, createdBy, expectedVersion);
     }
 }

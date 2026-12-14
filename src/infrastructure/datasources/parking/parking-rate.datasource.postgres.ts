@@ -37,7 +37,7 @@ export class ParkingRatePostgresDatasource extends ParkingRateDatasource {
     return rows.map(toParkingRate);
   }
 
-  async createVersion(proyectoId: string, rules: ParkingRateRules, createdBy: string) {
+  async createVersion(proyectoId: string, rules: ParkingRateRules, createdBy: string, expectedVersion?: number) {
     const problem = validateParkingRate(rules);
     if (problem) throw CustomError.badRequest(problem);
     if (!isUuid(proyectoId)) throw CustomError.badRequest("Proyecto invalido");
@@ -46,6 +46,8 @@ export class ParkingRatePostgresDatasource extends ParkingRateDatasource {
       const [project] = await tx.$queryRaw<Array<{ id: string }>>`SELECT id FROM proyectos WHERE id = ${proyectoId}::uuid FOR UPDATE`;
       if (!project) throw CustomError.notFound("Proyecto no encontrado");
       const latest = await tx.parkingRate.findFirst({ where: { proyectoId }, orderBy: { version: "desc" }, select: { version: true } });
+      // Someone saved another version since the client read the rate.
+      if (expectedVersion !== undefined && (latest?.version ?? 0) !== expectedVersion) throw CustomError.concurrentUpdate();
       return tx.parkingRate.create({ data: {
         proyectoId,
         version: (latest?.version ?? 0) + 1,

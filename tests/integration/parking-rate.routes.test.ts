@@ -102,4 +102,15 @@ describe("/api/tarifa", () => {
     expect((await call("POST", "/simular", { minutes: -1 }, users.cashier)).status).toBe(400);
     expect((await call("POST", "/simular", { minutes: 10, rules: { ...rules, fractionMinutes: 0 } }, users.cashier)).status).toBe(400);
   });
+
+  it("saves with the version read and answers 409 when someone saved another one", async () => {
+    // Current: version 2.
+    const stale = await call("PUT", "", { ...rules, toleranceMinutes: 5, expectedVersion: 1 }, users.admin);
+    expect(stale).toMatchObject({ status: 409, body: { code: "CONCURRENT_UPDATE" } });
+    expect((await call("GET", "", undefined, users.admin)).body.tarifa).toMatchObject({ version: 2, toleranceMinutes: 15 });
+
+    const fresh = await call("PUT", "", { ...rules, toleranceMinutes: 5, expectedVersion: 2 }, users.admin);
+    expect(fresh).toMatchObject({ status: 200, body: { tarifa: { version: 3, toleranceMinutes: 5 } } });
+    expect((await call("PUT", "", { ...rules, expectedVersion: "ayer" }, users.admin)).status).toBe(400);
+  });
 });
