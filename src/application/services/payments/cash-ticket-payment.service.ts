@@ -1,4 +1,3 @@
-import { envs } from "../../../config";
 import type { ParkingFeeService } from "../parking/parking-fee.service";
 import { CashPaymentSessionEntity } from "../../../domain/entities/payments/cash-payment-session.entity";
 import { CustomError } from "../../../domain/errors/custom.error";
@@ -13,6 +12,9 @@ import { CashRegisterService } from "../cash-register/cash-register.service";
 import { OperationalLogsService } from "../operational-logs/operational-logs.service";
 import { getModuleTypeCapabilities } from "../../../domain/entities/parking/module-type-capabilities.entity";
 import { parseModuleType } from "../../../domain/entities/parking/module-type.entity";
+import { registerCashInsertion } from "./cash-insertion-transaction";
+import { resolveTicketFromQr } from "./cash-ticket-resolution";
+import { ensureProjectAccess, ensureShiftOperator, isSessionActive } from "./cash-payment-guards";
 
 export interface CashPaymentActorContext {
   userId: string;
@@ -35,100 +37,14 @@ export class CashTicketPaymentService {
   ) {}
 
   async resolveTicketFromQr(qrValue: string, allowedProjectIds: string[] = []) {
-    const normalizedQrValue = String(qrValue ?? "").trim();
-
-    if (!normalizedQrValue) {
-      throw CustomError.badRequest("El QR del boleto es obligatorio");
-    }
-
-    const ticket =
-      (await this.ticketRepository.findByIdBoleto(normalizedQrValue)) ||
-      (await this.ticketRepository.findById(normalizedQrValue));
-
-    if (!ticket) {
-      await this.operationalLogsService.logIncident({
-        scope: "payment",
-        type: "qr_ticket_not_found",
-        severity: "warning",
-        source: "app",
-        message: "Se intento cobrar un QR que no corresponde a un boleto disponible.",
-        metadata: {
-          qrValue: normalizedQrValue,
-        },
-      });
-      throw CustomError.notFound("Ticket no encontrado");
-    }
-
-    this.ensureProjectAccess(ticket.proyecto, allowedProjectIds);
-
-    if (ticket.pagado) {
-      await this.operationalLogsService.logIncident({
-        scope: "payment",
-        type: "qr_ticket_already_paid",
-        severity: "warning",
-        source: "app",
-        message: "Se escaneo un boleto que ya estaba marcado como pagado.",
-        projectId: ticket.proyecto,
-        ticketId: ticket.id,
-        flowId: ticket.id,
-        metadata: {
-          qrValue: normalizedQrValue,
-          idBoleto: ticket.idBoleto,
-        },
-      });
-      throw CustomError.badRequest("El ticket ya fue pagado");
-    }
-
-    let currentTicket = ticket;
-
-    if (ticket.horaConsulta <= 0 || ticket.monto <= 0) {
-      const now = Date.now();
-      // Same pricing as the app: the project's rate, or the legacy one while none is set.
-      const quote = await this.fees.quote(ticket.proyecto, ticket.horaInicio, now);
-
-      const updatedTicket = await this.ticketRepository.update(ticket.id, {
-        horaConsulta: now,
-        duracion: quote.duracion,
-        monto: quote.monto,
-        tarifaVersion: quote.tarifaVersion,
-      });
-
-      if (!updatedTicket) {
-        throw CustomError.notFound("Ticket no encontrado");
-      }
-
-      currentTicket = updatedTicket;
-    }
-
-    const activeSession =
-      await this.cashPaymentSessionRepository.findActiveByTicketId(
-        currentTicket.id,
-      );
-
-    await this.operationalLogsService.logEvent({
-      scope: "payment",
-      type: "qr_ticket_resolved",
-      source: "app",
-      message: activeSession
-        ? "El QR del boleto se resolvio y ya existia una sesion de cobro activa."
-        : "El QR del boleto se resolvio correctamente para iniciar cobro.",
-      projectId: currentTicket.proyecto,
-      ticketId: currentTicket.id,
-      paymentSessionId: activeSession?.id,
-      flowId: currentTicket.id,
-      metadata: {
-        qrValue: normalizedQrValue,
-        idBoleto: currentTicket.idBoleto,
-        amountExpected: currentTicket.monto,
-        hasActiveSession: Boolean(activeSession),
-      },
-    });
-
-    return {
-      ticket: currentTicket,
-      hasActiveSession: Boolean(activeSession),
-      activeSession,
-    };
+    return resolveTicketFromQr(
+      this.ticketRepository,
+      this.cashPaymentSessionRepository,
+      this.operationalLogsService,
+      this.fees,
+      qrValue,
+      allowedProjectIds,
+    );
   }
 
   async startCashSession(
@@ -142,7 +58,7 @@ export class CashTicketPaymentService {
       throw CustomError.notFound("Ticket no encontrado");
     }
 
-    this.ensureProjectAccess(ticket.proyecto, actor.allowedProjectIds);
+    ensureProjectAccess(ticket.proyecto, actor.allowedProjectIds);
 
     if (ticket.pagado) {
       throw CustomError.badRequest("El ticket ya fue pagado");
@@ -208,7 +124,7 @@ export class CashTicketPaymentService {
       );
     }
 
-    this.ensureShiftOperator(activeShift.openedByUserId, actor);
+    ensureShiftOperator(activeShift.openedByUserId, actor);
 
     let createdSession: CashPaymentSessionEntity;
     try {
@@ -283,62 +199,18 @@ export class CashTicketPaymentService {
     actor: CashPaymentActorContext,
     rawEvent?: Record<string, unknown>,
   ) {
-    const session = await this.cashPaymentSessionRepository.findById(sessionId);
-
-    if (!session) {
-      throw CustomError.notFound("Sesion de cobro no encontrada");
-    }
-
-    const ticket = await this.ticketRepository.findById(session.ticketId);
-    if (!ticket) {
-      throw CustomError.notFound("Ticket no encontrado");
-    }
-
-    this.ensureProjectAccess(ticket.proyecto, actor.allowedProjectIds);
-
-    if (!this.isSessionActive(session.status)) {
-      throw CustomError.badRequest("La sesion ya no esta activa");
-    }
-
-    const idempotencyKey =
-      typeof rawEvent?.idempotencyKey === "string"
-        ? rawEvent.idempotencyKey.trim()
-        : "";
-    const duplicateEvent = idempotencyKey
-      ? session.events.find((event) => {
-          const payload = event.payload ?? {};
-          return (
-            event.type === "cash_inserted" &&
-            typeof payload.idempotencyKey === "string" &&
-            payload.idempotencyKey === idempotencyKey
-          );
-        })
-      : undefined;
-
-    if (duplicateEvent) {
-      return session;
-    }
-
-    if (!Number.isFinite(amount) || amount <= 0) {
-      throw CustomError.badRequest("El monto registrado en POS no es valido");
-    }
-
-    if (session.cashRegisterShiftId) {
-      const activeShift = await this.cashRegisterShiftRepository.findById(
-        session.cashRegisterShiftId,
-      );
-      if (!activeShift) {
-        throw CustomError.badRequest("El turno de caja asociado no existe");
-      }
-      this.ensureShiftOperator(activeShift.openedByUserId, actor);
-    }
-
-    return this.commitCashInsertionTransaction({
-      session,
+    return registerCashInsertion(
+      this.ticketRepository,
+      this.cashPaymentSessionRepository,
+      this.cashRegisterShiftRepository,
+      this.cashPayments,
+      this.operationalLogsService,
+      this.transactions,
+      sessionId,
       amount,
-      rawEvent,
       actor,
-    });
+      rawEvent,
+    );
   }
 
   async cancelSession(
@@ -357,18 +229,18 @@ export class CashTicketPaymentService {
       throw CustomError.notFound("Ticket no encontrado");
     }
 
-    this.ensureProjectAccess(ticket.proyecto, actor.allowedProjectIds);
+    ensureProjectAccess(ticket.proyecto, actor.allowedProjectIds);
 
     if (session.cashRegisterShiftId) {
       const activeShift = await this.cashRegisterShiftRepository.findById(
         session.cashRegisterShiftId,
       );
       if (activeShift) {
-        this.ensureShiftOperator(activeShift.openedByUserId, actor);
+        ensureShiftOperator(activeShift.openedByUserId, actor);
       }
     }
 
-    if (!this.isSessionActive(session.status)) {
+    if (!isSessionActive(session.status)) {
       return session;
     }
 
@@ -451,252 +323,8 @@ export class CashTicketPaymentService {
       throw CustomError.notFound("Ticket no encontrado");
     }
 
-    this.ensureProjectAccess(ticket.proyecto, allowedProjectIds);
+    ensureProjectAccess(ticket.proyecto, allowedProjectIds);
 
     return session;
   }
-
-  private isSessionActive(status: string) {
-    return (
-      status === "created" ||
-      status === "pending_cash" ||
-      status === "partially_paid"
-    );
-  }
-
-  private ensureProjectAccess(projectId: string, allowedProjectIds: string[]) {
-    if (allowedProjectIds.length === 0) return;
-
-    if (!allowedProjectIds.includes(projectId)) {
-      throw CustomError.forbidden(
-        "El ticket pertenece a otro proyecto y no puedes cobrarlo con este acceso",
-      );
-    }
-  }
-
-  private ensureShiftOperator(openedByUserId: string, actor: CashPaymentActorContext) {
-    if (actor.isSuperAdmin) return;
-
-    if (openedByUserId !== actor.userId) {
-      throw CustomError.forbidden(
-        "Solo el usuario que abrio el turno puede operar esta caja",
-      );
-    }
-  }
-
-  private async commitCashInsertionTransaction(options: {
-    session: CashPaymentSessionEntity;
-    amount: number;
-    rawEvent?: Record<string, unknown>;
-    actor: CashPaymentActorContext;
-  }) {
-    // Session update, ticket, payment and cash movement commit together or not at all.
-    const finalSession = await this.transactions.run(async (tx): Promise<CashPaymentSessionEntity> => {
-      const currentSession = await this.cashPayments.findSessionById(options.session.id, tx);
-
-      if (!currentSession) {
-        throw CustomError.notFound("Sesion de cobro no encontrada");
-      }
-
-      if (!this.isSessionActive(currentSession.status)) {
-        throw CustomError.badRequest("La sesion ya no esta activa");
-      }
-
-      const idempotencyKey =
-        typeof options.rawEvent?.idempotencyKey === "string"
-          ? options.rawEvent.idempotencyKey.trim()
-          : "";
-      const duplicateEvent = idempotencyKey
-        ? currentSession.events.find((event) => {
-            const payload = event.payload ?? {};
-            return (
-              event.type === "cash_inserted" &&
-              typeof payload.idempotencyKey === "string" &&
-              payload.idempotencyKey === idempotencyKey
-            );
-          })
-        : undefined;
-
-      if (duplicateEvent) {
-        return currentSession;
-      }
-
-      const ticket = await this.cashPayments.findTicketById(currentSession.ticketId, tx);
-
-      if (!ticket) {
-        throw CustomError.notFound("Ticket no encontrado");
-      }
-
-      if (ticket.pagado === true) {
-        throw CustomError.badRequest("El ticket ya fue pagado");
-      }
-
-      const shift = currentSession.cashRegisterShiftId
-        ? await this.cashPayments.findShiftById(currentSession.cashRegisterShiftId, tx)
-        : null;
-
-      if (currentSession.cashRegisterShiftId && !shift) {
-        throw CustomError.badRequest("El turno de caja asociado no existe");
-      }
-
-      if (shift) {
-        if (String(shift.status) !== "open") {
-          throw CustomError.badRequest("El turno de caja ya no esta abierto");
-        }
-        this.ensureShiftOperator(String(shift.openedByUserId ?? ""), options.actor);
-      }
-
-      const now = Date.now();
-      const nextAmountReceived = currentSession.amountReceived + options.amount;
-      const nextChange =
-        nextAmountReceived > currentSession.amountExpected
-          ? nextAmountReceived - currentSession.amountExpected
-          : 0;
-      const nextStatus =
-        nextAmountReceived >= currentSession.amountExpected
-          ? "paid"
-          : "partially_paid";
-
-      const events: CashPaymentSessionEntity["events"] = [
-        {
-          type: "cash_inserted",
-          amount: options.amount,
-          payload: options.rawEvent,
-          createdAt: now,
-        },
-      ];
-
-      if (nextStatus === "paid") {
-        events.push(
-          {
-            type: "change_calculated",
-            amount: nextChange,
-            createdAt: now,
-            payload: {
-              amountExpected: currentSession.amountExpected,
-              amountReceived: nextAmountReceived,
-            },
-          },
-          {
-            type: "session_completed",
-            createdAt: now,
-            payload: {
-              ticketId: currentSession.ticketId,
-              paidAt: now,
-              completedByUserId: options.actor.userId,
-              completedByUserName: options.actor.userName,
-            },
-          },
-        );
-      }
-
-      const updatedSession = await this.cashPayments.applySessionInsertion(
-        currentSession.id,
-        {
-          amountReceived: nextAmountReceived,
-          changeAmount: nextChange,
-          status: nextStatus,
-          completedAt: nextStatus === "paid" ? now : undefined,
-          events,
-        },
-        tx,
-      );
-
-      if (!updatedSession) {
-        throw CustomError.notFound("Sesion de cobro no encontrada");
-      }
-
-      if (nextStatus !== "paid") {
-        return updatedSession;
-      }
-
-      await this.cashPayments.markTicketPaid(currentSession.ticketId, now, tx);
-
-      const providerReference = `pos_session_${currentSession.id}`;
-      let paymentId = await this.cashPayments.findPaymentIdByProviderReference(providerReference, tx);
-
-      if (!paymentId) {
-        const project = await this.cashPayments.findProjectById(ticket.proyecto, tx);
-
-        paymentId = await this.cashPayments.createPayment(
-          {
-            user: ticket.usuario,
-            amount: Number(ticket.monto ?? 0),
-            currency: envs.PAYMENT_CURRENCY.toUpperCase(),
-            paidAt: now,
-            providerReference,
-            ticketId: currentSession.ticketId,
-            parking: project ? { id: project.id, name: project.nombre, city: project.ciudad } : undefined,
-          },
-          tx,
-        );
-      }
-
-      if (currentSession.cashRegisterShiftId && shift) {
-        const movementExists = await this.cashPayments.hasMovementForCashPaymentSession(currentSession.id, tx);
-
-        if (!movementExists) {
-          await this.cashPayments.createIncomeMovement(
-            {
-              shiftId: currentSession.cashRegisterShiftId,
-              proyectoId: String(ticket.proyecto ?? ""),
-              moduloId: currentSession.moduloId,
-              createdByUserId: options.actor.userId,
-              createdByUserName: options.actor.userName || String(shift.openedByUserName ?? "") || undefined,
-              amount: currentSession.amountExpected,
-              createdAt: now,
-              relatedTicketId: currentSession.ticketId,
-              relatedPaymentId: paymentId,
-              relatedCashPaymentSessionId: currentSession.id,
-              metadata: {
-                amountReceived: nextAmountReceived,
-                changeAmount: nextChange,
-                source: "cash_payment_transaction",
-              },
-            },
-            tx,
-          );
-        }
-      }
-
-      return updatedSession;
-    });
-
-    if (!finalSession) {
-      throw CustomError.notFound("Sesion de cobro no encontrada");
-    }
-
-    const resolvedSession = finalSession as CashPaymentSessionEntity;
-    const finalTicket = await this.ticketRepository.findById(resolvedSession.ticketId);
-
-    await this.operationalLogsService.logEvent({
-      scope: "payment",
-      type: resolvedSession.status === "paid" ? "cash_payment_completed" : "cash_inserted",
-      source: "device",
-      message:
-        resolvedSession.status === "paid"
-          ? "El cobro en efectivo se completo correctamente desde la caja."
-          : "La caja registro una insercion de efectivo en la sesion activa.",
-      projectId: finalTicket?.proyecto,
-      moduloId: resolvedSession.moduloId,
-      ticketId: resolvedSession.ticketId,
-      paymentSessionId: resolvedSession.id,
-      flowId: resolvedSession.ticketId,
-      metadata: {
-        idBoleto: resolvedSession.idBoleto,
-        insertedAmount: options.amount,
-        amountExpected: resolvedSession.amountExpected,
-        amountReceived: resolvedSession.amountReceived,
-        changeAmount: resolvedSession.changeAmount,
-        cashRegisterShiftId: resolvedSession.cashRegisterShiftId,
-        rawEvent: options.rawEvent,
-        processedByUserId: options.actor.userId,
-        processedByUserName: options.actor.userName,
-      },
-    });
-
-    return resolvedSession;
-  }
-
-
 }
