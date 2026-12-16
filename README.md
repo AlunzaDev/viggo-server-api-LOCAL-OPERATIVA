@@ -147,7 +147,7 @@ Para reasignar el equipo a otro proyecto o recuperar una instalación cuyo token
 
 ## Sincronización
 
-Los modelos locales de usuarios, parkings, módulos, pensiones y Pension Pass son copias de ADMINISTRATIVO necesarias para operar sin internet. El sync de configuración aplica los snapshots y valida la integridad en una sola transacción: si el resultado es inconsistente se revierte y se conserva la configuración anterior.
+Los modelos locales de usuarios, parkings, módulos, pensiones y Pension Pass son copias de ADMINISTRATIVO necesarias para operar sin internet. Qué funciona sin conexión, el login sin nube y cómo revisar lo pendiente: [docs/sin-conexion.md](docs/sin-conexion.md). El sync de configuración aplica los snapshots y valida la integridad en una sola transacción: si el resultado es inconsistente se revierte y se conserva la configuración anterior.
 
 ### Outbox (OPERATIVO → ADMINISTRATIVO)
 
@@ -172,7 +172,7 @@ Content-Type: application/json
 }
 ```
 
-Este endpoint hace upsert de usuarios y perfiles enviados por `ADMINISTRATIVO`. El POS/dashboard local inicia sesion contra `OPERATIVO` usando esa copia local, lo que permite operar aun sin conexion a internet.
+Este endpoint hace upsert de usuarios y perfiles enviados por `ADMINISTRATIVO`. El POS/dashboard local inicia sesion contra `OPERATIVO`; sin conexion usa esa copia local, siempre que el usuario haya entrado en linea en los ultimos `OFFLINE_LOGIN_MAX_AGE_DAYS` dias (ver [docs/sin-conexion.md](docs/sin-conexion.md)).
 # Nota: codigo corto de proyecto
 
 `codigoProyecto` es un codigo de 4 digitos generado por `ADMINISTRATIVO` (`0001` a `9999`). `OPERATIVO` no lo genera; solo lo conserva como dato sincronizado para identificar el parking localmente.
