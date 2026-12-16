@@ -26,6 +26,12 @@ export const DevicesHealthSchema = z.strictObject({
   serverTime: z.number(),
 });
 
+export const OutboxHealthSchema = z.strictObject({
+  pending: z.number().int(),
+  oldestPendingAt: z.number().nullable(),
+  lastSentAt: z.number().nullable(),
+});
+
 export const HealthSummarySchema = z.strictObject({
   service: z.literal("viggo-operativo"),
   version: z.string(),
@@ -34,6 +40,7 @@ export const HealthSummarySchema = z.strictObject({
   db: DatabaseHealthSchema,
   localProject: LocalProjectHealthSchema,
   devices: DevicesHealthSchema,
+  outbox: OutboxHealthSchema.nullable(),
 });
 
 export const DatabaseHealthResponseSchema = DatabaseHealthSchema.extend({

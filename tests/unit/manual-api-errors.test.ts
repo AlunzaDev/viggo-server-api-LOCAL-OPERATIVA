@@ -6,6 +6,7 @@ import type { InstallationLinkService } from "../../src/application/services/ins
 import type { ModuleService } from "../../src/application/services/parking/module.service";
 import type { LocalInstallationService } from "../../src/application/services/installation/local-installation.service";
 import type { HealthRepository } from "../../src/domain/repositories/system/health.repository";
+import type { OutboxRepository } from "../../src/domain/repositories/system/outbox.repository";
 import { CustomError } from "../../src/domain/errors/custom.error";
 import { LoginCorreoSchema } from "../../src/domain/dtos";
 import { AuthMiddleware } from "../../src/presentation/middlewares/auth.middleware";
@@ -33,6 +34,10 @@ const expectError = (result: ReturnType<typeof response>, status: number, messag
   expect(result.status).toHaveBeenCalledWith(status);
   expect(result.json).toHaveBeenCalledWith({ ok: false, message, error: message, code, statusCode: status, details });
 };
+
+const emptyOutbox = () => ({
+  stats: vi.fn().mockResolvedValue({ pending: 0, oldestPendingAt: null, lastSentAt: null }),
+}) as unknown as OutboxRepository;
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -125,7 +130,7 @@ describe("manual API error responses", () => {
     const failed = { status: "error", latencyMs: null };
     const healthy = { status: "ok", latencyMs: 1 };
     const getDatabaseHealth = vi.fn().mockResolvedValueOnce(failed).mockResolvedValueOnce(healthy);
-    const controller = new HealthController({ getDatabaseHealth } as unknown as HealthRepository, {} as LocalInstallationService);
+    const controller = new HealthController({ getDatabaseHealth } as unknown as HealthRepository, {} as LocalInstallationService, emptyOutbox());
     const result = response();
     await controller.db(request(), result.res);
     expectError(result, 503, "Base de datos no disponible", "SERVICE_UNAVAILABLE", { service: "viggo-operativo", ...failed });
@@ -144,7 +149,7 @@ describe("manual API error responses", () => {
       getDatabaseHealth: vi.fn().mockResolvedValue({ status: "ok", latencyMs: 1 }),
       countDevices: vi.fn().mockResolvedValue({ total: 1, connected: 1, stale: 0 }),
     };
-    const controller = new HealthController(health as unknown as HealthRepository, { findDefault } as unknown as LocalInstallationService);
+    const controller = new HealthController(health as unknown as HealthRepository, { findDefault } as unknown as LocalInstallationService, emptyOutbox());
     const local = response();
     await controller.localProject(request(), local.res);
     expect(local.status).toHaveBeenCalledWith(503);
@@ -154,7 +159,12 @@ describe("manual API error responses", () => {
     const summary = response();
     await controller.summary(request(), summary.res);
     expect(summary.status).toHaveBeenCalledWith(503);
-    expect(summary.json).toHaveBeenCalledWith(expect.objectContaining({ details: expect.objectContaining({ localProject: expect.objectContaining({ lastSyncError: "No se pudo sincronizar la configuración" }) }) }));
+    expect(summary.json).toHaveBeenCalledWith(expect.objectContaining({
+      details: expect.objectContaining({
+        localProject: expect.objectContaining({ lastSyncError: "No se pudo sincronizar la configuración" }),
+        outbox: { pending: 0, oldestPendingAt: null, lastSentAt: null },
+      }),
+    }));
     expect(JSON.stringify(summary.json.mock.calls)).not.toContain(secret);
 
     findDefault.mockResolvedValue({ ...installation, status: "linked" });
@@ -162,5 +172,53 @@ describe("manual API error responses", () => {
     await controller.localProject(request(), success.res);
     expect(success.status).toHaveBeenCalledWith(200);
     expect(success.json).toHaveBeenCalledWith(expect.objectContaining({ lastSyncError: secret }));
+  });
+
+  it("reports pending outbox events without degrading health", async () => {
+    const health = {
+      getDatabaseHealth: vi.fn().mockResolvedValue({ status: "ok", latencyMs: 1 }),
+      countDevices: vi.fn().mockResolvedValue({ total: 1, connected: 1, stale: 0 }),
+    };
+    const findDefault = vi.fn().mockResolvedValue({ status: "linked", proyectoId: "project" });
+    const stats = vi.fn().mockResolvedValue({ pending: 3, oldestPendingAt: 1000, lastSentAt: 2000 });
+    const controller = new HealthController(
+      health as unknown as HealthRepository,
+      { findDefault } as unknown as LocalInstallationService,
+      { stats } as unknown as OutboxRepository,
+    );
+
+    const result = response();
+    await controller.summary(request(), result.res);
+    expect(result.status).toHaveBeenCalledWith(200);
+    expect(result.json).toHaveBeenCalledWith(expect.objectContaining({
+      status: "ok",
+      outbox: { pending: 3, oldestPendingAt: 1000, lastSentAt: 2000 },
+    }));
+    expect(stats).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns healthy summary with null outbox when stats fail", async () => {
+    const warn = vi.spyOn(logger, "warn").mockImplementation(() => undefined);
+    const health = {
+      getDatabaseHealth: vi.fn().mockResolvedValue({ status: "ok", latencyMs: 1 }),
+      countDevices: vi.fn().mockResolvedValue({ total: 1, connected: 1, stale: 0 }),
+    };
+    const findDefault = vi.fn().mockResolvedValue({ status: "linked", proyectoId: "project" });
+    const stats = vi.fn().mockRejectedValue(new Error("Outbox unavailable"));
+    const controller = new HealthController(
+      health as unknown as HealthRepository,
+      { findDefault } as unknown as LocalInstallationService,
+      { stats } as unknown as OutboxRepository,
+    );
+
+    const result = response();
+    await controller.summary(request(), result.res);
+    expect(result.status).toHaveBeenCalledWith(200);
+    expect(result.json).toHaveBeenCalledWith(expect.objectContaining({
+      status: "ok",
+      outbox: null,
+    }));
+    expect(stats).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalled();
   });
 });

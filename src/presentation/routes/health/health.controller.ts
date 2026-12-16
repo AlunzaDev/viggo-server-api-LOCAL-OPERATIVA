@@ -2,6 +2,8 @@ import { ErrorService } from "../../helpers/error.service";
 import { Request, Response } from "express";
 import { HealthRepository } from "../../../domain/repositories/system/health.repository";
 import { LocalInstallationService } from "../../../application/services/installation/local-installation.service";
+import type { OutboxRepository } from "../../../domain/repositories/system/outbox.repository";
+import { logger } from "../../../config/plugins/logger.plugin";
 
 const deviceHeartbeatThresholdMs = 30_000;
 
@@ -16,14 +18,16 @@ export class HealthController {
   constructor(
     private readonly health: HealthRepository,
     private readonly installations: LocalInstallationService,
+    private readonly outbox: OutboxRepository,
     private readonly version: () => string = () => "",
   ) {}
 
   summary = async (_req: Request, res: Response) => {
-    const db = await this.health.getDatabaseHealth();
-    const [localProject, devices] = await Promise.all([
+    const [db, localProject, devices, outbox] = await Promise.all([
+      this.health.getDatabaseHealth(),
       this.getLocalProjectSnapshot(),
       this.getDevicesSnapshot(),
+      this.getOutboxSnapshot(),
     ]);
     const status =
       db.status === "ok" && localProject.status === "ok" && devices.status !== "down"
@@ -37,6 +41,7 @@ export class HealthController {
       db,
       localProject,
       devices,
+      outbox,
     };
     if (status !== "ok") return ErrorService.send(res, 503, "El servicio está degradado", "SERVICE_UNAVAILABLE", { ...snapshot, localProject: publicProjectErrorDetails(localProject) });
     return res.status(200).json(snapshot);
@@ -63,6 +68,15 @@ export class HealthController {
     if (devices.status === "down") return ErrorService.send(res, 503, "Dispositivos no disponibles", "SERVICE_UNAVAILABLE", devices);
     return res.status(200).json(devices);
   };
+
+  private async getOutboxSnapshot() {
+    try {
+      return await this.outbox.stats();
+    } catch (error) {
+      logger.warn("[OPERATIVO health] No se pudo leer la cola de eventos", { error });
+      return null;
+    }
+  }
 
   private async getLocalProjectSnapshot() {
     const installation = await this.installations.findDefault();

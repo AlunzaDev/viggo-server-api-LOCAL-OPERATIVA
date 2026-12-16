@@ -64,7 +64,8 @@ OPERATIVO no manda correos: `POST /api/auth/forgot-password` y `/resend-validati
 
 - `GET /api/health`: estado de la base, de la vinculación y de los dispositivos. No pregunta a la nube, así que sigue en 200 sin internet. En `localProject`, `lastSyncAt`, `lastSyncStatus` (`failed` si la última sincronización no pudo) y `lastSyncError` (por ejemplo *"La nube no esta disponible"*) muestran cómo fue la última sincronización.
 - `GET /api/config/status` y `GET /api/config/sync-audits` (administradores): estado y bitácora de sincronizaciones.
-- Eventos pendientes de enviar, directo en Postgres:
+- En `GET /api/health`, `outbox` incluye `pending` (cantidad de eventos pendientes), `oldestPendingAt` (fecha del pendiente más antiguo) y `lastSentAt` (fecha del último envío), con fechas en milisegundos desde epoch o `null`. Si no se pueden consultar los datos, `outbox` es `null`. Tener eventos pendientes no degrada la salud del servicio.
+- Para revisar el detalle de los eventos pendientes uno por uno, directo en Postgres:
 
   ```sql
   select count(*) as pendientes, min(occurred_at) as mas_viejo
