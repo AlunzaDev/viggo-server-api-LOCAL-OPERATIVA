@@ -292,6 +292,120 @@ describe("tickets, cash payments and cash register (Postgres)", () => {
     expect(await mobile.findReceipt(operationId)).toEqual(first);
   });
 
+  it("reuses a session in the same POS with an open shift and the right operator", async () => {
+    const pos = await openTestPos();
+    const ticket = await quotedTicket();
+    const session = await cashPayments.startCashSession(ticket.id, pos.moduloId, pos.actor);
+
+    const reused = await cashPayments.startCashSession(ticket.id, pos.moduloId, pos.actor);
+    expect(reused.id).toBe(session.id);
+
+    await expect(
+      cashPayments.startCashSession(ticket.id, pos.moduloId, cashier),
+    ).rejects.toMatchObject({ statusCode: 403, code: "FORBIDDEN" });
+
+    const superAdmin = { ...cashier, isSuperAdmin: true };
+    const reusedByAdmin = await cashPayments.startCashSession(ticket.id, pos.moduloId, superAdmin);
+    expect(reusedByAdmin.id).toBe(session.id);
+  });
+
+  it("rejects a session being charged in another POS with an open shift", async () => {
+    const firstPos = await openTestPos();
+    const secondPos = await openTestPos();
+    const ticket = await quotedTicket();
+    const session = await cashPayments.startCashSession(ticket.id, firstPos.moduloId, firstPos.actor);
+
+    await expect(
+      cashPayments.startCashSession(ticket.id, secondPos.moduloId, secondPos.actor),
+    ).rejects.toMatchObject({
+      statusCode: 409,
+      message: "Este boleto ya se esta cobrando en otra caja",
+      code: "CASH_SESSION_IN_OTHER_POS",
+      details: { moduloId: firstPos.moduloId },
+    });
+    expect((await cashPayments.getSessionById(session.id, [proyectoId])).status).toBe("pending_cash");
+  });
+
+  it("allows only one POS to start a session for the same ticket concurrently", async () => {
+    const firstPos = await openTestPos();
+    const secondPos = await openTestPos();
+    const ticket = await quotedTicket();
+
+    const { ok, failed } = await settled([
+      cashPayments.startCashSession(ticket.id, firstPos.moduloId, firstPos.actor),
+      cashPayments.startCashSession(ticket.id, secondPos.moduloId, secondPos.actor),
+    ]);
+    expect(ok).toBe(1);
+    expect(failed).toHaveLength(1);
+    expect(failed[0].reason).toMatchObject({
+      statusCode: 409,
+      code: "CASH_SESSION_IN_OTHER_POS",
+    });
+    expect(await db().cashPaymentSession.count({ where: { ticketId: ticket.id } })).toBe(1);
+  });
+
+  it("cancels an empty session from a closed shift and starts another one", async () => {
+    const firstPos = await openTestPos();
+    const secondPos = await openTestPos();
+    const ticket = await quotedTicket();
+    const session = await cashPayments.startCashSession(ticket.id, firstPos.moduloId, firstPos.actor);
+
+    await db().cashRegisterShift.update({
+      where: { id: firstPos.shiftId },
+      data: { status: "closed", closedAt: new Date() },
+    });
+
+    const replacement = await cashPayments.startCashSession(ticket.id, secondPos.moduloId, secondPos.actor);
+    expect(replacement.id).not.toBe(session.id);
+    expect(replacement).toMatchObject({
+      status: "pending_cash",
+      moduloId: secondPos.moduloId,
+      cashRegisterShiftId: secondPos.shiftId,
+      amountReceived: 0,
+    });
+
+    const cancelled = await cashPayments.getSessionById(session.id, [proyectoId]);
+    expect(cancelled.status).toBe("cancelled");
+    expect(cancelled.cancelledAt).toBeGreaterThan(0);
+    expect(cancelled.events.filter((event) => event.type === "session_cancelled")).toEqual([
+      expect.objectContaining({
+        payload: expect.objectContaining({
+          reason: "Turno cerrado; sesion reemplazada",
+          cancelledByUserId: secondPos.actor.userId,
+          cancelledByUserName: secondPos.actor.userName,
+          automatic: true,
+        }),
+      }),
+    ]);
+  });
+
+  it("preserves a session with cash from a closed shift and rejects a replacement", async () => {
+    const firstPos = await openTestPos();
+    const secondPos = await openTestPos();
+    const ticket = await quotedTicket(20);
+    const session = await cashPayments.startCashSession(ticket.id, firstPos.moduloId, firstPos.actor);
+    await cashPayments.registerCashInsertion(session.id, 10, firstPos.actor, { idempotencyKey: "bill-1" });
+
+    await db().cashRegisterShift.update({
+      where: { id: firstPos.shiftId },
+      data: { status: "closed", closedAt: new Date() },
+    });
+
+    await expect(
+      cashPayments.startCashSession(ticket.id, secondPos.moduloId, secondPos.actor),
+    ).rejects.toMatchObject({
+      statusCode: 409,
+      message: "Este boleto tiene un cobro con efectivo en un turno cerrado; un administrador debe cancelarlo",
+      code: "CASH_SESSION_STALE_WITH_CASH",
+      details: { sessionId: session.id },
+    });
+
+    const preserved = await cashPayments.getSessionById(session.id, [proyectoId]);
+    expect(preserved).toMatchObject({ status: "partially_paid", amountReceived: 10 });
+    expect(preserved.events.some((event) => event.type === "session_cancelled")).toBe(false);
+    expect(await db().cashPaymentSession.count({ where: { ticketId: ticket.id } })).toBe(1);
+  });
+
   it("closes the shift with a balanced cut, only once", async () => {
     // The preview needs a count; a first rough count gives the expected amount.
     await cashRegister.saveCount(shiftId, { denominations: [{ label: "Billete 500", value: 500, quantity: 1 }] }, cashier);

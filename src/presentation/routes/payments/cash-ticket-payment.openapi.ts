@@ -21,7 +21,7 @@ export const cashTicketPaymentDocs: ApiDocs = (registry) => {
   }));
   registry.registerPath(defineRoute({ method: "post", path: "/api/cash-payments/tickets/{ticketId}/start", tags,
     summary: "Iniciar una sesión de cobro", access,
-    request: { params: idParams("ticketId"), ...jsonBody(StartCashSessionInputSchema) }, errors: [404],
+    request: { params: idParams("ticketId"), ...jsonBody(StartCashSessionInputSchema) }, errors: [404, 409],
     responses: { 201: json(session, "Sesión iniciada") },
   }));
   for (const path of ["register-pos-amount", "insert-cash"] as const) {

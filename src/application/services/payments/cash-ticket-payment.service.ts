@@ -1,5 +1,6 @@
 import type { ParkingFeeService } from "../parking/parking-fee.service";
 import { CashPaymentSessionEntity } from "../../../domain/entities/payments/cash-payment-session.entity";
+import type { TicketEntity } from "../../../domain/entities/parking/ticket.entity";
 import { CustomError } from "../../../domain/errors/custom.error";
 import { CashRegisterShiftRepository } from "../../../domain/repositories/cash-register/cash-register-shift.repository";
 import { TicketRepository } from "../../../domain/repositories/parking/ticket.repository";
@@ -93,26 +94,60 @@ export class CashTicketPaymentService {
       await this.cashPaymentSessionRepository.findActiveByTicketId(ticket.id);
 
     if (existingSession) {
-      await this.operationalLogsService.logEvent({
-        scope: "payment",
-        type: "cash_session_reused",
-        source: "app",
-        message: "Se reutilizo una sesion de cobro en efectivo que ya estaba activa.",
-        projectId: ticket.proyecto,
-        moduloId: modulo.id,
-        ticketId: ticket.id,
-        paymentSessionId: existingSession.id,
-        flowId: ticket.id,
-        metadata: {
-          idBoleto: ticket.idBoleto,
-          moduloIdentificador:
-            String(modulo.identificador ?? "").trim() || undefined,
-          moduloNombre: String(modulo.nombre ?? "").trim() || undefined,
-          amountExpected: existingSession.amountExpected,
-          amountReceived: existingSession.amountReceived,
-        },
-      });
-      return existingSession;
+      const existingShift = existingSession.cashRegisterShiftId
+        ? await this.cashRegisterShiftRepository.findById(
+            existingSession.cashRegisterShiftId,
+          )
+        : null;
+
+      if (existingShift?.status === "open") {
+        if (existingSession.moduloId !== moduloId) {
+          throw CustomError.conflict(
+            "Este boleto ya se esta cobrando en otra caja",
+            { moduloId: existingSession.moduloId },
+            "CASH_SESSION_IN_OTHER_POS",
+          );
+        }
+
+        ensureShiftOperator(existingShift.openedByUserId, actor);
+
+        await this.operationalLogsService.logEvent({
+          scope: "payment",
+          type: "cash_session_reused",
+          source: "app",
+          message: "Se reutilizo una sesion de cobro en efectivo que ya estaba activa.",
+          projectId: ticket.proyecto,
+          moduloId: modulo.id,
+          ticketId: ticket.id,
+          paymentSessionId: existingSession.id,
+          flowId: ticket.id,
+          metadata: {
+            idBoleto: ticket.idBoleto,
+            moduloIdentificador:
+              String(modulo.identificador ?? "").trim() || undefined,
+            moduloNombre: String(modulo.nombre ?? "").trim() || undefined,
+            amountExpected: existingSession.amountExpected,
+            amountReceived: existingSession.amountReceived,
+          },
+        });
+        return existingSession;
+      }
+
+      if (existingSession.amountReceived > 0) {
+        throw CustomError.conflict(
+          "Este boleto tiene un cobro con efectivo en un turno cerrado; un administrador debe cancelarlo",
+          { sessionId: existingSession.id },
+          "CASH_SESSION_STALE_WITH_CASH",
+        );
+      }
+
+      await this.cancelCashSession(
+        existingSession,
+        ticket,
+        actor,
+        "Turno cerrado; sesion reemplazada",
+        true,
+      );
     }
 
     const activeShift =
@@ -166,7 +201,10 @@ export class CashTicketPaymentService {
       const concurrentSession =
         await this.cashPaymentSessionRepository.findActiveByTicketId(ticket.id);
       if (!concurrentSession) throw error;
-      return concurrentSession;
+      // Recheck the winning session before reusing it.
+      const retriedSession: CashPaymentSessionEntity =
+        await this.startCashSession(ticketId, moduloId, actor);
+      return retriedSession;
     }
 
     await this.operationalLogsService.logEvent({
@@ -251,6 +289,33 @@ export class CashTicketPaymentService {
       );
     }
 
+    return this.cancelCashSession(session, ticket, actor, reason);
+  }
+
+  async getSessionById(sessionId: string, allowedProjectIds: string[] = []) {
+    const session = await this.cashPaymentSessionRepository.findById(sessionId);
+
+    if (!session) {
+      throw CustomError.notFound("Sesion de cobro no encontrada");
+    }
+
+    const ticket = await this.ticketRepository.findById(session.ticketId);
+    if (!ticket) {
+      throw CustomError.notFound("Ticket no encontrado");
+    }
+
+    ensureProjectAccess(ticket.proyecto, allowedProjectIds);
+
+    return session;
+  }
+
+  private async cancelCashSession(
+    session: CashPaymentSessionEntity,
+    ticket: TicketEntity,
+    actor: CashPaymentActorContext,
+    reason: string,
+    automatic = false,
+  ) {
     const cancelledAt = Date.now();
 
     const updatedSession = await this.cashPaymentSessionRepository.update(
@@ -273,6 +338,7 @@ export class CashTicketPaymentService {
         reason: reason || undefined,
         cancelledByUserId: actor.userId,
         cancelledByUserName: actor.userName,
+        ...(automatic ? { automatic: true } : {}),
       },
     });
 
@@ -309,22 +375,5 @@ export class CashTicketPaymentService {
     });
 
     return finalSession;
-  }
-
-  async getSessionById(sessionId: string, allowedProjectIds: string[] = []) {
-    const session = await this.cashPaymentSessionRepository.findById(sessionId);
-
-    if (!session) {
-      throw CustomError.notFound("Sesion de cobro no encontrada");
-    }
-
-    const ticket = await this.ticketRepository.findById(session.ticketId);
-    if (!ticket) {
-      throw CustomError.notFound("Ticket no encontrado");
-    }
-
-    ensureProjectAccess(ticket.proyecto, allowedProjectIds);
-
-    return session;
   }
 }
