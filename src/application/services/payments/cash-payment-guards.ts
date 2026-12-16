@@ -1,3 +1,4 @@
+import type { CashPaymentSessionEntity } from "../../../domain/entities/payments/cash-payment-session.entity";
 import { CustomError } from "../../../domain/errors/custom.error";
 import type { CashPaymentActorContext } from "./cash-ticket-payment.service";
 
@@ -7,6 +8,26 @@ export function isSessionActive(status: string) {
     status === "pending_cash" ||
     status === "partially_paid"
   );
+}
+
+export function hasDuplicateCashInsertion(
+  session: CashPaymentSessionEntity,
+  rawEvent?: Record<string, unknown>,
+) {
+  const idempotencyKey =
+    typeof rawEvent?.idempotencyKey === "string"
+      ? rawEvent.idempotencyKey.trim()
+      : "";
+  if (!idempotencyKey) return false;
+
+  return session.events.some((event) => {
+    const payload = event.payload ?? {};
+    return (
+      event.type === "cash_inserted" &&
+      typeof payload.idempotencyKey === "string" &&
+      payload.idempotencyKey === idempotencyKey
+    );
+  });
 }
 
 export function ensureProjectAccess(projectId: string, allowedProjectIds: string[]) {

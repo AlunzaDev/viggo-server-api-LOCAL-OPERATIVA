@@ -8,7 +8,7 @@ import type { CashTicketPaymentRepository } from "../../../domain/repositories/p
 import type { TransactionRunner } from "../../../domain/datasources/system/transaction";
 import type { OperationalLogsService } from "../operational-logs/operational-logs.service";
 import type { CashPaymentActorContext } from "./cash-ticket-payment.service";
-import { ensureProjectAccess, ensureShiftOperator, isSessionActive } from "./cash-payment-guards";
+import { ensureProjectAccess, ensureShiftOperator, hasDuplicateCashInsertion, isSessionActive } from "./cash-payment-guards";
 
 export async function registerCashInsertion(
   ticketRepository: TicketRepository,
@@ -35,27 +35,12 @@ export async function registerCashInsertion(
 
   ensureProjectAccess(ticket.proyecto, actor.allowedProjectIds);
 
-  if (!isSessionActive(session.status)) {
-    throw CustomError.badRequest("La sesion ya no esta activa");
+  if (hasDuplicateCashInsertion(session, rawEvent)) {
+    return session;
   }
 
-  const idempotencyKey =
-    typeof rawEvent?.idempotencyKey === "string"
-      ? rawEvent.idempotencyKey.trim()
-      : "";
-  const duplicateEvent = idempotencyKey
-    ? session.events.find((event) => {
-        const payload = event.payload ?? {};
-        return (
-          event.type === "cash_inserted" &&
-          typeof payload.idempotencyKey === "string" &&
-          payload.idempotencyKey === idempotencyKey
-        );
-      })
-    : undefined;
-
-  if (duplicateEvent) {
-    return session;
+  if (!isSessionActive(session.status)) {
+    throw CustomError.badRequest("La sesion ya no esta activa");
   }
 
   if (!Number.isFinite(amount) || amount <= 0) {
@@ -106,27 +91,12 @@ async function commitCashInsertionTransaction(
       throw CustomError.notFound("Sesion de cobro no encontrada");
     }
 
-    if (!isSessionActive(currentSession.status)) {
-      throw CustomError.badRequest("La sesion ya no esta activa");
+    if (hasDuplicateCashInsertion(currentSession, options.rawEvent)) {
+      return currentSession;
     }
 
-    const idempotencyKey =
-      typeof options.rawEvent?.idempotencyKey === "string"
-        ? options.rawEvent.idempotencyKey.trim()
-        : "";
-    const duplicateEvent = idempotencyKey
-      ? currentSession.events.find((event) => {
-          const payload = event.payload ?? {};
-          return (
-            event.type === "cash_inserted" &&
-            typeof payload.idempotencyKey === "string" &&
-            payload.idempotencyKey === idempotencyKey
-          );
-        })
-      : undefined;
-
-    if (duplicateEvent) {
-      return currentSession;
+    if (!isSessionActive(currentSession.status)) {
+      throw CustomError.badRequest("La sesion ya no esta activa");
     }
 
     const ticket = await cashPayments.findTicketById(currentSession.ticketId, tx);

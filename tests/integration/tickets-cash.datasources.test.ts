@@ -86,6 +86,22 @@ const quotedTicket = (monto = 20) =>
 const insert = (sessionId: string, amount: number, idempotencyKey: string = randomUUID()) =>
   cashPayments.registerCashInsertion(sessionId, amount, cashier, { idempotencyKey });
 
+const openTestPos = async () => {
+  const moduloId = randomUUID();
+  await db().modulo.create({
+    data: {
+      id: moduloId,
+      proyectoId,
+      nombre: "Cajero",
+      tipo: "POS",
+      identificador: `POS-${moduloId}`,
+    },
+  });
+  const actor = { ...cashier, userId: randomUUID() };
+  const opened = await cashRegister.openShift({ moduloId, openingAmount: 500 }, actor);
+  return { moduloId, shiftId: opened.shift.id, actor };
+};
+
 const settled = async (promises: Promise<unknown>[]) => {
   const results = await Promise.allSettled(promises);
   return {
@@ -173,6 +189,55 @@ describe("tickets, cash payments and cash register (Postgres)", () => {
     expect(await paymentsOf(ticket.id)).toBe(1);
     expect(await db().cashRegisterMovement.count({ where: { relatedCashPaymentSessionId: sessionId } })).toBe(1);
     await expect(insert(sessionId, 10)).rejects.toThrow();
+  });
+
+  it("replays the last insertion after the session has been paid", async () => {
+    const pos = await openTestPos();
+    const ticket = await quotedTicket(20);
+    const session = await cashPayments.startCashSession(ticket.id, pos.moduloId, pos.actor);
+
+    await cashPayments.registerCashInsertion(session.id, 10, pos.actor, { idempotencyKey: "bill-1" });
+    const paid = await cashPayments.registerCashInsertion(session.id, 15, pos.actor, { idempotencyKey: "bill-2" });
+    expect(paid).toMatchObject({ status: "paid", amountReceived: 25, changeAmount: 5 });
+
+    const repeated = await cashPayments.registerCashInsertion(session.id, 15, pos.actor, { idempotencyKey: "bill-2" });
+    expect(repeated).toMatchObject({
+      id: session.id,
+      status: "paid",
+      amountReceived: 25,
+      changeAmount: 5,
+    });
+    expect(repeated.events.filter((event) =>
+      event.type === "cash_inserted" && event.payload?.idempotencyKey === "bill-2",
+    )).toHaveLength(1);
+    expect((await tickets.findById(ticket.id))?.pagado).toBe(true);
+    expect(await paymentsOf(ticket.id)).toBe(1);
+    expect(await db().cashRegisterMovement.count({ where: { relatedCashPaymentSessionId: session.id } })).toBe(1);
+
+    await expect(
+      cashPayments.registerCashInsertion(session.id, 15, pos.actor, { idempotencyKey: "bill-3" }),
+    ).rejects.toMatchObject({
+      statusCode: 400,
+      message: "La sesion ya no esta activa",
+      code: "BAD_REQUEST",
+    });
+  });
+
+  it("replays concurrent final insertions without charging twice", async () => {
+    const pos = await openTestPos();
+    const ticket = await quotedTicket(20);
+    const session = await cashPayments.startCashSession(ticket.id, pos.moduloId, pos.actor);
+    const insertFinal = () =>
+      cashPayments.registerCashInsertion(session.id, 20, pos.actor, { idempotencyKey: "final-bill" });
+
+    const [first, second] = await Promise.all([insertFinal(), insertFinal()]);
+    expect(first).toMatchObject({ status: "paid", amountReceived: 20, changeAmount: 0 });
+    expect(second).toMatchObject({ id: session.id, status: "paid", amountReceived: 20, changeAmount: 0 });
+    expect(second.events.filter((event) =>
+      event.type === "cash_inserted" && event.payload?.idempotencyKey === "final-bill",
+    )).toHaveLength(1);
+    expect(await paymentsOf(ticket.id)).toBe(1);
+    expect(await db().cashRegisterMovement.count({ where: { relatedCashPaymentSessionId: session.id } })).toBe(1);
   });
 
   it("serializes concurrent insertions on the same session", async () => {
