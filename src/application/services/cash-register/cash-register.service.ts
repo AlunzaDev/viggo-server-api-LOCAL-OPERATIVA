@@ -9,12 +9,7 @@ import {
 import { CustomError } from "../../../domain/errors/custom.error";
 import { UniqueConstraintError } from "../../../domain/errors/unique-constraint.error";
 import type { CashRegisterModuleProjection } from "../../../domain/datasources/cash-register/cash-register-module.datasource";
-import {
-  CashRegisterMovementDirection,
-  CashRegisterMovementType,
-  CashRegisterMovementEntity,
-} from "../../../domain/entities/cash-register/cash-register-movement.entity";
-import { CashRegisterShiftEntity } from "../../../domain/entities/cash-register/cash-register-shift.entity";
+import { CashRegisterMovementEntity } from "../../../domain/entities/cash-register/cash-register-movement.entity";
 import { CashRegisterCountRepository } from "../../../domain/repositories/cash-register/cash-register-count.repository";
 import { CashRegisterCutRepository } from "../../../domain/repositories/cash-register/cash-register-cut.repository";
 import { CashRegisterMovementRepository } from "../../../domain/repositories/cash-register/cash-register-movement.repository";
@@ -22,6 +17,13 @@ import { CashRegisterModuleRepository } from "../../../domain/repositories/cash-
 import { CashRegisterShiftRepository } from "../../../domain/repositories/cash-register/cash-register-shift.repository";
 import { getModuleTypeCapabilities } from "../../../domain/entities/parking/module-type-capabilities.entity";
 import { parseModuleType } from "../../../domain/entities/parking/module-type.entity";
+import {
+  ensureProjectAccess,
+  ensureShiftOpen,
+  ensureShiftOperator,
+  ensureMatchingIdempotentMovement,
+} from "./cash-register-guards";
+import type { RegisterMovementInput } from "./cash-register-guards";
 
 export interface CashRegisterActorContext {
   userId: string;
@@ -34,16 +36,6 @@ interface OpenShiftInput {
   moduloId: string;
   openingAmount: number;
   notes?: string;
-}
-
-interface RegisterMovementInput {
-  idempotencyKey: string;
-  type: CashRegisterMovementType;
-  direction?: CashRegisterMovementDirection;
-  concept: string;
-  amount: number;
-  notes?: string;
-  metadata?: Record<string, unknown>;
 }
 
 interface SaveCountInput {
@@ -66,7 +58,7 @@ export class CashRegisterService {
 
   async openShift(input: OpenShiftInput, actor: CashRegisterActorContext) {
     const modulo = await this.resolveModule(input.moduloId);
-    this.ensureProjectAccess(modulo.proyectoId, actor);
+    ensureProjectAccess(modulo.proyectoId, actor);
 
     const [openShiftForModule, openShiftForUser] = await Promise.all([
       this.shiftRepository.findOpenByModuleId(modulo.id),
@@ -129,7 +121,7 @@ export class CashRegisterService {
     const shift = await this.shiftRepository.findOpenByModuleId(moduloId);
     if (!shift) return null;
 
-    this.ensureProjectAccess(shift.proyectoId, actor);
+    ensureProjectAccess(shift.proyectoId, actor);
     return this.getShiftDetail(shift.id, actor);
   }
 
@@ -220,14 +212,14 @@ export class CashRegisterService {
     actor: CashRegisterActorContext,
   ) {
     const shift = await this.getAccessibleShift(shiftId, actor);
-    this.ensureShiftOpen(shift);
-    this.ensureShiftOperator(shift, actor);
+    ensureShiftOpen(shift);
+    ensureShiftOperator(shift, actor);
 
     const existingMovement = await this.movementRepository.findByIdempotencyKey(
       input.idempotencyKey,
     );
     if (existingMovement) {
-      this.ensureMatchingIdempotentMovement(existingMovement, shift, input, actor);
+      ensureMatchingIdempotentMovement(existingMovement, shift, input, actor);
       return {
         movement: existingMovement,
         detail: await this.getShiftDetail(shift.id, actor),
@@ -261,7 +253,7 @@ export class CashRegisterService {
         input.idempotencyKey,
       );
       if (!concurrentMovement) throw error;
-      this.ensureMatchingIdempotentMovement(concurrentMovement, shift, input, actor);
+      ensureMatchingIdempotentMovement(concurrentMovement, shift, input, actor);
       movement = concurrentMovement;
     }
 
@@ -277,8 +269,8 @@ export class CashRegisterService {
     actor: CashRegisterActorContext,
   ) {
     const shift = await this.getAccessibleShift(shiftId, actor);
-    this.ensureShiftOpen(shift);
-    this.ensureShiftOperator(shift, actor);
+    ensureShiftOpen(shift);
+    ensureShiftOperator(shift, actor);
 
     const denominations = input.denominations
       .map((line) => normalizeCountLine(line))
@@ -321,7 +313,7 @@ export class CashRegisterService {
     actor: CashRegisterActorContext,
   ) {
     const shift = await this.getAccessibleShift(shiftId, actor);
-    this.ensureShiftOpen(shift);
+    ensureShiftOpen(shift);
 
     const existingCut = await this.cutRepository.findByShiftId(shift.id);
     if (existingCut) {
@@ -390,7 +382,7 @@ export class CashRegisterService {
       throw CustomError.badRequest("El turno de caja asociado no existe");
     }
 
-    this.ensureShiftOpen(shift);
+    ensureShiftOpen(shift);
 
     return this.movementRepository.create({
       shiftId: shift.id,
@@ -422,7 +414,7 @@ export class CashRegisterService {
       throw CustomError.notFound("Turno de caja no encontrado");
     }
 
-    this.ensureProjectAccess(shift.proyectoId, actor);
+    ensureProjectAccess(shift.proyectoId, actor);
     return shift;
   }
 
@@ -443,59 +435,5 @@ export class CashRegisterService {
     }
 
     return modulo;
-  }
-
-  private ensureProjectAccess(
-    projectId: string,
-    actor: CashRegisterActorContext,
-  ) {
-    if (actor.isSuperAdmin) return;
-
-    if (!actor.allowedProjectIds.includes(projectId)) {
-      throw CustomError.forbidden("No tienes acceso al proyecto solicitado");
-    }
-  }
-
-  private ensureShiftOpen(shift: CashRegisterShiftEntity) {
-    if (shift.status !== "open") {
-      throw CustomError.badRequest("El turno de caja ya no esta abierto");
-    }
-  }
-
-  private ensureShiftOperator(
-    shift: CashRegisterShiftEntity,
-    actor: CashRegisterActorContext,
-  ) {
-    if (actor.isSuperAdmin) return;
-
-    if (shift.openedByUserId !== actor.userId) {
-      throw CustomError.forbidden(
-        "Solo el usuario que abrio el turno puede operar esta caja",
-      );
-    }
-  }
-
-  private ensureMatchingIdempotentMovement(
-    movement: CashRegisterMovementEntity,
-    shift: CashRegisterShiftEntity,
-    input: RegisterMovementInput,
-    actor: CashRegisterActorContext,
-  ) {
-    const expectedDirection = input.direction ?? resolveDirectionFromType(input.type);
-    const matches =
-      movement.shiftId === shift.id &&
-      movement.createdByUserId === actor.userId &&
-      movement.type === input.type &&
-      movement.direction === expectedDirection &&
-      movement.concept === input.concept.trim() &&
-      movement.amount === Number(input.amount);
-
-    if (!matches) {
-      throw CustomError.conflict(
-        "La clave de idempotencia ya fue usada para otra operacion",
-        undefined,
-        "IDEMPOTENCY_KEY_REUSED",
-      );
-    }
   }
 }
