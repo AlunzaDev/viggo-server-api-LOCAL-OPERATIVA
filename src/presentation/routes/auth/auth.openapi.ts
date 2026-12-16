@@ -14,12 +14,12 @@ const tags = ["Autenticación"];
 export const authDocs: ApiDocs = (registry) => {
   registry.registerPath(defineRoute({
     method: "post", path: "/api/auth/login-correo", tags, summary: "Iniciar sesión por correo",
-    access: ACCESS.public, request: jsonBody(LoginCorreoInputSchema), errors: [403, 502, 503],
+    access: ACCESS.public, request: jsonBody(LoginCorreoInputSchema), errors: [403, 429, 502, 503],
     responses: { 200: json(AuthSessionSchema, "Sesión iniciada") },
   }));
   registry.registerPath(defineRoute({
     method: "post", path: "/api/auth/login-telefono", tags, summary: "Iniciar sesión por teléfono",
-    access: ACCESS.public, request: jsonBody(LoginTelefonoInputSchema), errors: [403, 502, 503],
+    access: ACCESS.public, request: jsonBody(LoginTelefonoInputSchema), errors: [403, 429, 502, 503],
     responses: { 200: json(AuthSessionSchema, "Sesión iniciada") },
   }));
   const MessageSchema = z.strictObject({ message: z.string() });

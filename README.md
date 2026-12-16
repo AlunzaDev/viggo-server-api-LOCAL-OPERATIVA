@@ -118,11 +118,16 @@ Ver [docker-runbook.md](docker-runbook.md). Postgres sólo se publica en `127.0.
 - `DATABASE_URL`
 - `DATABASE_POOL_MAX`
 - `JWT_SEED`
+- `AUTH_LOGIN_WINDOW_MS` (900000 ms por defecto; de 60000 a 86400000 ms)
+- `AUTH_LOGIN_MAX_FAILURES` (5 fallos por cuenta; de 1 a 1000)
+- `AUTH_LOGIN_IP_MAX_FAILURES` (20 fallos por IP; de 1 a 10000)
 - `CORS_ALLOWED_ORIGINS`
 - `PAYMENT_CURRENCY`
 - `PROJECT_ID` (sólo con `APP_ENV=dev` o `test`: vincula sin credenciales de la nube, así que no hay login en línea, sincronización ni envío de eventos; en otros ambientes se ignora y hay que vincular con el token del proyecto)
 - `BARRIER_SOCKET_REQUIRED`
 - `BARRIER_SOCKET_TIMEOUT_MS`
+
+Los límites de login solo cuentan las contraseñas incorrectas (401), por cuenta y por IP en cada ruta de login. Un 403 (sin acceso o login sin conexión vencido) no cuenta, para que la persona siga viendo el motivo.
 
 No deben agregarse credenciales de Stripe ni correo a OPERATIVO.
 

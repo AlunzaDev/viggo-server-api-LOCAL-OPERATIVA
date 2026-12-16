@@ -213,6 +213,24 @@ export const envs = {
     .get("AUTH_COOKIE_MAX_AGE_MS")
     .default(String(1000 * 60 * 60 * 24 * 2))
     .asIntPositive(),
+  AUTH_LOGIN_WINDOW_MS: parseBoundedInteger(
+    env.get("AUTH_LOGIN_WINDOW_MS").asString(),
+    15 * 60_000,
+    60_000,
+    24 * 60 * 60_000,
+  ),
+  AUTH_LOGIN_MAX_FAILURES: parseBoundedInteger(
+    env.get("AUTH_LOGIN_MAX_FAILURES").asString(),
+    5,
+    1,
+    1000,
+  ),
+  AUTH_LOGIN_IP_MAX_FAILURES: parseBoundedInteger(
+    env.get("AUTH_LOGIN_IP_MAX_FAILURES").asString(),
+    20,
+    1,
+    10000,
+  ),
   OFFLINE_LOGIN_MAX_AGE_DAYS: parseBoundedInteger(
     env.get("OFFLINE_LOGIN_MAX_AGE_DAYS").asString(),
     7,
