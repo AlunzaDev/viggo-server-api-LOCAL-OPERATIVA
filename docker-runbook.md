@@ -103,7 +103,7 @@ docker compose --env-file .env.docker start backend
 
 ## Notas
 
-- Postgres se expone solo en `127.0.0.1:5435`.
+- Postgres se expone solo en `127.0.0.1:5438`.
 - API y Postgres reinician con `restart: unless-stopped`.
 - Los eventos ya enviados a la nube se borran despues de `OUTBOX_RETENTION_DAYS` (30 por default).
 - Para produccion, usar secretos reales y no subir `.env.docker`.

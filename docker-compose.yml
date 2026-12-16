@@ -10,8 +10,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-viggo-dev-password}
       POSTGRES_DB: ${POSTGRES_DB:-viggo_operativo}
     ports:
-      # Only reachable from this machine; 5435 avoids clashing with other local Postgres instances.
-      - "127.0.0.1:${POSTGRES_PORT:-5435}:5432"
+      # Only reachable from this machine; 5438 avoids clashing with other local Postgres instances (5434 ADMIN, 5435 others).
+      - "127.0.0.1:${POSTGRES_PORT:-5438}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro

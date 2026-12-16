@@ -90,7 +90,7 @@ La aprobación, rechazo, reapertura y reinicio del **binding físico de disposit
 
 ```powershell
 Copy-Item .env.example .env.dev      # ajustar DATABASE_URL y secretos
-docker compose up -d postgres        # Postgres 17 en 127.0.0.1:5435
+docker compose up -d postgres        # Postgres 17 en 127.0.0.1:5438
 npm install
 npm run db:migrate:deploy            # aplica las migraciones
 npm run db:seed                      # estacionamiento demo vinculado (opcional)
@@ -111,7 +111,7 @@ El seed carga "Demo Centro" (código 0001) pasando por el mismo sync que usa ADM
 
 ## Docker
 
-Ver [docker-runbook.md](docker-runbook.md). Postgres sólo se publica en `127.0.0.1:5435` para no exponerlo a la red del estacionamiento.
+Ver [docker-runbook.md](docker-runbook.md). Postgres sólo se publica en `127.0.0.1:5438` para no exponerlo a la red del estacionamiento.
 
 ## Variables principales
 

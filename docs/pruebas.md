@@ -23,7 +23,17 @@ npx vitest run tests/unit                  # solo unitarias (no necesitan base)
 npx vitest run tests/integration/<archivo> # un archivo
 ```
 
-`npm test` necesita `.env.test` (copiar `.env.test.example`). La base tiene que llamarse `*_test`; si no, `tests/setup/global-setup.ts` se niega a correr. Antes de la corrida aplica las migraciones pendientes (`prisma migrate deploy`, sin borrar nada). La base de pruebas del `docker-compose` se publica en `127.0.0.1:5435`.
+`npm test` necesita `.env.test` (copiar `.env.test.example`). La base tiene que llamarse `*_test`; si no, `tests/setup/global-setup.ts` se niega a correr. Antes de la corrida aplica las migraciones pendientes (`prisma migrate deploy`, sin borrar nada). La base de pruebas del `docker-compose` se publica en `127.0.0.1:5438`.
+
+Para levantarla:
+
+```bash
+docker compose up -d postgres   # crea viggo_operativo y viggo_operativo_test la primera vez
+cp .env.test.example .env.test
+npm test
+```
+
+El puerto 5438 evita chocar con otros Postgres de la máquina (ADMIN usa 5434). Si está ocupado, se cambia con `POSTGRES_PORT` y en la URL de `.env.test`. Si el volumen se creó antes de existir `docker/postgres/init/`, la base de pruebas no existe: `docker exec viggo-operativo-postgres createdb -U viggo viggo_operativo_test`.
 
 Los archivos corren uno a la vez (`fileParallelism: false`) porque comparten la base; cada prueba crea sus filas con ids aleatorios y las borra al terminar.
 
