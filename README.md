@@ -31,7 +31,7 @@ Backend operativo instalado en cada estacionamiento. Su prioridad es mantener fu
 Esta versión ya no contiene:
 
 - Registro de usuarios ni envío de correos.
-- Recuperación o validación de cuentas.
+- Recuperación o validación de cuentas: `forgot-password` y `resend-validation-email` solo le pasan la solicitud a ADMINISTRATIVO, que manda el correo, y repiten su respuesta (503 sin conexión con la nube).
 - CRUD de usuarios y perfiles de permisos.
 - CRUD local de parkings.
 - CRUD local de planes de pensión.
@@ -55,6 +55,7 @@ La aprobación, rechazo, reapertura y reinicio del **binding físico de disposit
 - `POST /api/auth/login-telefono`
 - `POST /api/auth/renew`
 - `GET /api/auth/renew/:id` — alias temporal, requiere token válido y no confía en el ID recibido.
+- `POST /api/auth/forgot-password` y `POST /api/auth/resend-validation-email` — se reenvían a ADMINISTRATIVO.
 
 ### Proyecciones de solo lectura
 

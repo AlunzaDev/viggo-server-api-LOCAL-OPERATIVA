@@ -1,4 +1,5 @@
 import {
+  AccountEmailInputSchema,
   LoginCorreoInputSchema,
   LoginTelefonoInputSchema,
   UpdateBarrierBlasterHighScoreInputSchema,
@@ -21,6 +22,18 @@ export const authDocs: ApiDocs = (registry) => {
     access: ACCESS.public, request: jsonBody(LoginTelefonoInputSchema), errors: [403, 502, 503],
     responses: { 200: json(AuthSessionSchema, "Sesión iniciada") },
   }));
+  const MessageSchema = z.strictObject({ message: z.string() });
+  for (const [path, summary] of [
+    ["/api/auth/forgot-password", "Pedir el enlace para cambiar la contraseña"],
+    ["/api/auth/resend-validation-email", "Reenviar el enlace para validar el correo"],
+  ] as const) {
+    registry.registerPath(defineRoute({
+      method: "post", path, tags, summary, access: ACCESS.public, request: jsonBody(AccountEmailInputSchema),
+      description: "La nube manda el correo; esta ruta solo le pasa la solicitud y repite su respuesta. "
+        + "Responde lo mismo exista o no el correo. 502 si la nube no pudo mandarlo; 503 si no hay conexión con ella.",
+      errors: [429, 502, 503], responses: { 200: json(MessageSchema, "Solicitud recibida") },
+    }));
+  }
   registry.registerPath(defineRoute({
     method: "post", path: "/api/auth/renew", tags, summary: "Renovar la sesión",
     access: ACCESS.session,

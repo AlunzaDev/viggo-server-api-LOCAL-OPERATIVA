@@ -1,7 +1,7 @@
 import { Router } from "express";
 
-import { buildAuthController } from "../../dependencies";
-import { LoginCorreoSchema, LoginTelefonoSchema, UpdateBarrierBlasterHighScoreSchema } from "../../../domain/dtos";
+import { buildAccountEmailController, buildAuthController } from "../../dependencies";
+import { AccountEmailSchema, LoginCorreoSchema, LoginTelefonoSchema, UpdateBarrierBlasterHighScoreSchema } from "../../../domain/dtos";
 import { AuthMiddleware, validate } from "../../middlewares";
 
 export class AuthRoutes {
@@ -17,6 +17,11 @@ export class AuthRoutes {
 
     // router.post("/login-telefono", authRateLimit, controller.loginTelefono);
     router.post("/login-telefono", validate({ body: LoginTelefonoSchema }), controller.loginTelefono);
+
+    // The cloud sends these emails and limits them per address and IP.
+    const accountEmail = buildAccountEmailController();
+    router.post("/forgot-password", validate({ body: AccountEmailSchema }), accountEmail.forgotPassword);
+    router.post("/resend-validation-email", validate({ body: AccountEmailSchema }), accountEmail.resendValidationEmail);
 
     router.post("/renew", AuthMiddleware.requireAuth, controller.renewToken);
     router.patch(

@@ -15,3 +15,4 @@ export * from "./pension/pension-move-list-query.dto";
 export * from "./cash-register/cash-register.dto";
 export * from "./payments/cash-payment.dto";
 export * from "./sync/sync.dto";
+export * from "./auth/account-email.dto";
