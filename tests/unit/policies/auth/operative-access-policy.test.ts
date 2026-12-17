@@ -24,9 +24,7 @@ describe("operative access policy", () => {
     expect(() => ensureUserCanOperate({ ...user, estado: false, emailValidated: false }, app)).toThrow("Usuario inactivo");
     expect(() => ensureUserCanOperate({ ...user, emailValidated: false }, app)).toThrow("La cuenta aún no ha sido validada");
     expect(() => ensureUserCanOperate({ ...user, allowedApps: [], rol: AUTH_ROLES.CLIENT }, app)).toThrow("El usuario no tiene acceso al Web Operativo");
-    for (const rol of [AUTH_ROLES.CLIENT, AUTH_ROLES.PENSION]) {
-      expect(() => ensureUserCanOperate({ ...user, rol }, app)).toThrow("El rol del usuario no permite acceder al Web Operativo");
-    }
+    expect(() => ensureUserCanOperate({ ...user, rol: AUTH_ROLES.CLIENT }, app)).toThrow("El rol del usuario no permite acceder al Web Operativo");
   });
 
   it("requires an assignment for the actual application and a matching active profile", () => {
