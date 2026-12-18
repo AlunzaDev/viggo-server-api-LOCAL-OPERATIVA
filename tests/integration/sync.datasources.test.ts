@@ -231,6 +231,18 @@ describe("sync datasources (Postgres)", () => {
     ]);
   });
 
+  it("stores the module levels of the synced profiles", async () => {
+    const snapshot = newSnapshot();
+    const accessSnapshot = access(snapshot);
+    accessSnapshot.permissionProfiles = accessSnapshot.permissionProfiles.map((profile) => ({ ...profile, levels: { tickets: "view" } }));
+    await sync.applyAccessSnapshot(accessSnapshot);
+    expect((await db().permissionProfile.findUniqueOrThrow({ where: { id: snapshot.profileId } })).levels).toEqual({ tickets: "view" });
+
+    accessSnapshot.permissionProfiles = accessSnapshot.permissionProfiles.map((profile) => ({ ...profile, levels: { tickets: "edit" } }));
+    await sync.applyAccessSnapshot(accessSnapshot);
+    expect((await db().permissionProfile.findUniqueOrThrow({ where: { id: snapshot.profileId } })).levels).toEqual({ tickets: "edit" });
+  });
+
   describe("ConfigSyncService.syncNow", () => {
     const INSTALLATION_TOKEN = "installation-sync-token-for-tests";
     const buildService = (snapshot: Snapshot, { withToken = true } = {}) => {

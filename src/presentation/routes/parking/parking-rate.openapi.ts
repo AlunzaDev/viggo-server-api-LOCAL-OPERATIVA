@@ -24,7 +24,7 @@ export const parkingRateDocs: ApiDocs = (registry) => {
     access: ACCESS.session, responses: { 200: json(current, "Tarifa vigente") },
   }));
   registry.registerPath(defineRoute({ method: "put", path: "/api/tarifa", tags, summary: "Guardar una versión de tarifa",
-    access: editAccess, request: jsonBody(saveInput), errors: [409], responses: { 200: json(current, "Tarifa guardada") },
+    access: { ...editAccess, level: "full" }, request: jsonBody(saveInput), errors: [409], responses: { 200: json(current, "Tarifa guardada") },
   }));
   registry.registerPath(defineRoute({ method: "get", path: "/api/tarifa/historial", tags,
     summary: "Consultar el historial de tarifas", access: editAccess,

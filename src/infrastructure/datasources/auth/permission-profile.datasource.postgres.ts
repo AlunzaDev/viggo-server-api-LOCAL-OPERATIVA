@@ -12,6 +12,7 @@ export const toPermissionProfileEntity = (row: PermissionProfileRow): Permission
     nombre: row.nombre,
     descripcion: row.descripcion,
     modules: row.modules,
+    levels: row.levels,
     estado: row.estado,
   });
 
@@ -21,6 +22,7 @@ export const permissionProfileColumns = (profile: Omit<PermissionProfileEntity, 
   nombre: profile.nombre,
   descripcion: profile.descripcion ?? "",
   modules: profile.modules as UserModule[],
+  levels: profile.levels,
   estado: profile.estado,
 });
 
@@ -29,6 +31,7 @@ const toData = (profile: Partial<Omit<PermissionProfileEntity, "id">>) => ({
   ...(profile.nombre !== undefined ? { nombre: profile.nombre } : {}),
   ...(profile.descripcion !== undefined ? { descripcion: profile.descripcion ?? "" } : {}),
   ...(profile.modules !== undefined ? { modules: profile.modules as UserModule[] } : {}),
+  ...(profile.levels !== undefined ? { levels: profile.levels } : {}),
   ...(profile.estado !== undefined ? { estado: profile.estado } : {}),
 });
 

@@ -36,6 +36,7 @@ const SIDE_EFFECTS = new Set([
 
 const ACCESS_DENIALS = new Set([
   "No tienes permisos para realizar esta acción",
+  "Tu perfil no permite esta acción",
   "El rol del usuario no permite acceder al Web Operativo",
   "El usuario no tiene acceso al Web Operativo",
 ]);
@@ -43,7 +44,9 @@ const ACCESS_DENIALS = new Set([
 const db = () => PostgresDatabase.client;
 const tag = randomUUID().slice(0, 8);
 const profiles = { all: randomUUID(), none: randomUUID() };
+const levelProfiles = { view: randomUUID(), edit: randomUUID() };
 const users = new Map<string, { id: string; token: string }>();
+const levelUsers = new Map<"view" | "edit", { id: string; token: string }>();
 const inventory = [...routeInventory(AppRoutes.routes)];
 const sessionRoutes = inventory.filter(([, access]) => access.auth === "session");
 let server: Server;
@@ -88,8 +91,13 @@ describe("matriz de permisos (OPERATIVO)", () => {
     await db().proyecto.create({ data: { id: projectId, nombre: `Matriz ${tag}`, coordinates: [0, 0], ciudad: "GDL", identificador: `matriz-${tag}` } });
     await db().permissionProfile.create({ data: { id: profiles.all, app: "OPERATIVE_WEB", nombre: `todo-${tag}`, modules: [...AVAILABLE_USER_MODULES] } });
     await db().permissionProfile.create({ data: { id: profiles.none, app: "OPERATIVE_WEB", nombre: `nada-${tag}`, modules: [] } });
+    for (const level of ["view", "edit"] as const) await db().permissionProfile.create({ data: { id: levelProfiles[level], app: "OPERATIVE_WEB", nombre: `${level}-${tag}`, modules: [...AVAILABLE_USER_MODULES], levels: Object.fromEntries(AVAILABLE_USER_MODULES.map((module) => [module, level])) } });
     for (const role of AUTH_ROLE_VALUES) await createUser(role, role, profiles.all);
     await createUser("sin-modulos", "ADMIN_ROLE", profiles.none);
+    for (const level of ["view", "edit"] as const) {
+      await createUser(`nivel-${level}`, "ADMIN_ROLE", levelProfiles[level]);
+      levelUsers.set(level, users.get(`nivel-${level}`)!);
+    }
 
     const app = express();
     app.use(express.json());
@@ -104,7 +112,7 @@ describe("matriz de permisos (OPERATIVO)", () => {
     const ids = [...users.values()].map((user) => user.id);
     await db().usuarioAppPermission.deleteMany({ where: { usuarioId: { in: ids } } });
     await db().usuario.deleteMany({ where: { id: { in: ids } } });
-    await db().permissionProfile.deleteMany({ where: { id: { in: Object.values(profiles) } } });
+    await db().permissionProfile.deleteMany({ where: { id: { in: [...Object.values(profiles), ...Object.values(levelProfiles)] } } });
     await db().proyecto.deleteMany({ where: { id: projectId } });
     await PostgresDatabase.disconnect();
   });
@@ -145,5 +153,22 @@ describe("matriz de permisos (OPERATIVO)", () => {
       if (denial) expect({ key, status, error }).toEqual({ key, status: 403, error: denial });
       else expect(ACCESS_DENIALS.has(error) || status === 401, `${key}: ${status} ${error}`).toBe(false);
     }
+  }, 120_000);
+
+  it("los niveles del perfil se exigen", async () => {
+    const rank = { view: 0, edit: 1, full: 2 } as const;
+    const failures: string[] = [];
+    for (const level of ["view", "edit"] as const) {
+      for (const [key, access] of sessionRoutes) {
+        if (access.roles !== "any" && !access.roles.includes("ADMIN_ROLE")) continue;
+        const { status, error } = await call(key, levelUsers.get(level)!.token);
+        if (rank[level] < rank[access.level!]) {
+          if (status !== 403 || error !== "Tu perfil no permite esta acción") failures.push(`${key}/${level}: ${status} ${error}`);
+        } else if (status === 401 || ACCESS_DENIALS.has(error)) {
+          failures.push(`${key}/${level}: ${status} ${error}`);
+        }
+      }
+    }
+    expect(failures).toEqual([]);
   }, 120_000);
 });

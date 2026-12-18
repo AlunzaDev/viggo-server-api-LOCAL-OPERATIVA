@@ -6,6 +6,8 @@ import { JwtPlugin } from "../../config/plugins/jwt.plugin";
 
 import {
   hasUserModuleAccess,
+  hasModuleLevel,
+  levelForMethod,
   isRoleAllowedForOperativeWeb,
   isUserRole,
   isWebOperativeApp,
@@ -13,6 +15,8 @@ import {
   normalizeUserParkings,
   type UserAppAccess,
   type UserModuleAccess,
+  type ModuleLevels,
+  type PermissionLevel,
   type UserRole,
   type WebOperativeApp,
 } from "../../domain/constants";
@@ -28,6 +32,7 @@ type AuthenticatedUser = {
   rol: UserRole;
   parkings: string[];
   modules: UserModuleAccess[];
+  moduleLevels: ModuleLevels;
   allowedApps: UserAppAccess[];
 };
 
@@ -240,6 +245,7 @@ export class AuthMiddleware {
         rol: normalizedRole,
         parkings: normalizeUserParkings(usuario.parkings),
         modules: [...permissionProfile.modules],
+        moduleLevels: permissionProfile.levels,
         allowedApps,
       };
 
@@ -265,8 +271,17 @@ export class AuthMiddleware {
     }, { allowedRoles });
   };
 
-  static requireModules = (...allowedModules: UserModuleAccess[]) => {
-    return Object.assign((req: Request, res: Response, next: NextFunction) => {
+  static requireModules = (...allowedModules: UserModuleAccess[]) =>
+    AuthMiddleware.requireModuleLevelForMethod(undefined, ...allowedModules);
+
+  static requireModuleLevel = (level: PermissionLevel, ...allowedModules: UserModuleAccess[]) =>
+    AuthMiddleware.requireModuleLevelForMethod(level, ...allowedModules);
+
+  private static requireModuleLevelForMethod = (
+    fixedLevel: PermissionLevel | undefined,
+    ...allowedModules: UserModuleAccess[]
+  ) => {
+    const middleware = (req: Request, res: Response, next: NextFunction) => {
       const authRequest = req as AuthenticatedRequest;
 
       if (!authRequest.usuario) {
@@ -281,15 +296,27 @@ export class AuthMiddleware {
         return next();
       }
 
+      const usuario = authRequest.usuario;
+      const required = fixedLevel ?? levelForMethod(req.method);
+
       const hasAccess = allowedModules.some((module) =>
-        hasUserModuleAccess(authRequest.usuario!.modules, module),
+        hasUserModuleAccess(usuario.modules, module) && hasModuleLevel(usuario.moduleLevels, module, required),
       );
 
       if (!hasAccess) {
+        const hasModule = allowedModules.some((module) => hasUserModuleAccess(usuario.modules, module));
+        if (hasModule) {
+          return ErrorService.send(res, 403, "Tu perfil no permite esta acción", "FORBIDDEN");
+        }
         return ErrorService.send(res, 403, "No tienes permisos para realizar esta acción", "FORBIDDEN");
       }
 
       return next();
-    }, { allowedModules });
+    };
+
+    return Object.assign(middleware, {
+      allowedModules,
+      ...(fixedLevel ? { requiredModuleLevel: fixedLevel } : {}),
+    });
   };
 }

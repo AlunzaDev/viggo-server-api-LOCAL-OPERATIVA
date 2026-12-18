@@ -4,6 +4,8 @@ import {
   normalizeUserModules,
   type UserAppAccess,
   type UserModuleAccess,
+  normalizeModuleLevels,
+  type ModuleLevels,
 } from "../../constants";
 
 import { CustomError } from "../../errors/custom.error";
@@ -14,6 +16,7 @@ export interface PermissionProfileEntityOptions {
   nombre: string;
   descripcion?: string;
   modules: UserModuleAccess[];
+  levels?: ModuleLevels;
   estado: boolean;
 }
 
@@ -49,6 +52,7 @@ export class PermissionProfileEntity {
   public nombre: string;
   public descripcion?: string;
   public modules: UserModuleAccess[];
+  public levels: ModuleLevels;
   public estado: boolean;
 
   constructor(options: PermissionProfileEntityOptions) {
@@ -57,6 +61,7 @@ export class PermissionProfileEntity {
     this.nombre = options.nombre;
     this.descripcion = options.descripcion;
     this.modules = normalizeUserModules(options.modules);
+    this.levels = normalizeModuleLevels(this.modules, options.levels);
     this.estado = options.estado;
   }
 
@@ -104,6 +109,7 @@ export class PermissionProfileEntity {
       nombre,
       descripcion,
       modules: normalizeUserModules(object.modules),
+      levels: object.levels as ModuleLevels | undefined,
       estado: parseBoolean(object.estado, true),
     });
   }

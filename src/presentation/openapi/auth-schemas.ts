@@ -1,4 +1,4 @@
-import { AUTH_ROLE_VALUES, AVAILABLE_USER_MODULES, USER_APP_VALUES } from "../../domain/constants";
+import { AUTH_ROLE_VALUES, AVAILABLE_USER_MODULES, PERMISSION_LEVELS, USER_APP_VALUES } from "../../domain/constants";
 import { z } from "./zod";
 
 const UserRoleSchema = z.enum(AUTH_ROLE_VALUES);
@@ -32,6 +32,7 @@ export const SessionUserSchema = LocalUserSchema.extend({
   barrierBlasterHighScore: z.number().int(),
   permissionProfileId: z.string(),
   modules: z.array(UserModuleSchema),
+  moduleLevels: z.partialRecord(UserModuleSchema, z.enum(PERMISSION_LEVELS)),
 }).meta({ id: "SessionUser" });
 
 export const AuthSessionSchema = z.strictObject({

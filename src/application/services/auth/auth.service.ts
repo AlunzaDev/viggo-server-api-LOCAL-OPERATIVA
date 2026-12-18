@@ -11,6 +11,7 @@ import { envs } from "../../../config/plugins/envs.plugin";
 
 import {
   type UserModuleAccess,
+  type ModuleLevels,
   type WebOperativeApp,
 } from "../../../domain/constants";
 
@@ -36,6 +37,7 @@ const wait = (milliseconds: number): Promise<void> =>
 type ResolvedApplicationPermissions = {
   permissionProfileId: string;
   modules: UserModuleAccess[];
+  moduleLevels: ModuleLevels;
 };
 
 type AuthSessionUser = Omit<UserEntity, "password"> &
@@ -206,6 +208,7 @@ export class AuthService {
       permissionProfileId: profile.id,
 
       modules: [...profile.modules],
+      moduleLevels: profile.levels,
     };
   }
 
@@ -238,6 +241,7 @@ export class AuthService {
         permissionProfileId: resolvedPermissions.permissionProfileId,
 
         modules: resolvedPermissions.modules,
+        moduleLevels: resolvedPermissions.moduleLevels,
       },
     };
   }

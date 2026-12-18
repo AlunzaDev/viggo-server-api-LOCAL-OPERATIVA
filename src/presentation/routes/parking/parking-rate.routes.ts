@@ -22,7 +22,7 @@ export class ParkingRateRoutes {
 
     // Anyone signed in (e.g. the cashier) can see the rate in force.
     router.get("/", AuthMiddleware.requireAuth, handle((req) => service.getCurrent(project(req))));
-    router.put("/", AuthMiddleware.requireAuth, canEdit, handle((req) => service.save(project(req), req.body ?? {}, String(req.uid ?? ""))));
+    router.put("/", AuthMiddleware.requireAuth, canEdit, AuthMiddleware.requireModuleLevel("full", "tickets"), handle((req) => service.save(project(req), req.body ?? {}, String(req.uid ?? ""))));
     router.get("/historial", AuthMiddleware.requireAuth, canEdit, handle(async (req) => listResponse(await service.history(project(req)), req.query)));
     router.post("/simular", AuthMiddleware.requireAuth, handle((req) => service.simulate(project(req), req.body ?? {})));
 

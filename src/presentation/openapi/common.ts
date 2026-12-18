@@ -1,6 +1,7 @@
 import type { ResponseConfig, RouteConfig } from "@asteasolutions/zod-to-openapi";
 import type { RouteAccess } from "../routes/route-inventory";
 import { z } from "./zod";
+import { levelForMethod } from "../../domain/constants";
 
 export const securitySchemes = {
   bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" },
@@ -46,16 +47,17 @@ export const securityFor = (access: RouteAccess): NonNullable<RouteConfig["secur
 
 export type ApiRoute = Omit<RouteConfig, "security"> & { access: RouteAccess; errors?: number[] };
 export const defineRoute = ({ access, errors = [], responses, ...route }: ApiRoute): RouteConfig => {
+  const routeAccess = access.modules.length && !access.level ? { ...access, level: levelForMethod(String(route.method)) } : access;
   const codes = new Set([...errors, 500]);
-  if (access.auth !== "public") codes.add(401);
-  if (access.auth === "session") codes.add(403);
+  if (routeAccess.auth !== "public") codes.add(401);
+  if (routeAccess.auth === "session") codes.add(403);
   if (route.request?.body) codes.add(413);
   if (route.request?.body || route.request?.query || route.request?.params) codes.add(400);
   const accessNotes = [
-    access.roles === "any" ? "" : `Roles permitidos: ${access.roles.join(", ")}.`,
+    routeAccess.roles === "any" ? "" : `Roles permitidos: ${routeAccess.roles.join(", ")}.`,
     access.modules.length ? `Módulos: ${access.modules.map((group) => group.join(" o ")).join("; además, ")}. SUPER_ROLE omite la comprobación de módulos.` : "",
   ];
-  return { ...route, description: [route.description, ...accessNotes].filter(Boolean).join("\n\n") || undefined, security: securityFor(access), "x-access": access, responses: {
+  return { ...route, description: [route.description, ...accessNotes].filter(Boolean).join("\n\n") || undefined, security: securityFor(routeAccess), "x-access": routeAccess, responses: {
     ...responses,
     ...Object.fromEntries([...codes].filter((code) => !(String(code) in responses)).map((code) => [String(code), jsonResponse(ApiErrorSchema, descriptions[code] ?? "Error")])),
   } };

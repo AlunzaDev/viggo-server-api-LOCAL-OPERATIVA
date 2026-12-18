@@ -115,4 +115,19 @@ describe("auth datasources (Postgres)", () => {
     expect(updated.modules).toEqual(["tickets"]);
     expect((await profiles.findById(id))?.nombre).toBe(`Cajero ${tag}`);
   });
+
+  it("stores the module levels and reads a module without level as full", async () => {
+    const id = randomUUID();
+    profileIds.push(id);
+    const profile = PermissionProfileEntity.fromObject({
+      id,
+      app: "OPERATIVE_WEB",
+      nombre: `Niveles ${tag}`,
+      modules: ["tickets", "cashPayments"],
+      levels: { tickets: "view" },
+      estado: true,
+    });
+    await profiles.upsert(profile);
+    expect((await profiles.findById(id))?.levels).toEqual({ tickets: "view", cashPayments: "full" });
+  });
 });
